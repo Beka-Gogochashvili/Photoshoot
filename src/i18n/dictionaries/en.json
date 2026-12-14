@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "FrameSpot · Photo & video spaces in Tbilisi",
+    "description": "Discover and book distinctive spaces for photography, video and creative shoots in Tbilisi, by the hour."
+  },
+  "nav": {
+    "spaces": "Spaces",
+    "collections": "Collections",
+    "host": "Become a host",
+    "signIn": "Sign in",
+    "language": "Language"
+  },
+  "preview": "Preview · sample listings, booking not yet live",
+  "home": {
+    "eyebrow": "Tbilisi · Photo & video spaces by the hour",
+    "headline": "Spaces worth framing",
+    "styleHeading": "Browse by style",
+    "featuredHeading": "This week in Tbilisi",
+    "viewAll": "View all spaces",
+    "hostHeading": "Own a space with character?",
+    "hostBody": "List it on FrameSpot and earn from photo and video shoots by the hour. You set the price, the hours and the rules.",
+    "hostCta": "Become a host",
+    "howHeading": "How it works",
+    "how": [
+      { "title": "Find the look", "body": "Filter by visual style, light, amenities and district." },
+      { "title": "Pick your hours", "body": "Book by the hour or choose a fixed-price package." },
+      { "title": "Shoot", "body": "Pay securely online. The host gets everything ready." }
+    ]
+  },
+  "search": {
+    "style": "Style",
+    "stylePlaceholder": "Any style",
+    "district": "District",
+    "districtPlaceholder": "Anywhere in Tbilisi",
+    "type": "Space type",
+    "typePlaceholder": "Any type",
+    "date": "Date",
+    "guests": "People",
+    "submit": "Search",
+    "allStyles": "All styles",
+    "filters": "Filters",
+    "priceMax": "Max price per hour",
+    "amenities": "Amenities",
+    "instantOnly": "Instant book only",
+    "apply": "Apply filters",
+    "reset": "Reset",
+    "results": "{count} spaces",
+    "resultsOne": "1 space",
+    "noResults": "No spaces match these filters yet. Try removing a filter.",
+    "heading": "Spaces in Tbilisi"
+  },
+  "card": {
+    "perHour": "₾ / hour",
+    "upTo": "up to {count} people",
+    "packageFrom": "Package from {price} ₾",
+    "instant": "Instant book"
+  },
+  "listing": {
+    "hostedBy": "Hosted by {name}",
+    "new": "New on FrameSpot",
+    "area": "Area",
+    "ceiling": "Ceiling",
+    "light": "Light",
+    "capacity": "Capacity",
+    "people": "Up to {count}",
+    "about": "About the space",
+    "forTheShoot": "For the shoot",
+    "packages": "Packages",
+    "hours": "{count} hours",
+    "houseRules": "House rules",
+    "location": "Location",
+    "locationNote": "Exact address is shared after your booking is confirmed.",
+    "cancellation": "Cancellation",
+    "photos": "Show all {count} photos",
+    "backToSearch": "Back to search"
+  },
+  "booking": {
+    "perHour": "/ hour",
+    "minHours": "min. {count} hours",
+    "hourly": "Hourly",
+    "packages": "Packages",
+    "date": "Date",
+    "start": "Start time",
+    "duration": "Duration",
+    "hoursUnit": "hours",
+    "total": "Total",
+    "instant": "Book instantly",
+    "request": "Request to book",
+    "notLive": "Booking opens in an upcoming release.",
+    "requestNote": "The host replies within 24 hours. You are only charged once accepted."
+  },
+  "policies": {
+    "flexible": "Flexible · full refund up to 24 hours before",
+    "moderate": "Moderate · full refund up to 72 hours before, 50% after",
+    "strict": "Strict · 50% refund up to 7 days before, none after"
+  },
+  "footer": {
+    "tagline": "Spaces for photography, video and creative productions in Georgia.",
+    "explore": "Explore",
+    "hosts": "For hosts",
+    "company": "FrameSpot",
+    "about": "About",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "contact": "Contact"
+  }
+}
