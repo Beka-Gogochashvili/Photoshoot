@@ -15,25 +15,26 @@ All photos are **illustrative stock images**, used under the [Unsplash License](
 
 | File | Photographer | Source |
 |---|---|---|
+| `/images/spaces/painted-ceiling-apartment-sololaki/7.webp` | Peter Herrmann | https://unsplash.com/photos/bhF8gu9DaU4 |
 | `/images/spaces/painted-ceiling-apartment-sololaki/1.webp` | Filipp Romanovski | https://unsplash.com/photos/tQj2yk4aPUo |
 | `/images/spaces/painted-ceiling-apartment-sololaki/3.webp` | Marina Zvada | https://unsplash.com/photos/R2KKTrbGMQ0 |
 | `/images/spaces/painted-ceiling-apartment-sololaki/4.webp` | Szymonek Pograniczny | https://unsplash.com/photos/ZagHu0AKaTM |
 | `/images/spaces/painted-ceiling-apartment-sololaki/5.webp` | Iker Merodio | https://unsplash.com/photos/nKfkjHGJ7hE |
 | `/images/spaces/painted-ceiling-apartment-sololaki/6.webp` | Bao Menglong | https://unsplash.com/photos/6ON8EdVGUhA |
-| `/images/spaces/daylight-cyclorama-studio-vera/1.webp` | National Asian Culture Center | https://unsplash.com/photos/elEIyWEj-bM |
 | `/images/spaces/daylight-cyclorama-studio-vera/2.webp` | Neon Wang | https://unsplash.com/photos/Zre04MQTBjA |
+| `/images/spaces/daylight-cyclorama-studio-vera/1.webp` | National Asian Culture Center | https://unsplash.com/photos/elEIyWEj-bM |
 | `/images/spaces/daylight-cyclorama-studio-vera/3.webp` | Wilhelm Gunkel | https://unsplash.com/photos/CVFOqEA6PAk |
 | `/images/spaces/daylight-cyclorama-studio-vera/4.webp` | Nord Est Studio | https://unsplash.com/photos/ofiPwqFV5HE |
 | `/images/spaces/daylight-cyclorama-studio-vera/5.webp` | isaac macdonald | https://unsplash.com/photos/SIkG917dQ90 |
 | `/images/spaces/daylight-cyclorama-studio-vera/6.webp` | Angelo Pantazis | https://unsplash.com/photos/BIEaJ13iZrg |
+| `/images/spaces/concrete-atrium-saburtalo/3.webp` | Julia Taubitz | https://unsplash.com/photos/bhoCN0EltN4 |
 | `/images/spaces/concrete-atrium-saburtalo/1.webp` | Sébastien Lavalaye | https://unsplash.com/photos/gNY6RsMIsPo |
 | `/images/spaces/concrete-atrium-saburtalo/2.webp` | Monica Sauro | https://unsplash.com/photos/cyhUa1j5_RE |
-| `/images/spaces/concrete-atrium-saburtalo/3.webp` | Julia Taubitz | https://unsplash.com/photos/bhoCN0EltN4 |
 | `/images/spaces/concrete-atrium-saburtalo/4.webp` | Nikolai Justesen | https://unsplash.com/photos/cIWrb5927d4 |
 | `/images/spaces/concrete-atrium-saburtalo/5.webp` | Loegunn Lai | https://unsplash.com/photos/-JYD8-AZ5pw |
+| `/images/spaces/glasshouse-garden-mtatsminda/4.webp` | Rebecca | https://unsplash.com/photos/VL3agkUeAsk |
 | `/images/spaces/glasshouse-garden-mtatsminda/1.webp` | Helena Lemaire | https://unsplash.com/photos/wkWXADjUzbE |
 | `/images/spaces/glasshouse-garden-mtatsminda/3.webp` | Jovan Vasiljević | https://unsplash.com/photos/D9SD5wciKtU |
-| `/images/spaces/glasshouse-garden-mtatsminda/4.webp` | Rebecca | https://unsplash.com/photos/VL3agkUeAsk |
 | `/images/spaces/glasshouse-garden-mtatsminda/5.webp` | Christopher Stites | https://unsplash.com/photos/z2XL3K7aPWs |
 | `/images/spaces/glasshouse-garden-mtatsminda/6.webp` | Elly M | https://unsplash.com/photos/hBBbrQMsDC8 |
 | `/images/spaces/glasshouse-garden-mtatsminda/2.webp` | Feier Yang | https://unsplash.com/photos/qIUkll7zRQY |

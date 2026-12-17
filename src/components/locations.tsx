@@ -65,7 +65,7 @@ export function SearchForm({ basePath, search, i18n, compact = false }: { basePa
         <span className="caps text-muted">{copy.search.guests}</span>
         <input type="number" name="guests" min={1} max={100} inputMode="numeric" defaultValue={search.guests} className={fieldClass} />
       </label>
-      <button type="submit" className={`min-h-12 bg-wine px-8 text-base text-field transition-colors hover:bg-wine-deep ${compact ? "mt-5 self-start" : "md:mt-5"}`}>
+      <button type="submit" className={`min-h-12 bg-action px-8 text-base text-on-action transition-colors hover:bg-action-deep ${compact ? "mt-5 self-start" : "md:mt-5"}`}>
         {copy.search.submit}
       </button>
     </form>

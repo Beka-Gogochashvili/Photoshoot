@@ -6,7 +6,7 @@ import { fmt } from "@/i18n/format";
 type Copy = {
   selectDate: string; prevWeek: string; nextWeek: string; days: string[]; months: string[]; times: string;
   duration: string; guests: string; hourOne: string; hourMany: string; less: string; more: string; total: string;
-  request: string; hostConfirm: string; instantConfirm: string; demo: string; chooseTime: string; selection: string;
+  request: string; hostConfirm: string; demo: string; chooseTime: string; selection: string;
   guestOne: string; guestMany: string; notLive: string;
 };
 
@@ -17,7 +17,6 @@ interface Props {
   hourlyRate: number;
   minHours: number;
   capacity: number;
-  bookingMode: "instant" | "request";
   copy: Copy;
 }
 
@@ -31,15 +30,15 @@ const toUTC = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, 
 const toISO = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 function Counter({ label, value, display, min, max, onChange, copy }: { label: string; value: number; display: string; min: number; max: number; onChange: (v: number) => void; copy: Copy }) {
-  const btn = "inline-flex size-11 items-center justify-center text-ivory transition-colors hover:text-champagne disabled:cursor-not-allowed disabled:text-ivory/30";
+  const btn = "inline-flex size-11 items-center justify-center text-ivory transition-colors hover:text-champagne disabled:cursor-not-allowed disabled:text-ivory/25";
   return (
     <div role="group" aria-label={label} className="flex items-center justify-between gap-2 lg:justify-start lg:gap-6">
-      <span className="font-editorial text-[19px] lg:w-32 lg:text-[24px]">{label}</span>
+      <span className="text-[15px] text-ivory/90 lg:w-28 lg:text-[17px]">{label}</span>
       <span className="flex items-center gap-1 lg:gap-3">
         <button type="button" aria-label={fmt(copy.less, { what: label })} disabled={value <= min} onClick={() => onChange(value - 1)} className={btn}>
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 12h14" /></svg>
         </button>
-        <output aria-live="polite" className="min-w-[4.5rem] text-center font-editorial text-[19px] tabular-nums lg:text-[24px]">{display}</output>
+        <output aria-live="polite" className="min-w-[4.5rem] text-center text-[16px] tabular-nums lg:text-[18px]">{display}</output>
         <button type="button" aria-label={fmt(copy.more, { what: label })} disabled={value >= max} onClick={() => onChange(value + 1)} className={btn}>
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 12h14M12 5v14" /></svg>
         </button>
@@ -49,7 +48,7 @@ function Counter({ label, value, display, min, max, onChange, copy }: { label: s
 }
 
 /** Date, time, duration and guests for one space. Price math is real; the request does not book yet. */
-export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity, bookingMode, copy }: Props) {
+export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity, copy }: Props) {
   const todayT = toUTC(today);
   const mondayT = todayT - ((new Date(todayT).getUTCDay() + 6) % 7) * DAY;
   const [week, setWeek] = useState(0);
@@ -85,8 +84,8 @@ export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity,
   };
 
   const tile = (selected: boolean) =>
-    `border transition-colors disabled:cursor-not-allowed disabled:border-ivory/10 disabled:bg-transparent disabled:text-ivory/30 disabled:line-through ${
-      selected ? "border-ivory bg-ivory text-coal" : "border-ivory/25 bg-coal/45 text-ivory hover:border-ivory/70"
+    `border transition-colors disabled:cursor-not-allowed disabled:border-ivory/8 disabled:bg-transparent disabled:text-ivory/30 ${
+      selected ? "border-ivory bg-ivory text-coal" : "border-champagne/30 bg-coal/50 text-ivory hover:border-champagne/80"
     }`;
 
   return (
@@ -112,7 +111,7 @@ export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity,
           const d = new Date(t);
           return (
             <button key={iso} type="button" disabled={t < todayT} aria-pressed={iso === date} onClick={() => pickDate(iso)} className={`${tile(iso === date)} flex min-h-15 flex-col items-center justify-center lg:min-h-[100px]`}>
-              <span className="text-[11px] uppercase tracking-wide lg:text-[13px]">{copy.days[i]}</span>
+              <span className="text-[11px] uppercase tracking-[0.08em] lg:text-[12px]">{copy.days[i]}</span>
               <span className="font-editorial text-[22px] leading-tight tabular-nums lg:text-[32px]">{d.getUTCDate()}</span>
             </button>
           );
@@ -122,7 +121,7 @@ export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity,
       <h3 className="mt-6 font-editorial text-[22px] lg:mt-8 lg:text-[32px]">{copy.times}</h3>
       <div role="group" aria-label={copy.times} className="mt-3 grid grid-cols-4 gap-2 lg:mt-4 lg:gap-5">
         {DEMO_TIMES.map((t) => (
-          <button key={t} type="button" disabled={isPastSlot(t)} aria-pressed={t === time} onClick={() => { setTime(t); setStatus(""); }} className={`${tile(t === time)} min-h-11 font-editorial text-[19px] tabular-nums lg:min-h-[59px] lg:text-[24px]`}>
+          <button key={t} type="button" disabled={isPastSlot(t)} aria-pressed={t === time} onClick={() => { setTime(t); setStatus(""); }} className={`${tile(t === time)} min-h-11 text-[15px] tabular-nums lg:min-h-[56px] lg:text-[18px]`}>
             {t}
           </button>
         ))}
@@ -136,17 +135,17 @@ export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity,
       <div className="mt-5 border-t border-ivory/30 pt-5 lg:mt-7 lg:flex lg:items-start lg:justify-between lg:pt-7">
         <div>
           <p className="flex items-baseline justify-between gap-10 lg:justify-start">
-            <span className="font-editorial text-[20px] lg:text-[28px]">{copy.total}</span>
+            <span className="text-[15px] text-ivory/90 lg:text-[17px]">{copy.total}</span>
             <span className="font-editorial text-[38px] leading-none tabular-nums lg:text-[60px]">{hourlyRate * hours} ₾</span>
           </p>
-          <p className="mt-2 hidden font-editorial text-[18px] italic text-ivory/85 lg:block">{bookingMode === "request" ? copy.hostConfirm : copy.instantConfirm}</p>
+          <p className="ed-note mt-2 hidden text-ivory/85 lg:block">{copy.hostConfirm}</p>
         </div>
         <div className="mt-5 lg:mt-0 lg:w-[19rem]">
-          <button type="button" onClick={request} className="inline-flex min-h-14 w-full items-center justify-center gap-4 border border-ivory font-editorial text-[21px] transition-colors hover:bg-ivory hover:text-coal lg:min-h-[60px]">
+          <button type="button" onClick={request} className="inline-flex min-h-14 w-full items-center justify-center gap-4 border border-ivory text-[16px] font-medium transition-colors hover:bg-ivory hover:text-coal lg:min-h-[58px] lg:text-[17px]">
             {copy.request}
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
           </button>
-          <p className="mt-3 text-center font-editorial text-[18px] italic text-ivory/85 lg:hidden">{bookingMode === "request" ? copy.hostConfirm : copy.instantConfirm}</p>
+          <p className="ed-note mt-3 text-center text-ivory/85 lg:hidden">{copy.hostConfirm}</p>
         </div>
       </div>
       <p role="status" className="mt-4 min-h-5 text-sm text-champagne">{status}</p>

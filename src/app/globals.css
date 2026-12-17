@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-/* FrameSpot. Landing: warm charcoal, ivory, champagne. Inner pages still use the ivory wall tokens. */
+/* FrameSpot design tokens.
+   Fixed brand colours never change with the theme (photo sections, primary actions).
+   Semantic colours (bg, fg, line, accent…) come from the theme variables below. */
 @theme {
   --color-coal: #181714;
   --color-coal-deep: #141311;
@@ -9,44 +11,85 @@
   --color-champagne-deep: #c69f73;
   --color-stone: #b1a898;
   --color-hairline: #45413b;
+  --color-action: #a4482a;
+  --color-action-deep: #843820;
+  --color-on-action: #ffffff;
+
   --font-editorial: var(--font-cormorant), var(--font-noto-serif-georgian), Georgia, serif;
-
-  --color-wall: #f2eee7;
-  --color-field: #fbf9f5;
-  --color-ink: #1d1b18;
-  --color-muted: #5f5952;
-  --color-rule: #d8d0c4;
-  --color-wine: #5c1f2b;
-  --color-wine-deep: #451720;
-
   --font-serif: var(--font-noto-serif-georgian), Georgia, serif;
+  --font-sans: var(--font-noto-sans-georgian), system-ui, sans-serif;
+  --font-display: var(--font-serif);
   /* Type scale for inner pages (landing sizes live in the .t-* classes below). */
   --text-h2: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
   --text-h2--line-height: 1.1;
   --text-h3: clamp(1.375rem, 1.25rem + 0.35vw, 1.625rem);
   --text-h3--line-height: 1.2;
-  --font-sans: var(--font-noto-sans-georgian), system-ui, sans-serif;
 
-  /* Legacy aliases for the phase-1 listing page and booking panel only.
-     Remove when the location page is rebuilt (phase 2). */
-  --color-paper: #f2eee7;
-  --color-surface: #fbf9f5;
-  --color-bone: #e6dfd4;
-  --color-line: #d8d0c4;
-  --color-ink-soft: #3b3732;
-  --color-graphite: #5f5952;
-  --color-terracotta: #5c1f2b;
-  --color-terracotta-dark: #451720;
-  --font-display: var(--font-serif);
+  /* Primary actions use the brand terracotta in both themes. */
+  --color-terracotta: #a4482a;
+  --color-terracotta-dark: #843820;
 }
 
+/* Theme-dependent colours resolve at use time, so a scope can swap them (see .scheme-dark). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-band: var(--band);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+
+  /* Inner pages (search, listing) predate the theme system; their names map onto it. */
+  --color-wall: var(--bg);
+  --color-paper: var(--bg);
+  --color-field: var(--surface);
+  --color-surface: var(--surface);
+  --color-bone: var(--bg-alt);
+  --color-ink: var(--fg);
+  --color-ink-soft: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-graphite: var(--fg-muted);
+  --color-rule: var(--line);
+  --color-wine: var(--accent);
+  --color-wine-deep: var(--accent-deep);
+}
+
+/* Dark is the default. .scheme-dark (and the header over the home hero) keeps photo-backed
+   areas dark in either theme: custom properties declared on an element beat inherited ones. */
+:root,
+.scheme-dark,
+body:has(.landing-hero) .site-top {
+  --bg: #181714;
+  --bg-alt: #141311;
+  --surface: #1f1d19;
+  --band: #f0e9dd;
+  --fg: #f0e9dd;
+  --fg-muted: #b8af9f;
+  --line: #45413b;
+  --accent: #d8b48b;
+  --accent-deep: #c69f73;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f0e9dd;
+  --bg-alt: #f7f2ea;
+  --surface: #fbf8f2;
+  --band: #e5d9c5;
+  --fg: #1d1b18;
+  --fg-muted: #5c554d;
+  --line: #d2c6b3;
+  --accent: #843820;
+  --accent-deep: #6b2c18;
+  color-scheme: light;
+}
 @layer base {
   :root {
     --pad: clamp(1.25rem, 3.4vw, 4rem);
   }
   html {
-    background: var(--color-wall);
-    color: var(--color-ink);
+    background: var(--bg);
+    color: var(--fg);
     scroll-behavior: smooth;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -183,6 +226,7 @@ body:has(.landing-hero) .site-top {
   top: 0;
   z-index: 20;
   background: transparent;
+  --line: rgb(240 233 221 / 0.22);
 }
 .nav-menu[open] > summary {
   color: var(--color-champagne);
@@ -193,7 +237,7 @@ body:has(.landing-hero) .site-top {
 
 /* Type scale measured from the 1536px board, fluid down to 390px. */
 .t-hero { font-size: clamp(2.125rem, 0.9rem + 5vw, 5.75rem); line-height: 0.95; }
-.t-xl { font-size: clamp(2.375rem, 1rem + 5.4vw, 6rem); line-height: 0.95; }
+.t-xl { font-size: clamp(2.375rem, 1rem + 4.4vw, 5rem); line-height: 0.95; }
 .t-lg { font-size: clamp(1.75rem, 0.75rem + 3.6vw, 4.125rem); line-height: 1.02; }
 .t-md { font-size: clamp(1.375rem, 0.6rem + 2.4vw, 2.75rem); line-height: 1.1; }
 .t-card { font-size: clamp(1.0625rem, 0.75rem + 1.1vw, 1.75rem); line-height: 1.15; }
@@ -280,4 +324,31 @@ body:has(.landing-hero) .site-top {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Theme toggle icon follows the html attribute, so it is correct before hydration. */
+.theme-icon-sun {
+  display: none;
+}
+[data-theme="light"] .theme-icon-sun {
+  display: block;
+}
+[data-theme="light"] .theme-icon-moon {
+  display: none;
+}
+
+/* Editorial italic note: Cormorant italic for English; Georgian has no true italic, so it stays upright in the sans. */
+.ed-note {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.125rem;
+  &:lang(ka) {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 0.875rem;
+  }
+}
+/* Georgian has tall ascenders and descenders: display lines need more room than Cormorant. */
+:lang(ka) :is(.t-hero, .t-xl, .t-lg) {
+  line-height: 1.12;
 }

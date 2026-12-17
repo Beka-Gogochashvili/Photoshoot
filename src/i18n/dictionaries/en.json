@@ -14,7 +14,8 @@
     "explore": "Explore spaces",
     "hosts": "For hosts",
     "search": "Search",
-    "menu": "Menu"
+    "menu": "Menu",
+    "theme": "Light theme"
   },
   "preview": "Preview · sample listings, booking not yet live",
   "home": {
@@ -177,7 +178,6 @@
     "total": "Total",
     "request": "Request to book",
     "hostConfirm": "Host confirmation required",
-    "instantConfirm": "Confirmed instantly",
     "demo": "Demo: example dates and times. Availability isn't checked yet.",
     "chooseTime": "Choose a time first.",
     "selection": "{day} {date}, {time} · {hours} · {guests}",

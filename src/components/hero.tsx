@@ -22,12 +22,12 @@ const Chevron = () => (
   </svg>
 );
 
-const control = "min-h-8 w-full appearance-none bg-transparent pr-8 text-[17px] text-ivory outline-offset-4 lg:text-[21px]";
+const control = "min-h-8 w-full appearance-none bg-transparent pr-8 text-[17px] text-ivory outline-offset-4 xl:text-[21px]";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex min-h-[3.75rem] flex-col justify-center gap-0.5 border-b border-hairline px-5 py-2 lg:min-h-0 lg:border-b-0 lg:px-0 lg:py-0">
-      <span className="text-[13px] text-ivory lg:text-[15px]">{label}</span>
+    <label className="flex min-h-[3.75rem] flex-col justify-center gap-0.5 border-b border-hairline px-5 py-2 md:odd:border-r xl:min-h-0 xl:border-0 xl:px-0 xl:py-0">
+      <span className="text-[13px] text-ivory xl:text-[15px]">{label}</span>
       <span className="relative flex items-center">{children}</span>
     </label>
   );
@@ -37,14 +37,14 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
   const { copy, tx } = i18n;
   const s = copy.landing.search;
-  const divider = <span aria-hidden="true" className="hidden h-12 w-px self-center bg-hairline lg:block" />;
+  const divider = <span aria-hidden="true" className="hidden h-12 w-px self-center bg-hairline xl:block" />;
   return (
     <div>
       <form
         id="search"
         action="/spaces"
         aria-label={s.label}
-        className="on-dark flex scroll-mt-24 flex-col border border-[#5b5650] bg-coal/80 lg:grid lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr_auto] lg:items-center lg:gap-x-10 lg:py-5 lg:pr-5 lg:pl-9"
+        className="on-dark flex scroll-mt-24 flex-col border border-[#5b5650] bg-coal/80 md:grid md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto] xl:items-center xl:gap-x-10 xl:py-5 xl:pr-5 xl:pl-9"
       >
         <Field label={s.location}>
           <select name="district" defaultValue={search.district ?? ""} className={`${control} cursor-pointer`}>
@@ -79,7 +79,7 @@ export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
         </Field>
         <button
           type="submit"
-          className="m-3 min-h-12 bg-champagne px-10 font-editorial text-[19px] text-coal transition-colors hover:bg-champagne-deep lg:m-0 lg:min-h-[54px] lg:min-w-47 lg:text-[23px]"
+          className="m-3 min-h-12 bg-action px-10 text-[16px] font-medium text-on-action transition-colors hover:bg-action-deep md:col-span-2 xl:col-span-1 xl:m-0 xl:min-h-[54px] xl:min-w-47 xl:text-[18px]"
         >
           {s.submit}
         </button>
@@ -93,7 +93,7 @@ export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
   const { copy } = i18n;
   const l = copy.landing;
   return (
-    <section aria-labelledby="hero-title" className="landing-hero relative flex flex-col bg-coal text-ivory">
+    <section aria-labelledby="hero-title" className="landing-hero scheme-dark relative flex flex-col bg-coal text-ivory">
       {/* Phones: the photo backs only the headline block; lg: the whole hero (wrapper turns static). */}
       <div className="relative pt-[7.25rem] pb-8 sm:pt-[6.5rem] md:pt-[8.5rem] lg:static lg:pt-[9.5rem] lg:pb-10">
         <div className="hero-media absolute inset-y-0 right-0 w-[78%] overflow-hidden md:w-[72%] lg:w-[69%]">

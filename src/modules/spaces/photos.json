@@ -1,5 +1,17 @@
 [
   {
+    "file": "/images/spaces/painted-ceiling-apartment-sololaki/7.webp",
+    "width": 2000,
+    "height": 1331,
+    "alt": {
+      "ka": "ისტორიული ოთახი მწვანე პანელებით, მაღალი ფანჯრებითა და პარკეტით",
+      "en": "Historic room with green panelling, tall windows and parquet floor"
+    },
+    "photographer": "Peter Herrmann",
+    "source": "https://unsplash.com/photos/bhF8gu9DaU4",
+    "license": "Unsplash License (https://unsplash.com/license)"
+  },
+  {
     "file": "/images/spaces/painted-ceiling-apartment-sololaki/1.webp",
     "width": 1334,
     "height": 2000,
@@ -60,18 +72,6 @@
     "license": "Unsplash License (https://unsplash.com/license)"
   },
   {
-    "file": "/images/spaces/daylight-cyclorama-studio-vera/1.webp",
-    "width": 2000,
-    "height": 1333,
-    "alt": {
-      "ka": "ცარიელი გადასაღები სტუდია თეთრი ციკლორამით",
-      "en": "Empty film studio with a white cyclorama"
-    },
-    "photographer": "National Asian Culture Center",
-    "source": "https://unsplash.com/photos/elEIyWEj-bM",
-    "license": "Unsplash License (https://unsplash.com/license)"
-  },
-  {
     "file": "/images/spaces/daylight-cyclorama-studio-vera/2.webp",
     "width": 1452,
     "height": 2000,
@@ -81,6 +81,18 @@
     },
     "photographer": "Neon Wang",
     "source": "https://unsplash.com/photos/Zre04MQTBjA",
+    "license": "Unsplash License (https://unsplash.com/license)"
+  },
+  {
+    "file": "/images/spaces/daylight-cyclorama-studio-vera/1.webp",
+    "width": 2000,
+    "height": 1333,
+    "alt": {
+      "ka": "ცარიელი გადასაღები სტუდია თეთრი ციკლორამით",
+      "en": "Empty film studio with a white cyclorama"
+    },
+    "photographer": "National Asian Culture Center",
+    "source": "https://unsplash.com/photos/elEIyWEj-bM",
     "license": "Unsplash License (https://unsplash.com/license)"
   },
   {
@@ -132,6 +144,18 @@
     "license": "Unsplash License (https://unsplash.com/license)"
   },
   {
+    "file": "/images/spaces/concrete-atrium-saburtalo/3.webp",
+    "width": 1333,
+    "height": 2000,
+    "alt": {
+      "ka": "ბეტონის ატრიუმის კიბე წითელი მოაჯირით",
+      "en": "Concrete atrium stairs with red railings"
+    },
+    "photographer": "Julia Taubitz",
+    "source": "https://unsplash.com/photos/bhoCN0EltN4",
+    "license": "Unsplash License (https://unsplash.com/license)"
+  },
+  {
     "file": "/images/spaces/concrete-atrium-saburtalo/1.webp",
     "width": 2000,
     "height": 2000,
@@ -153,18 +177,6 @@
     },
     "photographer": "Monica Sauro",
     "source": "https://unsplash.com/photos/cyhUa1j5_RE",
-    "license": "Unsplash License (https://unsplash.com/license)"
-  },
-  {
-    "file": "/images/spaces/concrete-atrium-saburtalo/3.webp",
-    "width": 1333,
-    "height": 2000,
-    "alt": {
-      "ka": "ბეტონის ატრიუმის კიბე წითელი მოაჯირით",
-      "en": "Concrete atrium stairs with red railings"
-    },
-    "photographer": "Julia Taubitz",
-    "source": "https://unsplash.com/photos/bhoCN0EltN4",
     "license": "Unsplash License (https://unsplash.com/license)"
   },
   {
@@ -192,6 +204,18 @@
     "license": "Unsplash License (https://unsplash.com/license)"
   },
   {
+    "file": "/images/spaces/glasshouse-garden-mtatsminda/4.webp",
+    "width": 1333,
+    "height": 2000,
+    "alt": {
+      "ka": "ქოთნის მცენარეები მზიან სათბურში",
+      "en": "Potted plants inside sunlit glasshouse"
+    },
+    "photographer": "Rebecca",
+    "source": "https://unsplash.com/photos/VL3agkUeAsk",
+    "license": "Unsplash License (https://unsplash.com/license)"
+  },
+  {
     "file": "/images/spaces/glasshouse-garden-mtatsminda/1.webp",
     "width": 1333,
     "height": 2000,
@@ -213,18 +237,6 @@
     },
     "photographer": "Jovan Vasiljević",
     "source": "https://unsplash.com/photos/D9SD5wciKtU",
-    "license": "Unsplash License (https://unsplash.com/license)"
-  },
-  {
-    "file": "/images/spaces/glasshouse-garden-mtatsminda/4.webp",
-    "width": 1333,
-    "height": 2000,
-    "alt": {
-      "ka": "ქოთნის მცენარეები მზიან სათბურში",
-      "en": "Potted plants inside sunlit glasshouse"
-    },
-    "photographer": "Rebecca",
-    "source": "https://unsplash.com/photos/VL3agkUeAsk",
     "license": "Unsplash License (https://unsplash.com/license)"
   },
   {

@@ -20,7 +20,7 @@ export function DateField({ name, defaultValue, placeholder, className, describe
         className={`${className} ${showLabel ? "text-transparent" : ""}`}
       />
       {showLabel && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-ivory/70">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[17px] text-ivory/70 xl:text-[21px]">
           {placeholder}
         </span>
       )}

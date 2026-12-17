@@ -23,7 +23,7 @@ export function FavoriteButton({ slug, label }: { slug: string; label: string })
     window.dispatchEvent(new Event(EVENT));
   };
   return (
-    <button type="button" aria-label={label} aria-pressed={on} onClick={toggle} className="-m-2.5 inline-flex size-11 shrink-0 items-center justify-center text-ivory transition-colors hover:text-champagne">
+    <button type="button" aria-label={label} aria-pressed={on} onClick={toggle} className="-m-2.5 inline-flex size-11 shrink-0 items-center justify-center text-fg transition-colors hover:text-accent">
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.3">
         <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />
       </svg>

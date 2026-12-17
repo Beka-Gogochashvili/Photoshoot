@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import Script from "next/script";
 import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { HtmlLang } from "@/components/html-lang";
 import { SiteHeader } from "@/components/site-header";
+import { themeScript } from "@/components/theme-toggle";
 import { defaultLocale } from "@/i18n/config";
 import { getI18n } from "@/lib/locale";
 import "./globals.css";
@@ -34,8 +36,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={defaultLocale} className={`${serif.variable} ${sans.variable} ${editorial.variable}`}>
+    // suppressHydrationWarning: the head script may set data-theme before React hydrates.
+    <html lang={defaultLocale} data-theme="dark" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable}`}>
       <body className="min-h-screen">
+        {/* Inline and before hydration, so the saved theme applies before first paint. */}
+        <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Suspense fallback={null}>
           <Frame>{children}</Frame>
         </Suspense>
@@ -51,8 +56,8 @@ async function Frame({ children }: { children: ReactNode }) {
     <div lang={locale} className="flex min-h-screen flex-col">
       <HtmlLang locale={locale} />
       {/* On the home page this block floats over the hero photo (see .site-top in globals.css). */}
-      <div className="site-top bg-coal text-ivory">
-        <p className="flex min-h-7 items-center justify-center px-pad py-1 text-center text-xs text-stone">{copy.preview}</p>
+      <div className="site-top bg-bg text-fg">
+        <p className="flex min-h-7 items-center justify-center px-pad py-1 text-center text-xs text-fg-muted">{copy.preview}</p>
         <SiteHeader />
       </div>
       <main className="flex-1">{children}</main>
