@@ -3,20 +3,26 @@ import { getI18n } from "@/lib/locale";
 
 export async function SiteFooter() {
   const { copy } = await getI18n();
+  const links = [
+    { href: "/spaces", label: copy.footer.explore },
+    { href: "/hosts", label: copy.footer.hosts },
+    { href: "/terms", label: copy.footer.terms },
+    { href: "/privacy", label: copy.footer.privacy },
+  ];
 
   return (
-    <footer className="mt-16 border-t border-rule px-pad py-12">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="flex max-w-md flex-col gap-2">
-          <span className="display text-2xl">FrameSpot</span>
-          <p className="text-muted">{copy.footer.tagline}</p>
-        </div>
-        <div className="flex flex-col gap-1 text-[15px] md:items-end">
-          <Link href="/#locations" className="inline-flex min-h-11 items-center underline underline-offset-6 hover:text-wine">
-            {copy.home.allLocations}
-          </Link>
-          <p className="text-sm text-muted">{copy.footer.rights}</p>
-        </div>
+    <footer className="border-t border-hairline bg-coal px-pad py-7 text-ivory md:py-9">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
+        <Link href="/" className="font-editorial text-[28px] leading-none md:text-[36px]">
+          FrameSpot
+        </Link>
+        <nav aria-label={copy.footer.nav} className="-mx-3 flex flex-wrap text-[15px] md:text-[17px]">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center px-3 transition-colors hover:text-champagne md:px-5">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   );

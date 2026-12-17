@@ -2,11 +2,14 @@
 
 All photos are **illustrative stock images**, used under the [Unsplash License](https://unsplash.com/license) (free commercial use; credited here anyway). Listing photos are not photos of the FrameSpot sample spaces. Files are WebP, max 2000px. Machine-readable list for listings: `src/modules/spaces/photos.json`.
 
-## Home page hero
+## Home page (site photos, not listings)
 
 | File | Photographer | Source |
 |---|---|---|
-| `/images/hero/tbilisi-staircase.webp` | Elisa Ciuffarella | https://unsplash.com/photos/kLDwiCSVwUk |
+| `/images/site/tbilisi-staircase.webp` | Elisa Ciuffarella | https://unsplash.com/photos/kLDwiCSVwUk |
+| `/images/site/balcony.webp` (atmosphere tile, Old Tbilisi) | m c | https://unsplash.com/photos/sw_bHZf7b-A |
+| `/images/site/staircase-lanterns.webp` (booking background) | Stuart Jenkins | https://unsplash.com/photos/wlLA3KIJyRc |
+| `/images/site/courtyard.webp` (host section) | Ameer Albahouth | https://unsplash.com/photos/TfqBPIrJkz0 |
 
 ## Sample listings
 

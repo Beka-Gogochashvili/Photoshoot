@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import { Cormorant_Garamond, Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { HtmlLang } from "@/components/html-lang";
@@ -19,6 +19,14 @@ const sans = Noto_Sans_Georgian({
   subsets: ["georgian", "latin"],
 });
 
+/** Latin editorial headings; Georgian characters fall through to Noto Serif Georgian. */
+const editorial = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
   title: { default: "FrameSpot · Photo & video spaces in Tbilisi", template: "%s · FrameSpot" },
   description: "Book distinctive spaces for photo and video shoots in Tbilisi, by the hour.",
@@ -26,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={defaultLocale} className={`${serif.variable} ${sans.variable}`}>
+    <html lang={defaultLocale} className={`${serif.variable} ${sans.variable} ${editorial.variable}`}>
       <body className="min-h-screen">
         <Suspense fallback={null}>
           <Frame>{children}</Frame>
@@ -42,8 +50,11 @@ async function Frame({ children }: { children: ReactNode }) {
   return (
     <div lang={locale} className="flex min-h-screen flex-col">
       <HtmlLang locale={locale} />
-      <p className="flex min-h-8 items-center justify-center border-b border-rule px-pad py-1.5 text-center text-xs text-muted">{copy.preview}</p>
-      <SiteHeader />
+      {/* On the home page this block floats over the hero photo (see .site-top in globals.css). */}
+      <div className="site-top bg-coal text-ivory">
+        <p className="flex min-h-7 items-center justify-center px-pad py-1 text-center text-xs text-stone">{copy.preview}</p>
+        <SiteHeader />
+      </div>
       <main className="flex-1">{children}</main>
       <SiteFooter />
     </div>

@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
-/* FrameSpot · photo exhibition. Warm gallery wall, near-black ink, one saperavi accent. */
+/* FrameSpot. Landing: warm charcoal, ivory, champagne. Inner pages still use the ivory wall tokens. */
 @theme {
+  --color-coal: #181714;
+  --color-coal-deep: #141311;
+  --color-ivory: #f0e9dd;
+  --color-champagne: #d8b48b;
+  --color-champagne-deep: #c69f73;
+  --color-stone: #b1a898;
+  --color-hairline: #45413b;
+  --font-editorial: var(--font-cormorant), var(--font-noto-serif-georgian), Georgia, serif;
+
   --color-wall: #f2eee7;
   --color-field: #fbf9f5;
   --color-ink: #1d1b18;
@@ -11,7 +20,7 @@
   --color-wine-deep: #451720;
 
   --font-serif: var(--font-noto-serif-georgian), Georgia, serif;
-  /* Type scale: hero title lives in .hero-title; these cover sections and cards. */
+  /* Type scale for inner pages (landing sizes live in the .t-* classes below). */
   --text-h2: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
   --text-h2--line-height: 1.1;
   --text-h3: clamp(1.375rem, 1.25rem + 0.35vw, 1.625rem);
@@ -33,7 +42,7 @@
 
 @layer base {
   :root {
-    --pad: clamp(1.25rem, 4vw, 4rem);
+    --pad: clamp(1.25rem, 3.4vw, 4rem);
   }
   html {
     background: var(--color-wall);
@@ -105,101 +114,6 @@
   padding-inline: var(--pad);
 }
 
-/* ---------- Hero ----------
-   Editorial spread: words and search left, one photograph right with a hard edge and a caption. */
-.hero-photo-frame {
-  height: 24svh;
-  min-height: 12rem;
-}
-.hero-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-stretch: 92%;
-  line-height: 1.04;
-  font-size: clamp(2.25rem, 9.5vw, 3rem);
-  text-wrap: balance;
-  &:lang(en) {
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-  }
-  &:lang(ka) {
-    font-size: clamp(1.75rem, 7.8vw, 2.5rem);
-    line-height: 1.15;
-  }
-}
-@media (width >= 48rem) and (width < 64rem) {
-  .hero-photo-frame {
-    height: 40svh;
-  }
-}
-@media (width >= 64rem) {
-  .hero {
-    /* Notice bar (2rem) + header (5rem) above; the hero fills the rest of the first screen. */
-    height: max(40rem, calc(100svh - 7rem));
-    max-height: 62rem;
-  }
-  .hero-figure {
-    height: calc(100% - 2rem);
-  }
-  .hero-photo-frame {
-    height: 100%;
-    min-height: 0;
-  }
-  .hero-title {
-    font-weight: 300;
-    font-size: clamp(2.75rem, 4.4vw, 4.75rem);
-    &:lang(ka) {
-      font-size: clamp(2.5rem, 3.2vw, 3.75rem);
-    }
-  }
-}
-
-/* ---------- Featured: asymmetric editorial gallery ----------
-   Phones: swipeable strip. md+: four prints on a 12-column grid with varied proportions. */
-.featured {
-  display: flex;
-  gap: 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--pad);
-  padding-inline: var(--pad);
-  scrollbar-width: none;
-}
-.featured::-webkit-scrollbar {
-  display: none;
-}
-.featured > li {
-  flex: none;
-  width: 78vw;
-  scroll-snap-align: start;
-}
-.featured-photo {
-  aspect-ratio: 4 / 5;
-}
-@media (width >= 48rem) {
-  .featured {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 2.5vw, 3rem);
-    row-gap: clamp(3rem, 5vw, 5rem);
-    align-items: start;
-    overflow: visible;
-    padding-inline: var(--pad);
-  }
-  .featured > li {
-    width: auto;
-  }
-  .featured > li:nth-child(1) { grid-column: 1 / span 7; align-self: end; }
-  .featured > li:nth-child(1) .featured-photo { aspect-ratio: 3 / 2; }
-  /* Row 1 shares a bottom line, row 2 a top line, so captions sit on common baselines. */
-  .featured > li:nth-child(2) { grid-column: 9 / span 4; align-self: end; }
-  .featured > li:nth-child(2) .featured-photo { aspect-ratio: 4 / 5; }
-  .featured > li:nth-child(3) { grid-column: 1 / span 4; }
-  .featured > li:nth-child(3) .featured-photo { aspect-ratio: 3 / 4; }
-  .featured > li:nth-child(4) { grid-column: 6 / span 7; }
-  .featured > li:nth-child(4) .featured-photo { aspect-ratio: 16 / 10; }
-}
-
 /* ---------- Motion ----------
    Hover: slow lift of the photo. Reveal: photos uncover as they enter the viewport
    (scroll-driven, no JS; browsers without view timelines simply show them). */
@@ -222,9 +136,6 @@
       animation-timeline: view();
       animation-range: entry 0% cover 40%;
     }
-  }
-  .hero-photo {
-    animation: hero-in 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -251,7 +162,122 @@
   from { scale: 1.08; }
   to { scale: 1; }
 }
-@keyframes hero-in {
-  from { scale: 1.05; }
-  to { scale: 1; }
+
+/* ---------- Landing ---------- */
+
+/* Editorial serif. font-size-adjust evens out Georgian (Noto) against Cormorant's small x-height. */
+@utility font-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-size-adjust: 0.42;
+  letter-spacing: -0.01em;
+  /* Cormorant defaults to old-style figures; prices and dates need lining ones. */
+  --tw-numeric-figure: lining-nums;
+  font-variant-numeric: lining-nums;
+}
+
+/* Header block floats over the hero photo on the home page only. */
+body:has(.landing-hero) .site-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 20;
+  background: transparent;
+}
+.nav-menu[open] > summary {
+  color: var(--color-champagne);
+}
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Type scale measured from the 1536px board, fluid down to 390px. */
+.t-hero { font-size: clamp(2.125rem, 0.9rem + 5vw, 5.75rem); line-height: 0.95; }
+.t-xl { font-size: clamp(2.375rem, 1rem + 5.4vw, 6rem); line-height: 0.95; }
+.t-lg { font-size: clamp(1.75rem, 0.75rem + 3.6vw, 4.125rem); line-height: 1.02; }
+.t-md { font-size: clamp(1.375rem, 0.6rem + 2.4vw, 2.75rem); line-height: 1.1; }
+.t-card { font-size: clamp(1.0625rem, 0.75rem + 1.1vw, 1.75rem); line-height: 1.15; }
+.t-lead { font-size: clamp(0.9375rem, 0.8rem + 0.6vw, 1.3125rem); line-height: 1.45; }
+
+/* Dark controls: native widgets in a dark scheme, champagne focus. */
+.on-dark {
+  color-scheme: dark;
+  & :focus-visible {
+    outline-color: var(--color-champagne);
+  }
+  & option {
+    background: var(--color-coal);
+    color: var(--color-ivory);
+  }
+}
+
+/* Hero: the photograph sits right, a tuned overlay darkens the left for the headline. */
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--color-coal) 0%, rgb(24 23 20 / 0.82) 18%, rgb(24 23 20 / 0.25) 48%, rgb(24 23 20 / 0.1) 100%),
+    linear-gradient(180deg, rgb(24 23 20 / 0.85) 0%, rgb(24 23 20 / 0.3) 30%, transparent 45%, transparent 70%, rgb(24 23 20 / 0.7) 100%);
+}
+@media (width >= 64rem) {
+  .landing-hero {
+    min-height: max(37rem, 43.2vw);
+  }
+  .hero-media::after {
+    background:
+      linear-gradient(90deg, var(--color-coal) 0%, rgb(24 23 20 / 0.75) 14%, rgb(24 23 20 / 0.15) 40%, transparent 70%),
+      linear-gradient(180deg, rgb(24 23 20 / 0.6) 0%, transparent 18%, transparent 62%, rgb(24 23 20 / 0.85) 100%);
+  }
+}
+
+/* Native date input with our own label: the picker indicator covers the field so a tap anywhere opens it. */
+.date-field {
+  & input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+/* Photo label: white serif set low on the image with a soft floor shade for legibility. */
+.tile-shade::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(180deg, transparent, rgb(20 19 17 / 0.62));
+}
+
+/* Booking section: full-bleed photograph, warmed and darkened for legibility. */
+.plan-photo {
+  filter: sepia(0.5) saturate(1.05) brightness(0.8) contrast(1.05);
+}
+.plan-shade {
+  background:
+    linear-gradient(90deg, rgb(20 16 12 / 0.5) 0%, rgb(20 16 12 / 0.3) 45%, rgb(20 16 12 / 0.12) 100%),
+    linear-gradient(180deg, rgb(20 16 12 / 0.2), rgb(20 16 12 / 0.45));
+}
+@media (width < 64rem) {
+  .plan-shade {
+    background: rgb(20 16 12 / 0.55);
+  }
+}
+.host-shade {
+  background: linear-gradient(90deg, rgb(24 20 15 / 0.9) 0%, rgb(24 20 15 / 0.7) 28%, rgb(24 20 15 / 0.1) 55%, transparent 100%);
+}
+@media (width < 48rem) {
+  .host-shade {
+    background: linear-gradient(90deg, rgb(24 20 15 / 0.85) 0%, rgb(24 20 15 / 0.55) 55%, rgb(24 20 15 / 0.2) 100%);
+  }
+}
+
+/* Spaces rail on phones: swipe sideways inside the section, never the page. */
+.discover-rail {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

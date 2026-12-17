@@ -9,47 +9,22 @@
     "host": "Become a host",
     "signIn": "Sign in",
     "language": "Language",
-    "findSpace": "Find a space"
+    "findSpace": "Find a space",
+    "main": "Main",
+    "explore": "Explore spaces",
+    "hosts": "For hosts",
+    "search": "Search",
+    "menu": "Menu"
   },
   "preview": "Preview · sample listings, booking not yet live",
   "home": {
-    "eyebrow": "Tbilisi · Photo & video spaces by the hour",
-    "headline": "Spaces worth framing",
     "styleHeading": "Browse by style",
-    "featuredHeading": "This week in Tbilisi",
-    "viewAll": "View all spaces",
-    "hostHeading": "Own a space with character?",
-    "hostBody": "List it on FrameSpot and earn from photo and video shoots by the hour. You set the price, the hours and the rules.",
-    "hostCta": "Become a host",
-    "howHeading": "How it works",
-    "how": [
-      {
-        "title": "Find the look",
-        "body": "Filter by visual style, light, amenities and district."
-      },
-      {
-        "title": "Pick your hours",
-        "body": "Book by the hour or choose a fixed-price package."
-      },
-      {
-        "title": "Shoot",
-        "body": "Pay securely online. The host gets everything ready."
-      }
-    ],
     "allLocations": "All locations",
     "searchHeading": "Find a space",
     "count": "{count} locations",
     "countOne": "1 location",
     "empty": "No locations match these filters yet.",
     "showAll": "Show all locations",
-    "heroPlace": "Tbilisi",
-    "heroWhen": "By the hour",
-    "heroTop": "Spaces worth",
-    "heroBottom": "framing",
-    "heroAlt": "Ornate old staircase with painted walls and a tiled floor in Tbilisi",
-    "heroIntro": "Curated interiors for photo and video shoots, with prices and details up front.",
-    "heroCaption": "Staircase in Tbilisi. Illustrative photo: Elisa Ciuffarella, Unsplash",
-    "featured": "Featured locations",
     "illustrative": "Sample listings. Photos are illustrative, not of these spaces."
   },
   "search": {
@@ -130,6 +105,105 @@
     "terms": "Terms",
     "privacy": "Privacy",
     "contact": "Contact",
-    "rights": "Sample listings for preview only."
+    "rights": "Sample listings for preview only.",
+    "nav": "Footer"
+  },
+  "landing": {
+    "heroTop": "Find your",
+    "heroBottom": "next frame.",
+    "heroSub": "Book exceptional spaces for photo and video shoots.",
+    "explore": "Explore spaces",
+    "heroAlt": "Curving staircase with an iron railing in an old Tbilisi entrance hall",
+    "search": {
+      "label": "Search spaces",
+      "location": "Location",
+      "anyLocation": "Tbilisi",
+      "date": "Date",
+      "selectDate": "Select date",
+      "type": "Space type",
+      "anyType": "Select space type",
+      "guests": "Guests",
+      "anyGuests": "Select guests",
+      "guestOne": "1 guest",
+      "guestMany": "{count} guests",
+      "submit": "Search"
+    },
+    "atmosphere": "Explore by atmosphere",
+    "atmospheres": {
+      "oldTbilisi": "Old Tbilisi",
+      "daylight": "Daylight studios",
+      "modernist": "Modernist",
+      "botanical": "Botanical"
+    },
+    "discover": "Spaces to discover",
+    "discoverSub": "Unique photo and video shoot spaces across Tbilisi, by the hour.",
+    "save": "Save {name}",
+    "perHour": "₾/h",
+    "plan": "Plan your shoot",
+    "viewSpace": "View space",
+    "selectDate": "Select date",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "times": "Available times",
+    "duration": "Duration",
+    "guests": "Guests",
+    "hourOne": "1 hour",
+    "hourMany": "{count} hours",
+    "less": "Decrease {what}",
+    "more": "Increase {what}",
+    "total": "Total",
+    "request": "Request to book",
+    "hostConfirm": "Host confirmation required",
+    "instantConfirm": "Confirmed instantly",
+    "demo": "Demo: example dates and times. Availability isn't checked yet.",
+    "chooseTime": "Choose a time first.",
+    "selection": "{day} {date}, {time} · {hours} · {guests}",
+    "how": "How it works",
+    "steps": [
+      {
+        "title": "Find a space",
+        "body": "Browse unique shoot locations across Tbilisi."
+      },
+      {
+        "title": "Choose your time",
+        "body": "Select the date, time and duration that fit your shoot."
+      },
+      {
+        "title": "Request a booking",
+        "body": "Send a request to the host and get a confirmation."
+      }
+    ],
+    "hostTitle": "Own a remarkable space?",
+    "hostBody": "Turn your location into a creative destination for photographers and filmmakers.",
+    "hostCta": "List your space",
+    "photoNote": "Illustrative photos"
+  },
+  "soon": {
+    "title": "Coming soon",
+    "body": "This page is on its way. Accounts, hosting and booking open in an upcoming release.",
+    "back": "Back to home"
   }
 }

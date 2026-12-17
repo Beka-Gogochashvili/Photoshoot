@@ -4,16 +4,17 @@ import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
 import { listSpaces } from "@/modules/spaces/repository";
 import type { Space } from "@/modules/spaces/types";
-import { districts, styles, term } from "@/modules/taxonomy/data";
+import { districts, spaceTypes, styles, term } from "@/modules/taxonomy/data";
 
 type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
-/** Search params for the home page and /spaces: style, district, guests, date. */
+/** Search params for /spaces (and the home search, which submits there): style, type, district, guests, date. */
 export function readSearch(params: Params) {
   const guests = Number(one(params.guests));
   return {
     style: styles.some((s) => s.slug === one(params.style)) ? one(params.style) : undefined,
+    type: spaceTypes.some((t) => t.slug === one(params.type)) ? one(params.type) : undefined,
     district: districts.some((d) => d.slug === one(params.district)) ? one(params.district) : undefined,
     guests: Number.isInteger(guests) && guests > 0 ? guests : undefined,
     // Kept in the URL for booking; does not filter until availability exists.
@@ -26,6 +27,7 @@ const hrefWith = (basePath: string, search: Search, style?: string) => {
   const q = new URLSearchParams();
   if (search.date) q.set("date", search.date);
   if (search.district) q.set("district", search.district);
+  if (search.type) q.set("type", search.type);
   if (search.guests) q.set("guests", String(search.guests));
   if (style) q.set("style", style);
   const qs = q.toString();
@@ -44,6 +46,7 @@ export function SearchForm({ basePath, search, i18n, compact = false }: { basePa
       className={`grid items-start gap-x-6 gap-y-5 ${compact ? "grid-cols-2 md:gap-x-8" : "md:grid-cols-[1.3fr_1fr_0.6fr_auto] md:gap-x-10"}`}
     >
       {search.style && <input type="hidden" name="style" value={search.style} />}
+      {search.type && <input type="hidden" name="type" value={search.type} />}
       <label className="flex flex-col gap-1">
         <span className="caps text-muted">{copy.search.date}</span>
         <input type="date" name="date" defaultValue={search.date} aria-describedby="date-note" className={fieldClass} />
@@ -105,7 +108,7 @@ export function SearchPanel({ basePath, search, i18n }: { basePath: string; sear
 
 export async function LocationsGrid({ basePath, search, i18n }: { basePath: string; search: Search; i18n: I18n }) {
   const { copy, tx } = i18n;
-  const spaces: Space[] = await listSpaces({ style: search.style, district: search.district, guests: search.guests });
+  const spaces: Space[] = await listSpaces({ style: search.style, type: search.type, district: search.district, guests: search.guests });
 
   return (
     <section id="locations" aria-labelledby="locations-title" className="scroll-mt-4 px-pad pt-20 pb-16 md:pt-28">
