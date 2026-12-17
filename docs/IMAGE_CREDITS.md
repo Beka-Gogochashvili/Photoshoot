@@ -2,11 +2,23 @@
 
 All photos are **illustrative stock images**, used under the [Unsplash License](https://unsplash.com/license) (free commercial use; credited here anyway). Listing photos are not photos of the FrameSpot sample spaces. Files are WebP, max 2000px. Machine-readable list for listings: `src/modules/spaces/photos.json`.
 
+## Home hero (supplied by the FrameSpot team)
+
+Supplied with the approved hero design, for the hero slideshow, the three collection cards and the stone frame. Illustrative category images, not photographs of listed spaces.
+
+| File | Used for |
+|---|---|
+| `/images/hero/hero-staircase.webp` | Hero background, slide 1 |
+| `/images/hero/historic-interior.webp` | "Historic interiors" card, slide 2 |
+| `/images/hero/daylight-studio.webp` | "Daylight studios" card |
+| `/images/hero/garden-courtyard.webp` | "Garden spaces" card, slide 3 |
+| `/images/hero/charcoal-stone-texture.webp` | No longer used (hero background is now solid) |
+
 ## Home page (site photos, not listings)
 
 | File | Photographer | Source |
 |---|---|---|
-| `/images/site/tbilisi-staircase.webp` | Elisa Ciuffarella | https://unsplash.com/photos/kLDwiCSVwUk |
+| `/images/site/tbilisi-staircase.webp` (previous hero, no longer used) | Elisa Ciuffarella | https://unsplash.com/photos/kLDwiCSVwUk |
 | `/images/site/balcony.webp` (atmosphere tile, Old Tbilisi) | m c | https://unsplash.com/photos/sw_bHZf7b-A |
 | `/images/site/staircase-lanterns.webp` (booking background) | Stuart Jenkins | https://unsplash.com/photos/wlLA3KIJyRc |
 | `/images/site/courtyard.webp` (host section) | Ameer Albahouth | https://unsplash.com/photos/TfqBPIrJkz0 |

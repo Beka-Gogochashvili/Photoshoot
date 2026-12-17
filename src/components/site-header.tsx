@@ -18,7 +18,7 @@ function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
             value={l}
             lang={l}
             aria-pressed={l === locale}
-            className={`min-h-11 min-w-8 px-1 transition-colors ${l === locale ? "text-fg" : "text-fg-muted hover:text-fg"}`}
+            className={`min-h-11 min-w-6 px-0.5 transition-colors ${l === locale ? "text-fg" : "text-fg-muted hover:text-fg"}`}
           >
             {languageNames[l]}
           </button>
@@ -32,35 +32,32 @@ export async function SiteHeader() {
   const { locale, copy } = await getI18n();
   const links = [
     { href: "/spaces", label: copy.nav.explore },
+    { href: "/#collections", label: copy.nav.collections },
     { href: "/hosts", label: copy.nav.hosts },
   ];
 
   return (
-    <header className="flex h-14 items-center justify-between gap-4 border-b border-line px-pad text-[15px] md:h-[66px] lg:text-[17px]">
-      <Link href="/" className="font-editorial text-[26px] leading-none md:text-[36px]">
+    <header className="site-header flex h-14 items-center justify-between gap-4 border-b border-line px-pad text-[15px] md:h-[66px]">
+      <Link href="/" className="site-wordmark font-hero leading-none">
         FrameSpot
       </Link>
 
-      <nav aria-label={copy.nav.main} className="hidden items-center lg:flex">
+      {/* Spacing in .site-nav (globals.css) follows the approved hero board. */}
+      <nav aria-label={copy.nav.main} className="site-nav hidden items-center lg:flex">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center px-4 transition-colors hover:text-accent">
+          <Link key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
             {l.label}
           </Link>
         ))}
-        <span aria-hidden="true" className="mx-5 h-7 w-px bg-line" />
-        <Link href="/sign-in" className="inline-flex min-h-11 items-center px-4 transition-colors hover:text-accent">
+        <span aria-hidden="true" className="nav-sep" />
+        <Link href="/sign-in" className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
           {copy.nav.signIn}
         </Link>
-        <div className="ml-6">
+        <div className="nav-lang">
           <LanguageSwitch label={copy.nav.language} locale={locale} />
         </div>
+        <span aria-hidden="true" className="nav-sep nav-sep-end" />
         <ThemeToggle label={copy.nav.theme} />
-        <Link href="/#search" aria-label={copy.nav.search} className="ml-1 inline-flex size-11 items-center justify-center transition-colors hover:text-accent">
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.4">
-            <circle cx="10.5" cy="10.5" r="7" />
-            <path d="m15.5 15.5 6 6" />
-          </svg>
-        </Link>
       </nav>
 
       {/* Phones: language switch stays visible; the rest folds into a disclosure menu (no JS). */}

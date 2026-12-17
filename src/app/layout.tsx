@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import { Cormorant_Garamond, Newsreader, Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
 import Script from "next/script";
 import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
@@ -29,6 +29,14 @@ const editorial = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 
+/** Hero, navigation and wordmark serif (matched to the approved hero board); variable weight and optical size. */
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
+
 export const metadata: Metadata = {
   title: { default: "FrameSpot · Photo & video spaces in Tbilisi", template: "%s · FrameSpot" },
   description: "Book distinctive spaces for photo and video shoots in Tbilisi, by the hour.",
@@ -37,7 +45,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: the head script may set data-theme before React hydrates.
-    <html lang={defaultLocale} data-theme="dark" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable}`}>
+    <html lang={defaultLocale} data-theme="dark" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable} ${newsreader.variable}`}>
       <body className="min-h-screen">
         {/* Inline and before hydration, so the saved theme applies before first paint. */}
         <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />

@@ -13,7 +13,7 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-line bg-bg px-pad py-7 text-fg md:py-9">
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-        <Link href="/" className="font-editorial text-[28px] leading-none md:text-[36px]">
+        <Link href="/" className="font-hero text-[26px] leading-none md:text-[34px]">
           FrameSpot
         </Link>
         <nav aria-label={copy.footer.nav} className="-mx-2.5 flex flex-wrap text-[14px] sm:text-[15px] md:text-[17px]">

@@ -11,7 +11,7 @@
     "language": "Language",
     "findSpace": "Find a space",
     "main": "Main",
-    "explore": "Explore spaces",
+    "explore": "Explore",
     "hosts": "For hosts",
     "search": "Search",
     "menu": "Menu",
@@ -112,9 +112,8 @@
   "landing": {
     "heroTop": "Find your",
     "heroBottom": "next frame.",
-    "heroSub": "Book exceptional spaces for photo and video shoots.",
+    "heroSub": "Exceptional locations for photo and video shoots.",
     "explore": "Explore spaces",
-    "heroAlt": "Curving staircase with an iron railing in an old Tbilisi entrance hall",
     "search": {
       "label": "Search spaces",
       "location": "Location",
@@ -122,7 +121,7 @@
       "date": "Date",
       "selectDate": "Select date",
       "type": "Space type",
-      "anyType": "Select space type",
+      "anyType": "Any type",
       "guests": "Guests",
       "anyGuests": "Select guests",
       "guestOne": "1 guest",
@@ -199,7 +198,33 @@
     "hostTitle": "Own a remarkable space?",
     "hostBody": "Turn your location into a creative destination for photographers and filmmakers.",
     "hostCta": "List your space",
-    "photoNote": "Illustrative photos"
+    "photoNote": "Illustrative photos",
+    "slides": {
+      "label": "Featured photographs",
+      "prev": "Previous photograph",
+      "next": "Next photograph",
+      "slide": "Photograph {n} of {total}",
+      "alts": [
+        "Sunlit marble staircase with a wrought-iron railing",
+        "Historic drawing room with a chandelier, carved furniture and tall windows",
+        "Leafy courtyard with hydrangeas and a carved wooden balcony"
+      ]
+    },
+    "collections": {
+      "label": "Collections",
+      "historic": {
+        "title": "Historic interiors",
+        "body": "Characterful Georgian apartments with timeless charm."
+      },
+      "daylight": {
+        "title": "Daylight studios",
+        "body": "Versatile, light-filled spaces for creative productions."
+      },
+      "garden": {
+        "title": "Garden spaces",
+        "body": "Secluded courtyards and leafy exteriors in the heart of Tbilisi."
+      }
+    }
   },
   "soon": {
     "title": "Coming soon",

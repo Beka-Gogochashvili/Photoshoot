@@ -19,6 +19,9 @@
   --font-serif: var(--font-noto-serif-georgian), Georgia, serif;
   --font-sans: var(--font-noto-sans-georgian), system-ui, sans-serif;
   --font-display: var(--font-serif);
+  /* Hero board serif: Newsreader for Latin; Georgian falls to Noto Serif (display) or Noto Sans (text). */
+  --font-hero: var(--font-newsreader), var(--font-noto-serif-georgian), Georgia, serif;
+  --font-hero-text: var(--font-newsreader), var(--font-noto-sans-georgian), Georgia, serif;
   /* Type scale for inner pages (landing sizes live in the .t-* classes below). */
   --text-h2: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
   --text-h2--line-height: 1.1;
@@ -58,8 +61,7 @@
 /* Dark is the default. .scheme-dark (and the header over the home hero) keeps photo-backed
    areas dark in either theme: custom properties declared on an element beat inherited ones. */
 :root,
-.scheme-dark,
-body:has(.landing-hero) .site-top {
+.scheme-dark {
   --bg: #181714;
   --bg-alt: #141311;
   --surface: #1f1d19;
@@ -219,14 +221,73 @@ body:has(.landing-hero) .site-top {
   font-variant-numeric: lining-nums;
 }
 
-/* Header block floats over the hero photo on the home page only. */
+/* Board unit: the approved hero board is 1448px wide; desktop hero and nav sizes are board px × --u. */
+:root {
+  --u: 1px;
+}
+@media (width >= 64rem) {
+  :root {
+    --u: calc(100vw / 1448);
+  }
+}
+
+/* Header and nav (all pages). */
+.site-wordmark {
+  font-size: 26px;
+  letter-spacing: -0.005em;
+}
+@media (width >= 48rem) {
+  .site-wordmark { font-size: 32px; }
+}
+@media (width >= 64rem) {
+  .site-wordmark { font-size: max(30px, calc(40 * var(--u))); margin-top: calc(10 * var(--u)); }
+  .site-nav {
+    font-family: var(--font-hero-text);
+    font-size: max(15px, calc(20 * var(--u)));
+    /* Georgian labels run longer: shrink only the links, once (no compounding through nested lang scopes). */
+    & .nav-link:lang(ka) { font-size: 0.82em; }
+  }
+  .nav-link + .nav-link { margin-left: calc(60 * var(--u)); }
+  .nav-sep {
+    width: 1px;
+    height: calc(30 * var(--u));
+    margin: 0 calc(37 * var(--u)) 0 calc(52 * var(--u));
+    background: var(--hair, var(--line));
+  }
+  .nav-lang { margin-left: calc(52 * var(--u)); }
+  .nav-lang button { padding-inline: 0; }
+  .nav-sep-end { margin: 0 calc(24 * var(--u)) 0 calc(35 * var(--u)); }
+  .site-nav .theme-toggle { margin-right: calc(4px - 6 * var(--u)); }
+  .site-nav .theme-icon-sun { width: calc(27 * var(--u)); height: calc(27 * var(--u)); }
+}
+
+/* Home: the preview notice sits in the stone margin and the header inside the hero frame. */
 body:has(.landing-hero) .site-top {
   position: absolute;
   inset-inline: 0;
   top: 0;
   z-index: 20;
   background: transparent;
-  --line: rgb(240 233 221 / 0.22);
+  --line: color-mix(in srgb, var(--accent) 50%, transparent);
+  & > p {
+    height: var(--band);
+    min-height: 0;
+    padding-block: 0;
+    font-size: 12px;
+    line-height: 1.25;
+    color: color-mix(in srgb, var(--fg) 62%, transparent);
+  }
+  & > header {
+    height: var(--head);
+    margin-inline: calc(var(--m) + 16px);
+    padding-inline: 0;
+  }
+}
+@media (width >= 64rem) {
+  body:has(.landing-hero) .site-top > header {
+    margin-inline: calc(69 * var(--u));
+    padding-inline: calc(13 * var(--u)) 0;
+  }
 }
 .nav-menu[open] > summary {
   color: var(--color-champagne);
@@ -236,7 +297,6 @@ body:has(.landing-hero) .site-top {
 }
 
 /* Type scale measured from the 1536px board, fluid down to 390px. */
-.t-hero { font-size: clamp(2.125rem, 0.9rem + 5vw, 5.75rem); line-height: 0.95; }
 .t-xl { font-size: clamp(2.375rem, 1rem + 4.4vw, 5rem); line-height: 0.95; }
 .t-lg { font-size: clamp(1.75rem, 0.75rem + 3.6vw, 4.125rem); line-height: 1.02; }
 .t-md { font-size: clamp(1.375rem, 0.6rem + 2.4vw, 2.75rem); line-height: 1.1; }
@@ -255,23 +315,407 @@ body:has(.landing-hero) .site-top {
   }
 }
 
-/* Hero: the photograph sits right, a tuned overlay darkens the left for the headline. */
-.hero-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--color-coal) 0%, rgb(24 23 20 / 0.82) 18%, rgb(24 23 20 / 0.25) 48%, rgb(24 23 20 / 0.1) 100%),
-    linear-gradient(180deg, rgb(24 23 20 / 0.85) 0%, rgb(24 23 20 / 0.3) 30%, transparent 45%, transparent 70%, rgb(24 23 20 / 0.7) 100%);
+/* ── Home hero (approved board, 1448×1086). Phones and tablets stack the same pieces. ── */
+.fh,
+body:has(.landing-hero) .site-top {
+  --m: 10px;
+  --band: 40px;
+  --head: 56px;
+  --ph: clamp(300px, 84vw, 560px);
+  /* Solid theme background (no texture, no inner panel): #181714 dark, #f0e9dd light. */
+  --frame: var(--bg);
+  --hero-border: #bba993;
+  --hair: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 @media (width >= 64rem) {
-  .landing-hero {
-    min-height: max(37rem, 43.2vw);
+  .fh,
+  body:has(.landing-hero) .site-top {
+    --m: calc(26 * var(--u));
+    --band: calc(30 * var(--u));
+    --head: calc(78 * var(--u));
   }
-  .hero-media::after {
+}
+.fh {
+  padding: var(--band) var(--m) var(--m);
+  background: var(--frame);
+  color: var(--fg);
+  & :focus-visible { outline-color: var(--accent); }
+}
+[data-theme="light"] :is(.fh, .site-top) {
+  --hero-border: #b39a7d;
+}
+.fh-frame {
+  position: relative;
+  padding-top: var(--head);
+  overflow: hidden;
+}
+
+/* Photograph: blends into the frame on the left and at the bottom. */
+.fh-photo {
+  position: absolute;
+  top: var(--head);
+  inset-inline: 0;
+  height: var(--ph);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     background:
-      linear-gradient(90deg, var(--color-coal) 0%, rgb(24 23 20 / 0.75) 14%, rgb(24 23 20 / 0.15) 40%, transparent 70%),
-      linear-gradient(180deg, rgb(24 23 20 / 0.6) 0%, transparent 18%, transparent 62%, rgb(24 23 20 / 0.85) 100%);
+      linear-gradient(90deg, color-mix(in srgb, var(--frame) 55%, transparent) 0%, transparent 55%),
+      linear-gradient(180deg, color-mix(in srgb, var(--frame) 35%, transparent) 0%, transparent 18%, transparent 55%, var(--frame) 100%);
+  }
+}
+.fh-slide-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--frame) 55%, transparent) 100%);
+}
+@media (width >= 64rem) {
+  .fh-slide-shade {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--frame) 90%, transparent) 0%, color-mix(in srgb, var(--frame) 75%, transparent) 30%, color-mix(in srgb, var(--frame) 35%, transparent) 44%, transparent 58%);
+  }
+}
+.fh-controls {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  /* Phones and tablets: lower right of the photograph, just above the headline (which starts at --ph − 112px). */
+  top: calc(var(--head) + var(--ph) - 160px);
+  display: flex;
+  align-items: center;
+  color: var(--fg);
+}
+/* Controls always sit on the photograph, so they stay light in either theme. */
+.fh-controls { --fg: var(--color-ivory); --accent: var(--color-champagne); }
+.fh-ctrl,
+.fh-dot {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  &:hover { color: var(--accent); }
+}
+.fh-arrow { width: 21px; height: 16px; }
+.fh-dot {
+  min-width: 0;
+  padding-inline: 4px;
+  & > span {
+    display: block;
+    width: 28px;
+    height: 2px;
+    background: color-mix(in srgb, var(--fg) 45%, transparent);
+    transition: background-color 0.3s;
+  }
+  &:hover > span { background: color-mix(in srgb, var(--fg) 60%, transparent); }
+  &[aria-current="true"] > span { background: var(--accent); }
+}
+
+/* Copy */
+.fh-copy {
+  position: relative;
+  padding: calc(var(--ph) - 112px) 20px 0;
+}
+.fh-title {
+  font-family: var(--font-hero);
+  font-style: italic;
+  font-weight: 300;
+  /* Low optical size: the wider, sturdier italic of the board. */
+  font-variation-settings: "opsz" 12;
+  font-size: clamp(2.75rem, 11.5vw, 4rem);
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+  &:lang(ka) {
+    font-style: normal;
+    font-weight: 400;
+    font-size: clamp(2rem, 8.4vw, 3rem);
+    line-height: 1.15;
+  }
+}
+.fh-sub {
+  margin-top: 14px;
+  font-family: var(--font-hero-text);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--fg);
+  &:lang(ka) { font-size: 15px; line-height: 1.5; }
+}
+.fh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  border-bottom: 1.5px solid var(--accent);
+  font-family: var(--font-hero-text);
+  font-size: 19px;
+  color: var(--accent);
+  transition: color 0.2s, border-color 0.2s;
+  &:hover { color: var(--fg); border-color: var(--fg); }
+  &:lang(ka) { font-size: 16px; }
+}
+.fh-link-arrow { width: 15px; height: 15px; margin-top: 2px; }
+
+/* Search */
+.fh-search {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  margin: 28px 12px 0;
+  border: 1px solid var(--hero-border);
+  background: color-mix(in srgb, var(--frame) 86%, transparent);
+}
+@media (width >= 48rem) {
+  .fh-search { grid-template-columns: 1fr 1fr; }
+}
+.fh-field {
+  position: relative;
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.fh-label {
+  font-family: var(--font-hero-text);
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.fh-control {
+  width: 100%;
+  min-height: 30px;
+  appearance: none;
+  background: transparent;
+  padding-right: 30px;
+  font-family: var(--font-hero-text);
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--fg);
+  outline-offset: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  &:lang(ka) { font-size: 15px; }
+  /* DateField hides the native mm/dd/yyyy text behind its own label. */
+  &.text-transparent { color: transparent; }
+}
+.fh-icon { width: 16px; height: 9px; color: var(--fg); }
+.fh-icon-cal { width: 20px; height: 20px; }
+.fh-datenote {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  bottom: calc(100% + 8px);
+  padding: 5px 10px;
+  border: 1px solid var(--hair);
+  background: var(--frame);
+  font-family: var(--font-hero-text);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--fg) 85%, transparent);
+}
+.fh-submit {
+  min-height: 50px;
+  margin: 12px;
+  background: var(--color-action);
+  font-family: var(--font-hero-text);
+  font-size: 19px;
+  color: var(--fg);
+  transition: background-color 0.2s;
+  &:hover { background: var(--color-action-deep); }
+  &:lang(ka) { font-size: 16px; }
+}
+@media (width >= 48rem) {
+  .fh-submit { grid-column: 1 / -1; }
+  .fh-field:nth-child(odd) { border-right: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+}
+
+/* Collections: swipe row on phones and tablets, wider first card. */
+.fh-cards {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 0 12px 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 12px;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+.fh-card {
+  position: relative;
+  flex: 0 0 62%;
+  scroll-snap-align: start;
+  &:first-child { flex-basis: 80%; }
+  &:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+  & a:focus-visible { outline: none; }
+}
+@media (width >= 48rem) {
+  .fh-card { flex-basis: 34%; }
+  .fh-card:first-child { flex-basis: 46%; }
+}
+.fh-card-photo {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+.fh-card-title {
+  margin-top: 12px;
+  font-family: var(--font-hero);
+  font-style: italic;
+  font-weight: 380;
+  font-size: 22px;
+  line-height: 1.15;
+  &:lang(ka) { font-style: normal; font-size: 18px; }
+}
+.fh-card-body {
+  text-wrap: pretty;
+  margin-top: 4px;
+  font-family: var(--font-hero-text);
+  font-size: 14px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--fg) 84%, transparent);
+  &:lang(ka) { font-size: 13px; }
+}
+
+/* Light theme: the staircase's dark left wall would turn grey under a soft fade, so ivory covers it fully and hands over quickly. */
+[data-theme="light"] .fh-photo::after {
+  background: linear-gradient(180deg, transparent 0%, transparent 35%, color-mix(in srgb, var(--frame) 85%, transparent) 75%, var(--frame) 100%);
+}
+@media (width >= 64rem) {
+  [data-theme="light"] .fh-photo::after {
+    background:
+      linear-gradient(90deg, var(--frame) 0%, var(--frame) 27%, color-mix(in srgb, var(--frame) 70%, transparent) 33%, color-mix(in srgb, var(--frame) 20%, transparent) 40%, transparent 45%),
+      linear-gradient(180deg, transparent 0%, transparent 74%, var(--frame) 100%);
+  }
+}
+
+/* Desktop: positions are board pixels × --u (frame top-left = board 26,30). */
+@media (width >= 64rem) {
+  .fh { padding-bottom: var(--band); }
+  .fh-photo {
+    top: calc(79 * var(--u));
+    left: calc(76 * var(--u));
+    right: calc(26 * var(--u));
+    height: calc(607 * var(--u));
+    &::after {
+      background:
+        linear-gradient(90deg, var(--frame) 0%, var(--frame) 10%, color-mix(in srgb, var(--frame) 80%, transparent) 22%, color-mix(in srgb, var(--frame) 30%, transparent) 36%, transparent 46%, transparent 95%, color-mix(in srgb, var(--frame) 45%, transparent) 100%),
+        linear-gradient(180deg, color-mix(in srgb, var(--frame) 30%, transparent) 0%, transparent 10%, transparent 72%, var(--frame) 100%);
+    }
+  }
+  .fh-controls {
+    right: calc(50 * var(--u) - 4px);
+    top: calc(575 * var(--u) - 22px);
+  }
+  .fh-arrow { width: calc(24 * var(--u)); height: calc(18 * var(--u)); }
+  .fh-ctrl { min-width: 0; padding-inline: 4px; }
+  .fh-ctrl:first-child { margin-right: calc(20 * var(--u)); }
+  .fh-ctrl:last-child { margin-left: calc(20 * var(--u)); }
+  .fh-dot {
+    padding-inline: calc(5 * var(--u));
+    & > span { width: calc(34 * var(--u)); }
+  }
+  .fh-copy {
+    height: calc(529 * var(--u));
+    padding: calc(128 * var(--u)) 0 0 calc(55 * var(--u));
+  }
+  .fh-title {
+    font-size: calc(86 * var(--u));
+    line-height: 0.965;
+    &:lang(ka) { font-size: calc(66 * var(--u)); line-height: 1.15; }
+  }
+  .fh-sub {
+    max-width: calc(600 * var(--u));
+    margin-top: calc(30 * var(--u));
+    font-size: max(15px, calc(23 * var(--u)));
+    &:lang(ka) { font-size: max(14px, calc(18 * var(--u))); }
+  }
+  .fh-link {
+    gap: calc(15 * var(--u));
+    margin-top: calc(28 * var(--u));
+    min-height: 0;
+    padding-bottom: calc(4 * var(--u));
+    border-bottom-width: 2px;
+    font-size: max(16px, calc(27 * var(--u)));
+    &:lang(ka) { font-size: max(15px, calc(19 * var(--u))); }
+  }
+  .fh-link-arrow { width: calc(19 * var(--u)); height: calc(19 * var(--u)); }
+
+  .fh-search {
+    grid-template-columns: 270fr 280fr 285fr 302fr calc(179 * var(--u));
+    align-items: center;
+    height: calc(80 * var(--u));
+    margin: 0 calc(31 * var(--u)) 0 calc(32 * var(--u));
+    padding-right: calc(18 * var(--u));
+  }
+  .fh-field {
+    min-height: 0;
+    height: 100%;
+    gap: calc(4 * var(--u));
+    padding: 0 calc(35 * var(--u));
+    border: 0;
+    &:nth-child(odd) { border: 0; }
+    & + .fh-field::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: calc(16 * var(--u));
+      bottom: calc(16 * var(--u));
+      width: 1px;
+      background: color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+  }
+  .fh-field:nth-child(3) { padding-left: calc(41 * var(--u)); }
+  .fh-field:nth-child(4) { padding-left: calc(37 * var(--u)); }
+  .fh-label { font-size: max(12px, calc(15 * var(--u))); }
+  .fh-control {
+    min-height: calc(28 * var(--u));
+    padding-right: calc(28 * var(--u));
+    font-size: max(14px, calc(23.5 * var(--u)));
+    &:lang(ka) { font-size: max(13px, calc(17 * var(--u))); }
+  }
+  .fh-icon { width: calc(16 * var(--u)); height: calc(9 * var(--u)); }
+  .fh-icon-cal { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+  .fh-datenote { left: calc(35 * var(--u)); bottom: calc(100% + 10px); }
+  .fh-submit {
+    grid-column: auto;
+    height: calc(51 * var(--u));
+    min-height: 0;
+    margin: 0;
+    padding: calc(3 * var(--u)) 0 0 calc(10 * var(--u));
+    font-size: max(15px, calc(24 * var(--u)));
+    &:lang(ka) { font-size: max(14px, calc(19 * var(--u))); }
+  }
+
+  .fh-cards {
+    display: grid;
+    grid-template-columns: 544fr 363fr 377fr;
+    column-gap: calc(26 * var(--u));
+    margin: calc(27 * var(--u)) calc(31 * var(--u)) 0 calc(31 * var(--u));
+    padding: 0 0 calc(24 * var(--u));
+    overflow: visible;
+  }
+  .fh-card-photo { height: calc(221 * var(--u)); }
+  .fh-card-title {
+    margin-top: calc(16 * var(--u));
+    padding-left: calc(4 * var(--u));
+    font-size: max(17px, calc(27 * var(--u)));
+    &:lang(ka) { font-size: max(15px, calc(21 * var(--u))); }
+  }
+  .fh-card-body {
+    margin-top: calc(1 * var(--u));
+    padding-left: calc(4 * var(--u));
+    font-size: max(13px, calc(13.9 * var(--u)));
+    letter-spacing: -0.006em;
+    word-spacing: calc(-0.7 * var(--u));
+    &:lang(ka) { font-size: max(12px, calc(13 * var(--u))); }
   }
 }
 
@@ -327,13 +771,13 @@ body:has(.landing-hero) .site-top {
 }
 
 /* Theme toggle icon follows the html attribute, so it is correct before hydration. */
-.theme-icon-sun {
+.theme-icon-moon {
   display: none;
 }
-[data-theme="light"] .theme-icon-sun {
+[data-theme="light"] .theme-icon-moon {
   display: block;
 }
-[data-theme="light"] .theme-icon-moon {
+[data-theme="light"] .theme-icon-sun {
   display: none;
 }
 
@@ -349,6 +793,6 @@ body:has(.landing-hero) .site-top {
   }
 }
 /* Georgian has tall ascenders and descenders: display lines need more room than Cormorant. */
-:lang(ka) :is(.t-hero, .t-xl, .t-lg) {
+:lang(ka) :is(.t-xl, .t-lg) {
   line-height: 1.12;
 }
