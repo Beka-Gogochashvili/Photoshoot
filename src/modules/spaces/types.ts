@@ -6,6 +6,8 @@ export type CancellationPolicy = "flexible" | "moderate" | "strict";
 export interface Photo {
   url: string;
   alt: LocalizedText;
+  width?: number;
+  height?: number;
 }
 
 export interface SpacePackage {

@@ -1,36 +1,75 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
-import { SiteHeader } from "@/components/site-header";
+import { Cormorant_Garamond, Newsreader, Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import Script from "next/script";
+import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
-import { copy } from "@/lib/locale";
+import { HtmlLang } from "@/components/html-lang";
+import { SiteHeader } from "@/components/site-header";
+import { themeScript } from "@/components/theme-toggle";
+import { defaultLocale } from "@/i18n/config";
+import { getI18n } from "@/lib/locale";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  weight: "400",
-  style: ["normal", "italic"],
-  subsets: ["latin"],
+const serif = Noto_Serif_Georgian({
+  variable: "--font-noto-serif-georgian",
+  subsets: ["georgian", "latin"],
+  axes: ["wdth"],
 });
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+const sans = Noto_Sans_Georgian({
+  variable: "--font-noto-sans-georgian",
+  subsets: ["georgian", "latin"],
+});
+
+/** Latin editorial headings; Georgian characters fall through to Noto Serif Georgian. */
+const editorial = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+});
+
+/** Hero, navigation and wordmark serif (matched to the approved hero board); variable weight and optical size. */
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
-  title: { default: copy.meta.title, template: "%s · FrameSpot" },
-  description: copy.meta.description,
+  title: { default: "FrameSpot · Photo & video spaces in Tbilisi", template: "%s · FrameSpot" },
+  description: "Book distinctive spaces for photo and video shoots in Tbilisi, by the hour.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${instrumentSerif.variable} ${instrumentSans.variable}`}>
-      <body className="flex min-h-screen flex-col">
-        <div className="bg-ink px-4 py-2 text-center text-xs tracking-wide text-paper">{copy.preview}</div>
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+    // suppressHydrationWarning: the head script may set data-theme before React hydrates.
+    <html lang={defaultLocale} data-theme="dark" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable} ${newsreader.variable}`}>
+      <body className="min-h-screen">
+        {/* Inline and before hydration, so the saved theme applies before first paint. */}
+        <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Suspense fallback={null}>
+          <Frame>{children}</Frame>
+        </Suspense>
       </body>
     </html>
+  );
+}
+
+/** Reads the language cookie, so it renders per request inside the Suspense above. */
+async function Frame({ children }: { children: ReactNode }) {
+  const { locale, copy } = await getI18n();
+  return (
+    <div lang={locale} className="flex min-h-screen flex-col">
+      <HtmlLang locale={locale} />
+      {/* On the home page this block floats over the hero photo (see .site-top in globals.css). */}
+      <div className="site-top bg-bg text-fg">
+        <p className="flex min-h-7 items-center justify-center px-pad py-1 text-center text-xs text-fg-muted">{copy.preview}</p>
+        <SiteHeader />
+      </div>
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
+    </div>
   );
 }

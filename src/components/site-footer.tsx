@@ -1,31 +1,28 @@
 import Link from "next/link";
-import { copy } from "@/lib/locale";
-import { styles } from "@/modules/taxonomy/data";
-import { tx } from "@/lib/locale";
+import { getI18n } from "@/lib/locale";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { copy } = await getI18n();
+  const links = [
+    { href: "/spaces", label: copy.footer.explore },
+    { href: "/hosts", label: copy.footer.hosts },
+    { href: "/terms", label: copy.footer.terms },
+    { href: "/privacy", label: copy.footer.privacy },
+  ];
+
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-4">
-        <div className="flex flex-col gap-3 md:col-span-2">
-          <span className="font-display text-[28px] leading-none">FrameSpot</span>
-          <p className="max-w-sm text-graphite">{copy.footer.tagline}</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="label mb-1">{copy.footer.explore}</span>
-          {styles.slice(0, 4).map((style) => (
-            <Link key={style.slug} href={`/spaces?style=${style.slug}`} className="hover:text-terracotta">
-              {tx(style.label)}
+    <footer className="border-t border-line bg-bg px-pad py-7 text-fg md:py-9">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
+        <Link href="/" className="font-hero text-[26px] leading-none md:text-[34px]">
+          FrameSpot
+        </Link>
+        <nav aria-label={copy.footer.nav} className="-mx-2.5 flex flex-wrap text-[14px] sm:text-[15px] md:text-[17px]">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center px-2.5 transition-colors hover:text-accent md:px-5">
+              {l.label}
             </Link>
           ))}
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="label mb-1">{copy.footer.company}</span>
-          <Link href="#" className="hover:text-terracotta">{copy.footer.hosts}</Link>
-          <Link href="#" className="hover:text-terracotta">{copy.footer.about}</Link>
-          <Link href="#" className="hover:text-terracotta">{copy.footer.terms}</Link>
-          <Link href="#" className="hover:text-terracotta">{copy.footer.privacy}</Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );
