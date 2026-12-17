@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { DiscoverySearch, PopoverDismiss } from "@/components/discovery-search";
 import { FavoriteButton } from "@/components/favorite-button";
 import { readSearch } from "@/components/locations";
+import { RouteScope } from "@/components/route-scope";
 import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
 import { listSpaces } from "@/modules/spaces/repository";
@@ -110,6 +111,9 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
   const guestValues = s.guests && !GUEST_OPTIONS.includes(s.guests) ? [...GUEST_OPTIONS, s.guests].sort((a, b) => a - b) : GUEST_OPTIONS;
   const districtLabel = s.district ? tx(term(s.district)!.label) : d.anyLocation;
   const typeLabel = s.type ? tx(term(s.type)!.label) : d.anyType;
+  // Date and guests travel to the listing so its booking controls start from the search.
+  const trip = new URLSearchParams(Object.entries({ date: s.date, guests: s.guests }).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
+  const keepTrip = trip.size ? `?${trip}` : "";
   const dateLabel = s.date ? new Intl.DateTimeFormat(i18n.locale === "ka" ? "ka-GE" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${s.date}T00:00:00Z`)) : d.anyDate;
   const styleLabel = s.style ? tx(term(s.style)!.label) : undefined;
 
@@ -122,6 +126,7 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
 
   return (
     <div className="discover">
+      <RouteScope name="discover" />
       <PopoverDismiss />
       <header className="ds-head">
         <h1 className="ds-title">{d.title}</h1>
@@ -208,7 +213,7 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
             const district = term(space.district);
             return (
               <li key={space.id} className="ds-card">
-                <Link href={`/spaces/${space.slug}`} className="ds-card-link">
+                <Link href={`/spaces/${space.slug}${keepTrip}`} className="ds-card-link">
                   <span className="ds-photo">
                     <Image
                       src={space.photos[0].url}

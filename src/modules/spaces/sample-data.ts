@@ -10,6 +10,15 @@ import type { Photo, Space } from "./types";
 const photoSets: Record<string, Photo[]> = {};
 for (const { file, alt, width, height } of photoManifest) (photoSets[file.split("/")[3]] ??= []).push({ url: file, alt, width, height });
 
+/** Supplied AI-generated mock-up series for the Sololaki sample's detail page only (not photos of a real space). */
+const sample = (file: string, alt: Photo["alt"], width: number, height: number, caption?: Photo["caption"]): Photo => ({
+  url: `/images/spaces/sololaki-sample/${file}.webp`,
+  alt,
+  width,
+  height,
+  ...(caption ? { caption } : {}),
+});
+
 export const sampleSpaces: Space[] = [
   {
     id: "s1",
@@ -29,6 +38,15 @@ export const sampleSpaces: Space[] = [
     district: "sololaki",
     hostName: "Nino",
     photos: photoSets["painted-ceiling-apartment-sololaki"],
+    detailPhotos: [
+      sample("01-hero-salon", { en: "Salon with a chandelier, gilded mirror and tall open windows", ka: "სალონი ჭაღით, მოოქროვილი სარკითა და მაღალი ღია ფანჯრებით" }, 1536, 1024),
+      sample("02-gallery-window", { en: "Tall window with a carved armchair and a small round table", ka: "მაღალი ფანჯარა ჩუქურთმიანი სავარძლითა და მრგვალი მაგიდით" }, 1086, 1448, { en: "Window", ka: "ფანჯარა" }),
+      sample("03-gallery-ceiling", { en: "Painted ceiling with ornate plasterwork and a crystal chandelier", ka: "მოხატული ჭერი ორნამენტული ბათქაშითა და ბროლის ჭაღით" }, 1086, 1448, { en: "Ceiling", ka: "ჭერი" }),
+      sample("04-gallery-fireplace", { en: "Marble fireplace beneath a tall gilded mirror", ka: "მარმარილოს ბუხარი მაღალი მოოქროვილი სარკის ქვეშ" }, 1086, 1448, { en: "Fireplace", ka: "ბუხარი" }),
+      sample("05-gallery-hallway", { en: "Long wood-panelled hallway lit by a far window", ka: "გრძელი ხის პანელებიანი დერეფანი შორეული ფანჯრის შუქით" }, 1086, 1448, { en: "Hallway", ka: "დერეფანი" }),
+    ],
+    bookingPhoto: sample("06-booking-background", { en: "Panelled corridor leading to a sunlit doorway", ka: "პანელებიანი დერეფანი მზით განათებული კარისკენ" }, 1672, 941),
+    illustrativePhotos: true,
     hourlyRate: 80,
     minHours: 2,
     capacity: 8,

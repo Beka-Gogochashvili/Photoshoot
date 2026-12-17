@@ -8,6 +8,8 @@ export interface Photo {
   alt: LocalizedText;
   width?: number;
   height?: number;
+  /** Short room name shown under gallery portraits, only when real caption data exists. */
+  caption?: LocalizedText;
 }
 
 export interface SpacePackage {
@@ -31,6 +33,12 @@ export interface Space {
   district: string; // taxonomy slug
   hostName: string;
   photos: Photo[];
+  /** Optional photo series for the detail page (falls back to `photos`); cards keep using `photos`. */
+  detailPhotos?: Photo[];
+  /** Optional backdrop for the detail page's booking section (falls back to one of the listing's photos). */
+  bookingPhoto?: Photo;
+  /** True when the detail photos are illustrative mock-ups rather than photos of the space. */
+  illustrativePhotos?: boolean;
   hourlyRate: number; // GEL
   minHours: number;
   capacity: number;
