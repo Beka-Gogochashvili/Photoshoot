@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LocationsGrid, readSearch, SearchPanel } from "@/components/locations";
+import { Discovery } from "@/components/discovery";
 import { getI18n } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "All locations" };
+export const metadata: Metadata = { title: "Discover spaces" };
 
 export default function SearchPage({ searchParams }: PageProps<"/spaces">) {
   return (
@@ -15,11 +15,5 @@ export default function SearchPage({ searchParams }: PageProps<"/spaces">) {
 
 async function Results({ searchParams }: { searchParams: PageProps<"/spaces">["searchParams"] }) {
   const i18n = await getI18n();
-  const search = readSearch(await searchParams);
-  return (
-    <>
-      <SearchPanel basePath="/spaces" search={search} i18n={i18n} />
-      <LocationsGrid basePath="/spaces" search={search} i18n={i18n} />
-    </>
-  );
+  return <Discovery params={await searchParams} i18n={i18n} />;
 }

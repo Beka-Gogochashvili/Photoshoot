@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /** Native date input that shows a plain "Select date" label until a date is picked or it has focus. */
-export function DateField({ name, defaultValue, placeholder, className, describedBy }: { name: string; defaultValue?: string; placeholder: string; className: string; describedBy?: string }) {
+export function DateField({ name, defaultValue, placeholder, className, describedBy, placeholderClassName = "fh-control" }: { name: string; defaultValue?: string; placeholder: string; className: string; describedBy?: string; placeholderClassName?: string }) {
   const [value, setValue] = useState(defaultValue ?? "");
   const [focused, setFocused] = useState(false);
   const showLabel = !value && !focused;
@@ -20,7 +20,7 @@ export function DateField({ name, defaultValue, placeholder, className, describe
         className={`${className} ${showLabel ? "text-transparent" : ""}`}
       />
       {showLabel && (
-        <span aria-hidden="true" className="fh-control pointer-events-none absolute inset-y-0 left-0 flex items-center">
+        <span aria-hidden="true" className={`${placeholderClassName} pointer-events-none absolute inset-y-0 left-0 flex items-center`}>
           {placeholder}
         </span>
       )}
