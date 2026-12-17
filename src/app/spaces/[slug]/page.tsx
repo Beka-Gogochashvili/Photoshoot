@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingPanel } from "@/components/booking-panel";
 import { fmt } from "@/i18n/format";
-import { copy, tx } from "@/lib/locale";
+import { getI18n } from "@/lib/locale";
 import { getSpaceBySlug, listSpaceSlugs } from "@/modules/spaces/repository";
 import { term } from "@/modules/taxonomy/data";
 
@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/spaces/[slug]">): Promise<Metadata> {
   const space = await getSpaceBySlug((await params).slug);
-  return space ? { title: tx(space.title), description: tx(space.summary) } : {};
+  return space ? { title: space.title.en, description: space.summary.en } : {};
 }
 
 export default function ListingPage({ params }: PageProps<"/spaces/[slug]">) {
@@ -27,6 +27,7 @@ export default function ListingPage({ params }: PageProps<"/spaces/[slug]">) {
 }
 
 async function Listing({ params }: { params: Promise<{ slug: string }> }) {
+  const { copy, tx } = await getI18n();
   const space = await getSpaceBySlug((await params).slug);
   if (!space) notFound();
 
@@ -50,11 +51,11 @@ async function Listing({ params }: { params: Promise<{ slug: string }> }) {
       {/* Gallery */}
       <div className="relative mt-5 grid h-[360px] grid-cols-1 gap-2 md:h-[528px] md:grid-cols-[2fr_1fr_1fr] md:grid-rows-2">
         <div className="relative bg-bone md:row-span-2">
-          <Image src={cover.url} alt={tx(cover.alt)} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+          <Image src={cover.url} alt={tx(cover.alt)} fill preload sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
         </div>
         {thumbs.map((photo, i) => (
           <div key={photo.url} className="relative hidden bg-bone md:block">
-            <Image src={photo.url} alt={tx(photo.alt)} fill priority={i < 2} sizes="25vw" className="object-cover" />
+            <Image src={photo.url} alt={tx(photo.alt)} fill preload={i < 2} sizes="25vw" className="object-cover" />
           </div>
         ))}
         <button type="button" className="absolute bottom-4 right-4 bg-paper px-4 py-2 text-[14px] hover:bg-surface">

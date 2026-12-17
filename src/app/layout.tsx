@@ -1,36 +1,51 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
-import { SiteHeader } from "@/components/site-header";
+import { Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
-import { copy } from "@/lib/locale";
+import { HtmlLang } from "@/components/html-lang";
+import { SiteHeader } from "@/components/site-header";
+import { defaultLocale } from "@/i18n/config";
+import { getI18n } from "@/lib/locale";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  weight: "400",
-  style: ["normal", "italic"],
-  subsets: ["latin"],
+const serif = Noto_Serif_Georgian({
+  variable: "--font-noto-serif-georgian",
+  subsets: ["georgian", "latin"],
+  axes: ["wdth"],
 });
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
-  subsets: ["latin"],
+const sans = Noto_Sans_Georgian({
+  variable: "--font-noto-sans-georgian",
+  subsets: ["georgian", "latin"],
 });
 
 export const metadata: Metadata = {
-  title: { default: copy.meta.title, template: "%s · FrameSpot" },
-  description: copy.meta.description,
+  title: { default: "FrameSpot · Photo & video spaces in Tbilisi", template: "%s · FrameSpot" },
+  description: "Book distinctive spaces for photo and video shoots in Tbilisi, by the hour.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${instrumentSerif.variable} ${instrumentSans.variable}`}>
-      <body className="flex min-h-screen flex-col">
-        <div className="bg-ink px-4 py-2 text-center text-xs tracking-wide text-paper">{copy.preview}</div>
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+    <html lang={defaultLocale} className={`${serif.variable} ${sans.variable}`}>
+      <body className="min-h-screen">
+        <Suspense fallback={null}>
+          <Frame>{children}</Frame>
+        </Suspense>
       </body>
     </html>
+  );
+}
+
+/** Reads the language cookie, so it renders per request inside the Suspense above. */
+async function Frame({ children }: { children: ReactNode }) {
+  const { locale, copy } = await getI18n();
+  return (
+    <div lang={locale} className="flex min-h-screen flex-col">
+      <HtmlLang locale={locale} />
+      <p className="flex min-h-8 items-center justify-center border-b border-rule px-pad py-1.5 text-center text-xs text-muted">{copy.preview}</p>
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
+    </div>
   );
 }

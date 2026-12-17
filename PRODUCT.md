@@ -48,8 +48,10 @@ FrameSpot is a marketplace for discovering and booking spaces for photography, v
 
 ## Brand Commitments
 
-- **Name:** FrameSpot. For now the wordmark is set in the display serif; a proper logo comes before public launch.
-- **Approved visual direction:** Gallery (A), with the shoot-data strip borrowed from Concept B. It is defined in `docs/PROJECT_BRIEF.md` §9 and is binding unless the user changes it.
+- **Name:** FrameSpot. It stays through any redesign. A proper logo comes before public launch.
+- **Languages:** Georgian (default) and English. Every typeface must cover both Georgian and Latin.
+- **Visual direction:** open. Gallery (A) in `docs/PROJECT_BRIEF.md` §9 is no longer binding (2026-12-17); treat it and the set-aside Contact Sheet redesign (local branch `impeccable-contact-sheet`) as evidence only, never as layouts, components or styles to reuse.
+- **Preserved through the UI rebuild:** backend, data, booking logic, routes, localization, and the "sample listings" preview notice.
 
 ## Evidence on Hand
 

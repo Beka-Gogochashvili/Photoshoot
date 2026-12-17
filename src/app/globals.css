@@ -1,60 +1,257 @@
 @import "tailwindcss";
 
-/* FrameSpot · Gallery (A) design tokens. See docs/PROJECT_BRIEF.md §9. */
+/* FrameSpot · photo exhibition. Warm gallery wall, near-black ink, one saperavi accent. */
 @theme {
-  --color-paper: #f5f1ea;
-  --color-surface: #ffffff;
-  --color-bone: #e9e2d6;
-  --color-line: #ddd5c8;
-  --color-ink: #1e1c1a;
-  --color-ink-soft: #3a3632;
-  --color-graphite: #5c5650;
-  --color-terracotta: #a4482a;
-  --color-terracotta-dark: #8a3b22;
+  --color-wall: #f2eee7;
+  --color-field: #fbf9f5;
+  --color-ink: #1d1b18;
+  --color-muted: #5f5952;
+  --color-rule: #d8d0c4;
+  --color-wine: #5c1f2b;
+  --color-wine-deep: #451720;
 
-  --font-display: var(--font-instrument-serif), "Noto Serif Georgian", Georgia, serif;
-  --font-sans: var(--font-instrument-sans), "Noto Sans Georgian", system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif-georgian), Georgia, serif;
+  /* Type scale: hero title lives in .hero-title; these cover sections and cards. */
+  --text-h2: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(1.375rem, 1.25rem + 0.35vw, 1.625rem);
+  --text-h3--line-height: 1.2;
+  --font-sans: var(--font-noto-sans-georgian), system-ui, sans-serif;
+
+  /* Legacy aliases for the phase-1 listing page and booking panel only.
+     Remove when the location page is rebuilt (phase 2). */
+  --color-paper: #f2eee7;
+  --color-surface: #fbf9f5;
+  --color-bone: #e6dfd4;
+  --color-line: #d8d0c4;
+  --color-ink-soft: #3b3732;
+  --color-graphite: #5f5952;
+  --color-terracotta: #5c1f2b;
+  --color-terracotta-dark: #451720;
+  --font-display: var(--font-serif);
 }
 
 @layer base {
+  :root {
+    --pad: clamp(1.25rem, 4vw, 4rem);
+  }
   html {
-    background: var(--color-paper);
+    background: var(--color-wall);
     color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  ::selection {
+    background: var(--color-wine);
+    color: var(--color-field);
+  }
   :focus-visible {
-    outline: 2px solid var(--color-terracotta);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-wine);
+    outline-offset: 3px;
+  }
+  input,
+  select {
+    accent-color: var(--color-wine);
   }
 }
 
+/* Headings: Noto Serif Georgian, narrow and light on large screens, sturdier on phones
+   so both scripts stay readable. */
+@utility display {
+  font-family: var(--font-serif);
+  font-stretch: 82%;
+  font-weight: 420;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  @media (width >= 64rem) {
+    font-weight: 340;
+  }
+}
+
+/* Small label style; uppercase only for Latin (all-caps Georgian reads poorly). */
+@utility caps {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  &:lang(en) {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+}
+
+@utility px-pad {
+  padding-inline: var(--pad);
+}
+
+/* Legacy utilities for the phase-1 listing page. Remove in phase 2. */
 @utility label {
   font-size: 0.75rem;
   line-height: 1rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-graphite);
+  color: var(--color-muted);
 }
-
-@utility no-scrollbar {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 @utility container-page {
   width: 100%;
   max-width: 88rem;
   margin-inline: auto;
-  padding-inline: 1.25rem;
-  @media (width >= 48rem) {
-    padding-inline: 3rem;
+  padding-inline: var(--pad);
+}
+
+/* ---------- Hero ----------
+   Editorial spread: words and search left, one photograph right with a hard edge and a caption. */
+.hero-photo-frame {
+  height: 24svh;
+  min-height: 12rem;
+}
+.hero-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 92%;
+  line-height: 1.04;
+  font-size: clamp(2.25rem, 9.5vw, 3rem);
+  text-wrap: balance;
+  &:lang(en) {
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
-  @media (width >= 80rem) {
-    padding-inline: 6rem;
+  &:lang(ka) {
+    font-size: clamp(1.75rem, 7.8vw, 2.5rem);
+    line-height: 1.15;
   }
+}
+@media (width >= 48rem) and (width < 64rem) {
+  .hero-photo-frame {
+    height: 40svh;
+  }
+}
+@media (width >= 64rem) {
+  .hero {
+    /* Notice bar (2rem) + header (5rem) above; the hero fills the rest of the first screen. */
+    height: max(40rem, calc(100svh - 7rem));
+    max-height: 62rem;
+  }
+  .hero-figure {
+    height: calc(100% - 2rem);
+  }
+  .hero-photo-frame {
+    height: 100%;
+    min-height: 0;
+  }
+  .hero-title {
+    font-weight: 300;
+    font-size: clamp(2.75rem, 4.4vw, 4.75rem);
+    &:lang(ka) {
+      font-size: clamp(2.5rem, 3.2vw, 3.75rem);
+    }
+  }
+}
+
+/* ---------- Featured: asymmetric editorial gallery ----------
+   Phones: swipeable strip. md+: four prints on a 12-column grid with varied proportions. */
+.featured {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad);
+  padding-inline: var(--pad);
+  scrollbar-width: none;
+}
+.featured::-webkit-scrollbar {
+  display: none;
+}
+.featured > li {
+  flex: none;
+  width: 78vw;
+  scroll-snap-align: start;
+}
+.featured-photo {
+  aspect-ratio: 4 / 5;
+}
+@media (width >= 48rem) {
+  .featured {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 2.5vw, 3rem);
+    row-gap: clamp(3rem, 5vw, 5rem);
+    align-items: start;
+    overflow: visible;
+    padding-inline: var(--pad);
+  }
+  .featured > li {
+    width: auto;
+  }
+  .featured > li:nth-child(1) { grid-column: 1 / span 7; align-self: end; }
+  .featured > li:nth-child(1) .featured-photo { aspect-ratio: 3 / 2; }
+  /* Row 1 shares a bottom line, row 2 a top line, so captions sit on common baselines. */
+  .featured > li:nth-child(2) { grid-column: 9 / span 4; align-self: end; }
+  .featured > li:nth-child(2) .featured-photo { aspect-ratio: 4 / 5; }
+  .featured > li:nth-child(3) { grid-column: 1 / span 4; }
+  .featured > li:nth-child(3) .featured-photo { aspect-ratio: 3 / 4; }
+  .featured > li:nth-child(4) { grid-column: 6 / span 7; }
+  .featured > li:nth-child(4) .featured-photo { aspect-ratio: 16 / 10; }
+}
+
+/* ---------- Motion ----------
+   Hover: slow lift of the photo. Reveal: photos uncover as they enter the viewport
+   (scroll-driven, no JS; browsers without view timelines simply show them). */
+.lift {
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:hover .lift,
+.group:focus-visible .lift {
+  transform: scale(1.03);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-clip linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .reveal .lift {
+      animation: reveal-scale linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+  .hero-photo {
+    animation: hero-in 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    transition: none;
+  }
+  .group:hover .lift,
+  .group:focus-visible .lift {
+    transform: none;
+  }
+}
+/* Off-screen photos must not print clipped. */
+@media print {
+  .reveal,
+  .reveal .lift {
+    animation: none;
+  }
+}
+@keyframes reveal-clip {
+  from { clip-path: inset(12% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes reveal-scale {
+  from { scale: 1.08; }
+  to { scale: 1; }
+}
+@keyframes hero-in {
+  from { scale: 1.05; }
+  to { scale: 1; }
 }

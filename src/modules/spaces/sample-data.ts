@@ -1,15 +1,14 @@
+import photoManifest from "./photos.json";
 import type { Photo, Space } from "./types";
 
 /**
  * SAMPLE DATA for the local preview only. Names, prices and details are illustrative,
- * not real listings. Photos are generic placeholders from picsum.photos until hosts
- * upload real ones (Cloudinary, Phase 2).
+ * not real listings. Photos are illustrative stock images (not these spaces) standing in until
+ * hosts upload real ones (Cloudinary, Phase 2).
  */
-const photos = (slug: string, count: number, alt: Photo["alt"]): Photo[] =>
-  Array.from({ length: count }, (_, i) => ({
-    url: `https://picsum.photos/seed/framespot-${slug}-${i + 1}/1600/1200`,
-    alt,
-  }));
+/** Stock photos (Unsplash License) stored in public/images/spaces; credits in photos.json. */
+const photoSets: Record<string, Photo[]> = {};
+for (const { file, alt, width, height } of photoManifest) (photoSets[file.split("/")[3]] ??= []).push({ url: file, alt, width, height });
 
 export const sampleSpaces: Space[] = [
   {
@@ -29,7 +28,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "power-outlets", "makeup-area", "props", "wifi"],
     district: "sololaki",
     hostName: "Nino",
-    photos: photos("painted", 6, { ka: "მოხატული ჭერი და ფანჯრები", en: "Painted ceiling and tall windows" }),
+    photos: photoSets["painted-ceiling-apartment-sololaki"],
     hourlyRate: 80,
     minHours: 2,
     capacity: 8,
@@ -66,7 +65,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "studio-lights", "backdrops", "changing-room", "makeup-area", "power-outlets", "air-conditioning"],
     district: "vera",
     hostName: "Giorgi",
-    photos: photos("cyclorama", 5, { ka: "თეთრი ციკლორამა", en: "White cyclorama wall" }),
+    photos: photoSets["daylight-cyclorama-studio-vera"],
     hourlyRate: 60,
     minHours: 1,
     capacity: 12,
@@ -97,7 +96,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "power-outlets", "parking", "elevator"],
     district: "saburtalo",
     hostName: "Levan",
-    photos: photos("atrium", 5, { ka: "სპირალური კიბე", en: "Spiral staircase" }),
+    photos: photoSets["concrete-atrium-saburtalo"],
     hourlyRate: 100,
     minHours: 2,
     capacity: 20,
@@ -128,7 +127,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "power-outlets", "parking", "props"],
     district: "mtatsminda",
     hostName: "Ana",
-    photos: photos("glasshouse", 5, { ka: "მინის სათბური მცენარეებით", en: "Glasshouse with plants" }),
+    photos: photoSets["glasshouse-garden-mtatsminda"],
     hourlyRate: 90,
     minHours: 2,
     capacity: 15,
@@ -161,7 +160,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["power-outlets", "props", "air-conditioning"],
     district: "old-town",
     hostName: "Dato",
-    photos: photos("cellar", 4, { ka: "აგურის თაღები", en: "Brick vaults" }),
+    photos: photoSets["wine-cellar-old-town"],
     hourlyRate: 70,
     minHours: 2,
     capacity: 10,
@@ -191,7 +190,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "elevator", "power-outlets", "parking"],
     district: "vake",
     hostName: "Mariam",
-    photos: photos("rooftop", 4, { ka: "სახურავის ტერასა", en: "Rooftop terrace" }),
+    photos: photoSets["rooftop-terrace-vake"],
     hourlyRate: 120,
     minHours: 1,
     capacity: 12,
@@ -221,7 +220,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "power-outlets", "parking", "changing-room", "wifi"],
     district: "chughureti",
     hostName: "Irakli",
-    photos: photos("loft", 5, { ka: "ინდუსტრიული ფანჯრები", en: "Industrial windows" }),
+    photos: photoSets["factory-loft-chughureti"],
     hourlyRate: 110,
     minHours: 3,
     capacity: 30,
@@ -251,7 +250,7 @@ export const sampleSpaces: Space[] = [
     amenities: ["natural-light", "elevator", "makeup-area", "air-conditioning", "wifi"],
     district: "avlabari",
     hostName: "Tamar",
-    photos: photos("suite", 5, { ka: "ხის აივანი", en: "Wooden balcony" }),
+    photos: photoSets["boutique-hotel-suite-avlabari"],
     hourlyRate: 130,
     minHours: 2,
     capacity: 6,
