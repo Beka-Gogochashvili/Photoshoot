@@ -49,7 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // data-scroll-behavior: lets Next switch off CSS smooth scrolling while it resets scroll on navigation.
     // With smooth on, its jump to the top animates, and Next falls back to the page's first element.
     <html lang={defaultLocale} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable} ${newsreader.variable}`}>
-      <body className="min-h-screen">
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before hydration. */}
+      <body className="min-h-screen" suppressHydrationWarning>
         {/* Inline and before hydration, so the saved theme applies before first paint. */}
         <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Suspense fallback={null}>

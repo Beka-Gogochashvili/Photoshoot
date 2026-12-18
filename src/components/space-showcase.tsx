@@ -48,6 +48,12 @@ function useSwipe(step: (s: 1 | -1) => void) {
   };
 }
 
+/** Filmstrip curve: how far a frame leans toward the photo, as a share of its width, at 0, 1, 2 and 3+ frames from the strip's centre. */
+const CURVE = [0.22, 0.11, 0.045, 0];
+const curveAt = (d: number) => (d >= 3 ? 0 : CURVE[Math.floor(d)] + (CURVE[Math.floor(d) + 1] - CURVE[Math.floor(d)]) * (d % 1));
+/** The strip runs down the side from tablet up and along the bottom on phones (matches the CSS breakpoint). */
+const filmVertical = () => matchMedia("(min-width: 768px)").matches;
+
 const arrowKeys = (e: KeyboardEvent, step: (s: 1 | -1) => void) => {
   if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
@@ -57,8 +63,10 @@ const arrowKeys = (e: KeyboardEvent, step: (s: 1 | -1) => void) => {
  * Detail page media: panoramic carousel with side glimpses, the portrait gallery row,
  * and one lightbox both open. Works with however many photos the listing has.
  */
-export function SpaceShowcase({ name, photos, gallery, price, capacity, summary, note, copy }: {
+export function SpaceShowcase({ name, place, photos, gallery, price, capacity, summary, note, copy }: {
   name: string;
+  /** "District, City" under the photo in the viewer. */
+  place: string;
   photos: ShowcasePhoto[];
   /** Indexes into `photos` for the gallery row (up to four, never padded). */
   gallery: number[];
@@ -75,6 +83,7 @@ export function SpaceShowcase({ name, photos, gallery, price, capacity, summary,
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const film = useRef({ x: 0, v: 0, raf: 0, last: 0, prev: null as number | null });
   const wrap = (i: number) => (i + total) % total;
   const go = (step: 1 | -1) => {
     if (total < 2) return;
@@ -95,13 +104,69 @@ export function SpaceShowcase({ name, photos, gallery, price, capacity, summary,
     if (box !== null && !d.open) d.showModal();
     if (box === null && d.open) d.close();
   }, [box]);
-  // Keep the active thumbnail in view by scrolling the strip itself (scrollIntoView could move the page).
+  // Filmstrip curve: every scroll frame, each frame leans toward the photo by its distance from the strip's centre,
+  // so the arc moves continuously while the strip scrolls (by spring, wheel, touch or keyboard).
+  const isOpen = box !== null;
   useEffect(() => {
     const s = strip.current;
-    const t = s?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!s || !t) return;
-    const left = t.offsetLeft - (s.clientWidth - t.offsetWidth) / 2;
-    s.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!isOpen || !s) return;
+    const st = film.current;
+    const frames = Array.from(s.querySelectorAll<HTMLElement>(".sd-film-frame"));
+    const curve = () => {
+      const v = filmVertical();
+      const view = v ? s.scrollTop + s.clientHeight / 2 : s.scrollLeft + s.clientWidth / 2;
+      for (const f of frames) {
+        const size = v ? f.offsetHeight : f.offsetWidth;
+        const d = Math.abs((v ? f.offsetTop : f.offsetLeft) + size / 2 - view) / (size + 6);
+        const lean = curveAt(d) * (v ? f.offsetWidth : f.offsetHeight);
+        f.style.transform = v ? `translateX(${lean}px)` : `translateY(${-lean}px)`;
+      }
+    };
+    // Manual scrolling takes over from the spring.
+    const stop = () => { cancelAnimationFrame(st.raf); st.raf = 0; st.v = 0; };
+    curve();
+    s.addEventListener("scroll", curve, { passive: true });
+    s.addEventListener("wheel", stop, { passive: true });
+    s.addEventListener("touchstart", stop, { passive: true });
+    const ro = new ResizeObserver(curve);
+    ro.observe(s);
+    return () => {
+      stop();
+      st.prev = null;
+      s.removeEventListener("scroll", curve);
+      s.removeEventListener("wheel", stop);
+      s.removeEventListener("touchstart", stop);
+      ro.disconnect();
+    };
+  }, [isOpen]);
+  // Centre the active frame with a critically damped spring (~0.7s). A new choice mid-flight retargets
+  // from the current position and speed, so rapid clicks never queue or jump. Opening and reduced motion snap.
+  useEffect(() => {
+    const s = strip.current;
+    const st = film.current;
+    const f = box === null ? undefined : s?.querySelectorAll<HTMLElement>(".sd-film-frame")[box];
+    if (!s || !f) return;
+    const v = filmVertical();
+    const max = v ? s.scrollHeight - s.clientHeight : s.scrollWidth - s.clientWidth;
+    const target = Math.min(max, Math.max(0, v ? f.offsetTop + f.offsetHeight / 2 - s.clientHeight / 2 : f.offsetLeft + f.offsetWidth / 2 - s.clientWidth / 2));
+    const set = (x: number) => { if (v) s.scrollTop = x; else s.scrollLeft = x; };
+    const snap = st.prev === null || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    st.prev = box;
+    cancelAnimationFrame(st.raf);
+    if (snap) { set(target); st.v = 0; return; }
+    if (!st.raf) st.x = v ? s.scrollTop : s.scrollLeft;
+    st.last = performance.now();
+    const w = 9;
+    const tick = (now: number) => {
+      const dt = Math.min(0.032, (now - st.last) / 1000);
+      st.last = now;
+      st.v += (-w * w * (st.x - target) - 2 * w * st.v) * dt;
+      st.x += st.v * dt;
+      if (Math.abs(st.x - target) < 0.5 && Math.abs(st.v) < 10) { set(target); st.v = 0; st.raf = 0; return; }
+      set(st.x);
+      st.raf = requestAnimationFrame(tick);
+    };
+    st.raf = requestAnimationFrame(tick);
   }, [box]);
 
   /** Side glimpse of the previous or next photo: clicking it moves there (the chevrons and keys do the same). */
@@ -194,13 +259,17 @@ export function SpaceShowcase({ name, photos, gallery, price, capacity, summary,
         onKeyDown={(e) => arrowKeys(e, boxStep)}
       >
         {box !== null && (
-          <div className="sd-lb-inner">
-            <p className="sd-lb-count" aria-live="polite">
-              <span aria-hidden="true">{box + 1} / {total}</span>
-              <span className="sr-only">{fmt(copy.photoOf, { n: box + 1, total })}</span>
-              {photos[box].caption && <span className="sd-lb-cap"> · {photos[box].caption}</span>}
-            </p>
-            <button type="button" onClick={() => setBox(null)} className="sd-lb-close">{copy.close}</button>
+          <div className="sd-lb-inner" data-film={total > 1 ? "" : undefined}>
+            <div className="sd-lb-top">
+              <p className="sd-lb-brand font-hero" aria-hidden="true">FrameSpot</p>
+              <p className="sd-lb-count" aria-live="polite">
+                <span aria-hidden="true">{box + 1} / {total}</span>
+                <span className="sr-only">{fmt(copy.photoOf, { n: box + 1, total })}{photos[box].caption && ` · ${photos[box].caption}`}</span>
+              </p>
+              <button type="button" onClick={() => setBox(null)} aria-label={copy.close} className="sd-lb-close">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M5 5l14 14M19 5L5 19" /></svg>
+              </button>
+            </div>
             <div className="sd-lb-stage" {...viewer.handlers} onClick={(e) => { if (e.target === e.currentTarget) setBox(null); }}>
               <span key={box} className="sd-lb-img">
                 <Image src={photos[box].url} alt={photos[box].alt} fill sizes="100vw" className="object-contain" />
@@ -212,20 +281,28 @@ export function SpaceShowcase({ name, photos, gallery, price, capacity, summary,
                 </>
               )}
             </div>
+            <div className="sd-lb-caption">
+              <p className="sd-lb-name font-hero">{name}</p>
+              <p className="sd-lb-place">{place}</p>
+            </div>
             {total > 1 && (
-              <div ref={strip} className="sd-lb-thumbs" role="group" aria-label={fmt(copy.photos, { name })}>
-                {photos.map((p, i) => (
-                  <button
-                    key={p.url}
-                    type="button"
-                    aria-label={fmt(copy.photoOf, { n: i + 1, total })}
-                    aria-current={i === box ? "true" : undefined}
-                    onClick={() => setBox(i)}
-                    className="sd-lb-thumb"
-                  >
-                    <Image src={p.url} alt="" fill sizes="96px" className="object-cover" />
-                  </button>
-                ))}
+              <div ref={strip} className="sd-film" role="group" aria-label={fmt(copy.photos, { name })}>
+                <div className="sd-film-track">
+                  {photos.map((p, i) => (
+                    <button
+                      key={p.url}
+                      type="button"
+                      aria-label={fmt(copy.photoOf, { n: i + 1, total })}
+                      aria-current={i === box ? "true" : undefined}
+                      onClick={() => setBox(i)}
+                      className="sd-film-frame"
+                    >
+                      <span className="sd-film-img">
+                        <Image src={p.url} alt="" fill sizes="180px" className="object-cover" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>

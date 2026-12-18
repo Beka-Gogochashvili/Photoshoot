@@ -11,6 +11,7 @@ import { SpaceShowcase } from "@/components/space-showcase";
 import { fmt } from "@/i18n/format";
 import { getI18n } from "@/lib/locale";
 import { getSpaceBySlug, listSpaceSlugs } from "@/modules/spaces/repository";
+import { term } from "@/modules/taxonomy/data";
 
 export async function generateStaticParams() {
   return (await listSpaceSlugs()).map((slug) => ({ slug }));
@@ -53,6 +54,7 @@ async function Listing({ params, searchParams }: { params: Promise<{ slug: strin
   const gallery = (photos.length > 4 ? [1, 2, 3, 4] : photos.map((_, i) => i)).slice(0, 4);
   const backdrop = space.bookingPhoto ?? space.photos[space.photos.length > 1 ? 1 : 0];
   const title = tx(space.title);
+  const district = term(space.district);
   const perHour = `${space.hourlyRate} ${d.perHour}`;
   const capacity = fmt(d.upTo, { count: space.capacity });
   const hours = space.minHours === 1 ? d.hourOne : fmt(d.hourMany, { count: space.minHours });
@@ -66,6 +68,7 @@ async function Listing({ params, searchParams }: { params: Promise<{ slug: strin
       {photos.length > 0 && (
         <SpaceShowcase
           name={title}
+          place={[district && tx(district.label), copy.discover.anyLocation].filter(Boolean).join(", ")}
           photos={photos}
           gallery={gallery}
           price={perHour}
