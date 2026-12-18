@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { HtmlLang } from "@/components/html-lang";
+import { LinkNavigationTracker } from "@/components/open-at-top";
 import { SiteHeader } from "@/components/site-header";
 import { themeScript } from "@/components/theme-toggle";
 import { defaultLocale } from "@/i18n/config";
@@ -45,7 +46,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: the head script may set data-theme before React hydrates.
-    <html lang={defaultLocale} data-theme="dark" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable} ${newsreader.variable}`}>
+    // data-scroll-behavior: lets Next switch off CSS smooth scrolling while it resets scroll on navigation.
+    // With smooth on, its jump to the top animates, and Next falls back to the page's first element.
+    <html lang={defaultLocale} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable} ${newsreader.variable}`}>
       <body className="min-h-screen">
         {/* Inline and before hydration, so the saved theme applies before first paint. */}
         <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -63,6 +66,7 @@ async function Frame({ children }: { children: ReactNode }) {
   return (
     <div lang={locale} className="flex min-h-screen flex-col">
       <HtmlLang locale={locale} />
+      <LinkNavigationTracker />
       {/* On the home page this block floats over the hero photo (see .site-top in globals.css). */}
       <div className="site-top bg-bg text-fg">
         <p className="flex min-h-7 items-center justify-center px-pad py-1 text-center text-xs text-fg-muted">{copy.preview}</p>
