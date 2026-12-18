@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private reference photos (no publishing rights): local preview only, never commit
+/public/images/hero/reference/

@@ -9,9 +9,18 @@ import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
 import { districts, spaceTypes } from "@/modules/taxonomy/data";
 
+/**
+ * Slide 1 can show the private Highclere Castle reference photo (© Paul Highnam / Country Life, no publishing rights).
+ * It is only switched on with HERO_REFERENCE_PHOTO=1 in the gitignored .env.local, and the file is gitignored, so it
+ * never reaches the repository or a deployment. Replace it with a licensed photo before it can ship.
+ */
+const FIRST_SLIDE = process.env.HERO_REFERENCE_PHOTO === "1"
+  ? { src: "/images/hero/reference/highclere.webp", position: "50% 50%", mobile: "47% 50%" }
+  : { src: "/images/hero/v4-historic-interior.webp", position: "50% 50%", mobile: "28% 50%" };
+
 /** Licensed Pexels photographs (see docs/IMAGE_CREDITS.md), illustrative only, not FrameSpot listings. */
 const SLIDES = [
-  { src: "/images/hero/v4-historic-interior.webp", position: "50% 50%", mobile: "28% 50%" },
+  FIRST_SLIDE,
   { src: "/images/hero/v4-photo-studio.webp", position: "50% 50%", mobile: "62% 50%" },
   { src: "/images/hero/v4-industrial-space.webp", position: "50% 50%", mobile: "45% 50%" },
   { src: "/images/hero/v4-garden-terrace.webp", position: "50% 50%", mobile: "40% 50%" },

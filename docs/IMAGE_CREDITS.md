@@ -4,7 +4,7 @@ All photos are **illustrative stock images**, used under the [Unsplash License](
 
 ## Home hero slideshow (Fullscreen V4, Pexels License)
 
-Licensed stock photos from the Fullscreen Hero V4 pack, under the [Pexels License](https://www.pexels.com/license/). The license does not certify property releases. These are illustrative, not FrameSpot listings or Tbilisi venues. The hero notice says so ("Preview · illustrative photos"). The pack's Highclere Castle reference image is private reference only and is not in this repository.
+Licensed stock photos from the Fullscreen Hero V4 pack, under the [Pexels License](https://www.pexels.com/license/). The license does not certify property releases. These are illustrative, not FrameSpot listings or Tbilisi venues. The hero notice says so ("Preview · illustrative photos"). The pack's Highclere Castle reference image (© Paul Highnam / Country Life) has no publishing rights. It is not in this repository. For local design review only, put it at `public/images/hero/reference/highclere.webp` (gitignored) and set `HERO_REFERENCE_PHOTO=1` in `.env.local` to show it as slide 1. Do not deploy with that flag until rights are cleared.
 
 | File | Photographer | Source |
 |---|---|---|
