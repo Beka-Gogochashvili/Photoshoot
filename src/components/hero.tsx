@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DateField } from "@/components/date-field";
 import { HeroSlides } from "@/components/hero-slides";
 import type { Search } from "@/components/locations";
+import { RouteScope } from "@/components/route-scope";
 import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
 import { districts, spaceTypes } from "@/modules/taxonomy/data";
@@ -97,6 +98,7 @@ export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
 
   return (
     <section aria-labelledby="hero-title" className="landing-hero fh">
+      <RouteScope name="home" />
       <div className="fh-frame">
         <HeroSlides slides={slides} label={l.slides.label} prev={l.slides.prev} next={l.slides.next} />
         <div className="fh-copy">

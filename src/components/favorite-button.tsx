@@ -15,18 +15,28 @@ const subscribe = (fn: () => void) => {
   };
 };
 
-export function FavoriteButton({ slug, label }: { slug: string; label: string }) {
+/** `photo`: the boxed heart that sits on a listing photograph (discovery grid). */
+export function FavoriteButton({ slug, label, variant }: { slug: string; label: string; variant?: "photo" }) {
   const saved: string[] = JSON.parse(useSyncExternalStore(subscribe, read, () => "[]"));
   const on = saved.includes(slug);
   const toggle = () => {
     localStorage.setItem(KEY, JSON.stringify(on ? saved.filter((s) => s !== slug) : [...saved, slug]));
     window.dispatchEvent(new Event(EVENT));
   };
+  const heart = (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={variant ? "ds-fav-icon" : "size-6"} fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth={variant ? 1.6 : 1.3}>
+      <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />
+    </svg>
+  );
+  if (variant === "photo")
+    return (
+      <button type="button" aria-label={label} aria-pressed={on} onClick={toggle} className="ds-fav">
+        <span className="ds-fav-box">{heart}</span>
+      </button>
+    );
   return (
     <button type="button" aria-label={label} aria-pressed={on} onClick={toggle} className="-m-2.5 inline-flex size-11 shrink-0 items-center justify-center text-fg transition-colors hover:text-accent">
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.3">
-        <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />
-      </svg>
+      {heart}
     </button>
   );
 }
