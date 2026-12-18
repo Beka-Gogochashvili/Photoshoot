@@ -43,7 +43,7 @@ type State = ReturnType<typeof readDiscovery>;
 /** URL params for a state, in a stable order. */
 function entries(s: State): [string, string][] {
   const out: [string, string][] = [];
-  for (const k of ["district", "date", "type", "guests", "style", "min", "max"] as const) if (s[k]) out.push([k, String(s[k])]);
+  for (const k of ["district", "date", "start", "end", "type", "guests", "style", "min", "max"] as const) if (s[k]) out.push([k, String(s[k])]);
   for (const a of s.amenities) out.push(["amenity", a]);
   if (s.sort !== "recommended") out.push(["sort", s.sort]);
   return out;
@@ -112,9 +112,10 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
   const districtLabel = s.district ? tx(term(s.district)!.label) : d.anyLocation;
   const typeLabel = s.type ? tx(term(s.type)!.label) : d.anyType;
   // Date and guests travel to the listing so its booking controls start from the search.
-  const trip = new URLSearchParams(Object.entries({ date: s.date, guests: s.guests }).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
+  const trip = new URLSearchParams(Object.entries({ date: s.date, start: s.start, end: s.end, guests: s.guests }).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
   const keepTrip = trip.size ? `?${trip}` : "";
-  const dateLabel = s.date ? new Intl.DateTimeFormat(i18n.locale === "ka" ? "ka-GE" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${s.date}T00:00:00Z`)) : d.anyDate;
+  const day = s.date ? new Intl.DateTimeFormat(i18n.locale === "ka" ? "ka-GE" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${s.date}T00:00:00Z`)) : d.anyDate;
+  const dateLabel = s.start ? `${day} ${s.start}${s.end ? `–${s.end}` : ""}` : day;
   const styleLabel = s.style ? tx(term(s.style)!.label) : undefined;
 
   // Active filters from the Filters menu, each removable; style shows in its own menu.

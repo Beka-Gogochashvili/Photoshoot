@@ -12,6 +12,10 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 /** Search params for /spaces (and the home search, which submits there): style, type, district, guests, date. */
 export function readSearch(params: Params) {
   const guests = Number(one(params.guests));
+  const hour = (v: string | undefined) => (/^([01]\d|2[0-3]):00$/.test(v ?? "") ? v : undefined);
+  const start = hour(one(params.start));
+  let end = hour(one(params.end));
+  if (start && end && end <= start) end = undefined;
   return {
     style: styles.some((s) => s.slug === one(params.style)) ? one(params.style) : undefined,
     type: spaceTypes.some((t) => t.slug === one(params.type)) ? one(params.type) : undefined,
@@ -19,6 +23,9 @@ export function readSearch(params: Params) {
     guests: Number.isInteger(guests) && guests > 0 ? guests : undefined,
     // Kept in the URL for booking; does not filter until availability exists.
     date: /^\d{4}-\d{2}-\d{2}$/.test(one(params.date) ?? "") ? one(params.date) : undefined,
+    // Start and end hour (HH:00, 24-hour), kept like the date; no availability filtering yet.
+    start,
+    end,
   };
 }
 export type Search = ReturnType<typeof readSearch>;
@@ -26,6 +33,8 @@ export type Search = ReturnType<typeof readSearch>;
 const hrefWith = (basePath: string, search: Search, style?: string) => {
   const q = new URLSearchParams();
   if (search.date) q.set("date", search.date);
+  if (search.start) q.set("start", search.start);
+  if (search.end) q.set("end", search.end);
   if (search.district) q.set("district", search.district);
   if (search.type) q.set("type", search.type);
   if (search.guests) q.set("guests", String(search.guests));

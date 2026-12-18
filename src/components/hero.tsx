@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DateField } from "@/components/date-field";
+import { HeroDateTime } from "@/components/hero-date-time";
 import { HeroSlides } from "@/components/hero-slides";
 import type { Search } from "@/components/locations";
 import { RouteScope } from "@/components/route-scope";
@@ -46,12 +46,11 @@ const Chevron = () => (
 );
 
 /** One search field: the label sits on top, the control covers the whole field so a tap anywhere opens it. */
-function Field({ label, children, note }: { label: string; children: ReactNode; note?: ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="fh-field group">
       <span className="fh-label">{label}</span>
       {children}
-      {note}
     </label>
   );
 }
@@ -76,17 +75,12 @@ export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
         </select>
         <Chevron />
       </Field>
-      <Field
-        label={s.date}
-        // Shown only while the date field has focus (its picker is open); always read by screen readers.
-        note={<span id="date-note" className="fh-datenote sr-only group-focus-within:not-sr-only">{copy.search.availabilityNote}</span>}
-      >
-        <DateField name="date" defaultValue={search.date} placeholder={s.selectDate} describedBy="date-note" className="fh-control" placeholderClassName="fh-control" />
-        <svg aria-hidden="true" viewBox="0 0 22 22" className="fh-icon fh-icon-cal" fill="none" stroke="currentColor" strokeWidth="1.3">
-          <rect x="1.5" y="3.5" width="19" height="17" rx="2" />
-          <path d="M1.5 8.5h19M6.5 1v4.5M15.5 1v4.5" />
-        </svg>
-      </Field>
+      <HeroDateTime
+        date={search.date}
+        start={search.start}
+        end={search.end}
+        copy={{ ...copy.calendar, label: s.date, anyDate: s.selectDate, note: copy.search.availabilityNote, months: copy.landing.months, days: copy.landing.days, weekdays: copy.detail.weekdays }}
+      />
       {search.guests && <input type="hidden" name="guests" value={search.guests} />}
       <button type="submit" className="fh-submit">
         {s.submit}

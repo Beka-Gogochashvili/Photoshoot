@@ -95,6 +95,8 @@ async function Listing({ params, searchParams }: { params: Promise<{ slug: strin
             today={today}
             nowHour={hour}
             initialDate={search.date}
+            initialStart={search.start}
+            initialEnd={search.end}
             initialGuests={search.guests}
             hourlyRate={space.hourlyRate}
             minHours={space.minHours}
@@ -103,6 +105,7 @@ async function Listing({ params, searchParams }: { params: Promise<{ slug: strin
             days={copy.landing.days}
             months={copy.landing.months}
             copy={d}
+            calendar={{ ...copy.calendar, months: copy.landing.months, days: copy.landing.days, weekdays: d.weekdays }}
           />
         </div>
       </section>

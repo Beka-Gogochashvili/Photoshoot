@@ -345,5 +345,19 @@
       "Saturday",
       "Sunday"
     ]
+  },
+  "calendar": {
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "chooseMonth": "Choose month and year",
+    "open": "Open calendar",
+    "dialog": "Date and time",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "clear": "Clear",
+    "done": "Done",
+    "endAfterStart": "End time must be later than the start time."
   }
 }

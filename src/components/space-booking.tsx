@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { CalendarPopover, DAY, mondayOf, MonthCalendar, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
 import { fmt } from "@/i18n/format";
 
 type Copy = {
@@ -14,8 +15,10 @@ interface Props {
   /** Today in Tbilisi (YYYY-MM-DD) and the current Tbilisi hour, from the server. */
   today: string;
   nowHour: number;
-  /** Date and guests carried over from the search, already validated on the server. */
+  /** Date, hours and guests carried over from the search, already validated on the server. */
   initialDate?: string;
+  initialStart?: string;
+  initialEnd?: string;
   initialGuests?: number;
   hourlyRate: number;
   minHours: number;
@@ -25,17 +28,14 @@ interface Props {
   days: string[];
   months: string[];
   copy: Copy;
+  calendar: CalendarCopy;
 }
 
 // shortcut: fixed demo start times until hosts publish real availability (booking engine, phase 4).
 const DEMO_TIMES = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
 const MAX_HOURS = 12;
-const DAY = 86_400_000;
 const AHEAD_DAYS = 365;
 
-const toUTC = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
-const toISO = (t: number) => new Date(t).toISOString().slice(0, 10);
-const mondayOf = (t: number) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
 const ddmmyy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 
 /** Day-first parse of DD/MM/YY or DD/MM/YYYY ("/", "." or "-"). Returns ISO or an error key. */
@@ -65,7 +65,7 @@ function Stepper({ label, value, display, min, max, onChange, copy }: { label: s
 }
 
 /** Booking controls for one space: real dates and price math, demo times, honest "not live yet" request. */
-export function SpaceBooking({ today, nowHour, initialDate, initialGuests, hourlyRate, minHours, capacity, currency, days, months, copy }: Props) {
+export function SpaceBooking({ today, nowHour, initialDate, initialStart, initialEnd, initialGuests, hourlyRate, minHours, capacity, currency, days, months, copy, calendar }: Props) {
   const todayT = toUTC(today);
   const lastT = todayT + AHEAD_DAYS * DAY;
   const isPastSlot = (iso: string, t: string) => iso === today && Number(t.slice(0, 2)) <= nowHour;
@@ -76,18 +76,16 @@ export function SpaceBooking({ today, nowHour, initialDate, initialGuests, hourl
 
   const [date, setDate] = useState(start);
   const [week, setWeek] = useState(mondayOf(toUTC(start)));
-  const [time, setTime] = useState<string | null>(() => firstTime(start));
-  const [hours, setHours] = useState(minHours);
+  // Search hours carry over when they match a slot here; the duration follows them within this space's limits.
+  const [time, setTime] = useState<string | null>(() => (initialStart && DEMO_TIMES.includes(initialStart) && !isPastSlot(start, initialStart) ? initialStart : firstTime(start)));
+  const [hours, setHours] = useState(() =>
+    initialStart && initialEnd ? Math.min(Math.max(Number(initialEnd.slice(0, 2)) - Number(initialStart.slice(0, 2)), minHours), MAX_HOURS) : minHours);
   const [guests, setGuests] = useState(Math.min(Math.max(initialGuests ?? 1, 1), capacity));
   const [text, setText] = useState(ddmmyy(start));
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(() => toUTC(start.slice(0, 8) + "01"));
-  const [focusDay, setFocusDay] = useState(start);
-  const pop = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
 
   const pick = (iso: string) => {
     const t = toUTC(iso);
@@ -108,50 +106,11 @@ export function SpaceBooking({ today, nowHour, initialDate, initialGuests, hourl
     if (t < todayT) return setError(copy.past);
     if (t > lastT) return setError(copy.tooFar);
     pick(r.iso);
-    setMonth(toUTC(r.iso.slice(0, 8) + "01"));
   };
 
-  // Calendar popover: outside click closes; focus lands on the active day.
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!pop.current?.contains(e.target as Node) && !trigger.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-  useEffect(() => {
-    if (open) grid.current?.querySelector<HTMLButtonElement>(`[data-iso="${focusDay}"]`)?.focus();
-  }, [open, focusDay, month]);
-
-  const close = () => {
+  const close = (refocus = true) => {
     setOpen(false);
-    trigger.current?.focus();
-  };
-  const openCalendar = () => {
-    setMonth(toUTC(date.slice(0, 8) + "01"));
-    setFocusDay(date);
-    setOpen(true);
-  };
-  const moveFocus = (iso: string) => {
-    const t = Math.min(Math.max(toUTC(iso), todayT), lastT);
-    const next = toISO(t);
-    setFocusDay(next);
-    setMonth(toUTC(next.slice(0, 8) + "01"));
-  };
-  const gridKeys = (e: KeyboardEvent) => {
-    const t = toUTC(focusDay);
-    const d = new Date(t);
-    const map: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    if (e.key in map) moveFocus(toISO(t + map[e.key] * DAY));
-    else if (e.key === "Home") moveFocus(toISO(mondayOf(t)));
-    else if (e.key === "End") moveFocus(toISO(mondayOf(t) + 6 * DAY));
-    else if (e.key === "PageUp" || e.key === "PageDown") {
-      const m = d.getUTCMonth() + (e.key === "PageUp" ? -1 : 1);
-      const last = new Date(Date.UTC(d.getUTCFullYear(), m + 1, 0)).getUTCDate();
-      moveFocus(toISO(Date.UTC(d.getUTCFullYear(), m, Math.min(d.getUTCDate(), last))));
-    } else return;
-    e.preventDefault();
+    if (refocus) trigger.current?.focus();
   };
   // Day tiles: arrow keys step through dates, crossing into the next or previous week.
   const tileKeys = (e: KeyboardEvent) => {
@@ -163,9 +122,6 @@ export function SpaceBooking({ today, nowHour, initialDate, initialGuests, hourl
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`.sd-tile[data-iso="${next}"]`)?.focus());
   };
 
-  const monthDate = new Date(month);
-  const gridStart = mondayOf(month);
-  const cells = Array.from({ length: 42 }, (_, i) => gridStart + i * DAY);
   // Built from the dictionary, not Intl: Node and browsers ship different Georgian locale data (hydration mismatch).
   const longDate = (t: number) => {
     const d = new Date(t);
@@ -186,7 +142,7 @@ export function SpaceBooking({ today, nowHour, initialDate, initialGuests, hourl
       <div className="sd-date-head">
         <p id="sd-date-label" className="sd-label">{copy.selectDate}</p>
         <div className="sd-picker">
-          <button ref={trigger} type="button" aria-label={copy.calendar} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close() : openCalendar())} className="sd-cal-btn">
+          <button ref={trigger} type="button" aria-label={copy.calendar} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className="sd-cal-btn">
             <svg aria-hidden="true" viewBox="0 0 20 20" className="sd-cal-icon" fill="none" stroke="currentColor" strokeWidth="1.2">
               <rect x="2" y="3.5" width="16" height="14" /><path d="M2 8h16M6.5 1.5v4M13.5 1.5v4" />
             </svg>
@@ -203,44 +159,12 @@ export function SpaceBooking({ today, nowHour, initialDate, initialGuests, hourl
             onChange={(e) => { setText(e.target.value); setError(""); }}
             onBlur={commitText}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitText(); } }}
-            onClick={() => !open && openCalendar()}
+            onClick={() => !open && setOpen(true)}
             className="sd-date-input"
           />
-          {open && (
-            <div ref={pop} role="dialog" aria-modal="false" aria-label={copy.calendar} className="sd-cal" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }}>
-              <div className="sd-cal-head">
-                <button type="button" aria-label={copy.prevMonth} disabled={month <= toUTC(today.slice(0, 8) + "01")} onClick={() => setMonth(Date.UTC(monthDate.getUTCFullYear(), monthDate.getUTCMonth() - 1, 1))} className="sd-cal-nav">‹</button>
-                <p aria-live="polite" className="sd-cal-title">{months[monthDate.getUTCMonth()]} {monthDate.getUTCFullYear()}</p>
-                <button type="button" aria-label={copy.nextMonth} disabled={Date.UTC(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 1) > lastT} onClick={() => setMonth(Date.UTC(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 1))} className="sd-cal-nav">›</button>
-              </div>
-              <div className="sd-cal-week" aria-hidden="true">{days.map((d) => <span key={d}>{d}</span>)}</div>
-              <div ref={grid} role="grid" aria-label={`${months[monthDate.getUTCMonth()]} ${monthDate.getUTCFullYear()}`} className="sd-cal-grid" onKeyDown={gridKeys}>
-                {cells.map((t) => {
-                  const iso = toISO(t);
-                  const out = new Date(t).getUTCMonth() !== monthDate.getUTCMonth();
-                  const disabled = t < todayT || t > lastT;
-                  return (
-                    <button
-                      key={iso}
-                      type="button"
-                      role="gridcell"
-                      data-iso={iso}
-                      tabIndex={iso === focusDay ? 0 : -1}
-                      disabled={disabled}
-                      aria-selected={iso === date}
-                      aria-current={iso === today ? "date" : undefined}
-                      aria-label={longDate(t)}
-                      onClick={() => { pick(iso); close(); }}
-                      className="sd-cal-day"
-                      data-out={out || undefined}
-                    >
-                      {new Date(t).getUTCDate()}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <CalendarPopover open={open} onClose={close} trigger={trigger} label={copy.calendar}>
+            <MonthCalendar value={date} today={today} min={today} max={toISO(lastT)} copy={calendar} onSelect={(iso) => { pick(iso); close(); }} autoFocus />
+          </CalendarPopover>
         </div>
       </div>
       <p id="sd-date-error" role="alert" className="sd-error">{error}</p>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CalendarPopover, DAY, mondayOf, MonthCalendar, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
 import { fmt } from "@/i18n/format";
 
 type Copy = {
@@ -18,16 +19,13 @@ interface Props {
   minHours: number;
   capacity: number;
   copy: Copy;
+  calendar: CalendarCopy & { open: string };
 }
 
 // shortcut: fixed example start times until hosts publish real availability (booking engine, phase 4).
 const DEMO_TIMES = ["10:00", "12:00", "14:00", "17:00"];
 const MAX_HOURS = 12;
 const WEEKS_AHEAD = 8;
-const DAY = 86_400_000;
-
-const toUTC = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
-const toISO = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 function Counter({ label, value, display, min, max, onChange, copy }: { label: string; value: number; display: string; min: number; max: number; onChange: (v: number) => void; copy: Copy }) {
   const btn = "inline-flex size-11 items-center justify-center text-ivory transition-colors hover:text-champagne disabled:cursor-not-allowed disabled:text-ivory/25";
@@ -48,15 +46,18 @@ function Counter({ label, value, display, min, max, onChange, copy }: { label: s
 }
 
 /** Date, time, duration and guests for one space. Price math is real; the request does not book yet. */
-export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity, copy }: Props) {
+export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity, copy, calendar }: Props) {
   const todayT = toUTC(today);
-  const mondayT = todayT - ((new Date(todayT).getUTCDay() + 6) % 7) * DAY;
+  const mondayT = mondayOf(todayT);
+  const lastT = mondayT + (WEEKS_AHEAD * 7 + 6) * DAY;
   const [week, setWeek] = useState(0);
   const [date, setDate] = useState(today);
   const [time, setTime] = useState<string | null>(null);
   const [hours, setHours] = useState(minHours);
   const [guests, setGuests] = useState(1);
   const [status, setStatus] = useState("");
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const days = Array.from({ length: 7 }, (_, i) => mondayT + (week * 7 + i) * DAY);
   const mid = new Date(days[3]);
@@ -68,6 +69,17 @@ export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity,
     setDate(iso);
     setStatus("");
     if (time && iso === today && Number(time.slice(0, 2)) <= nowHour) setTime(null);
+  };
+
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) trigger.current?.focus();
+  };
+  // Month calendar: jump the week strip to the picked day; time, duration and guests carry on as with a tile.
+  const pickFromCalendar = (iso: string) => {
+    setWeek(Math.round((mondayOf(toUTC(iso)) - mondayT) / (7 * DAY)));
+    pickDate(iso);
+    close();
   };
 
   const request = () => {
@@ -96,9 +108,25 @@ export function BookingPlanner({ today, nowHour, hourlyRate, minHours, capacity,
           <button type="button" aria-label={copy.prevWeek} disabled={week === 0} onClick={() => setWeek(week - 1)} className="inline-flex size-11 items-center justify-center transition-colors hover:text-champagne disabled:text-ivory/30">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 rotate-180" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
           </button>
-          <p aria-live="polite" className="min-w-36 text-center font-editorial text-[20px] lg:text-[24px]">
-            {copy.months[mid.getUTCMonth()]} {mid.getUTCFullYear()}
-          </p>
+          <div className="relative">
+            <button
+              ref={trigger}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-label={`${copy.months[mid.getUTCMonth()]} ${mid.getUTCFullYear()}. ${calendar.open}`}
+              onClick={() => (open ? close() : setOpen(true))}
+              className="plan-month inline-flex min-h-11 min-w-36 items-center justify-center gap-2.5 font-editorial text-[20px] transition-colors hover:text-champagne aria-expanded:text-champagne lg:text-[24px]"
+            >
+              <span aria-live="polite">{copy.months[mid.getUTCMonth()]} {mid.getUTCFullYear()}</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 lg:size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.2">
+                <rect x="2" y="3.5" width="16" height="14" /><path d="M2 8h16M6.5 1.5v4M13.5 1.5v4" />
+              </svg>
+            </button>
+            <CalendarPopover open={open} onClose={close} trigger={trigger} label={calendar.open} className="plan-cal">
+              <MonthCalendar value={date} today={today} min={today} max={toISO(lastT)} copy={calendar} onSelect={pickFromCalendar} autoFocus />
+            </CalendarPopover>
+          </div>
           <button type="button" aria-label={copy.nextWeek} disabled={week >= WEEKS_AHEAD} onClick={() => setWeek(week + 1)} className="inline-flex size-11 items-center justify-center transition-colors hover:text-champagne disabled:text-ivory/30">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
           </button>

@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useEffect, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 
 export type HeroSlide = { src: string; alt: string; position: string; mobile: string; label: string };
 type Labels = { region: string; prev: string; next: string; pause: string; play: string };
 
 const INTERVAL = 6000;
+/** Lets a control inside the search (the date panel) hold the rotation while it is open. */
+export const HeroHold = createContext<(hold: boolean) => void>(() => {});
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const subscribeReduce = (cb: () => void) => { const m = matchMedia(REDUCE); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 const subscribeVisibility = (cb: () => void) => { document.addEventListener("visibilitychange", cb); return () => document.removeEventListener("visibilitychange", cb); };
@@ -19,7 +21,7 @@ const Chevron = ({ flip = false }: { flip?: boolean }) => (
 
 /**
  * Full-screen hero photographs: 800ms crossfade every 6s, behind stationary copy, search and controls.
- * Rotation pauses on the user's choice, while the search has focus (open select or date picker) and while the tab is hidden;
+ * Rotation pauses on the user's choice, while the search has focus or its date panel is open, and while the tab is hidden;
  * under reduced motion it starts paused and changes instantly. The search is passed in, so its values survive slide changes.
  */
 export function HeroSlides({ slides, labels, note, copy, children }: { slides: HeroSlide[]; labels: Labels; note: string; copy: ReactNode; children: ReactNode }) {
@@ -28,11 +30,12 @@ export function HeroSlides({ slides, labels, note, copy, children }: { slides: H
   const reduced = useSyncExternalStore(subscribeReduce, () => matchMedia(REDUCE).matches, () => false);
   const hidden = useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
   const [formFocus, setFormFocus] = useState(false);
+  const [held, setHeld] = useState(false);
   // Current slide, and the slides that may hold an image: everything shown so far plus the next one,
   // so it loads before it fades in and a slide fading out keeps its image. One state, so rapid clicks add up.
   const [{ active, seen }, setShow] = useState(() => ({ active: 0, seen: new Set([0, 1 % slides.length]) }));
   const userPaused = choice ?? reduced;
-  const playing = !userPaused && !formFocus && !hidden;
+  const playing = !userPaused && !formFocus && !held && !hidden;
   const n = slides.length;
 
   const go = (step: number) =>
@@ -80,7 +83,7 @@ export function HeroSlides({ slides, labels, note, copy, children }: { slides: H
       <div aria-hidden="true" className="fh-scrim" />
       {copy}
       <div className="fh-form" onFocus={() => setFormFocus(true)} onBlur={leaveForm}>
-        {children}
+        <HeroHold value={setHeld}>{children}</HeroHold>
       </div>
       <div className="fh-foot">
         <div role="group" aria-label={labels.region} className="fh-controls" onKeyDown={keys}>

@@ -129,6 +129,7 @@ export async function PlanSection() {
           minHours={space.minHours}
           capacity={space.capacity}
           copy={{ ...l, guestOne: l.search.guestOne, guestMany: l.search.guestMany, notLive: copy.booking.notLive }}
+          calendar={{ ...copy.calendar, months: l.months, days: l.days, weekdays: copy.detail.weekdays }}
         />
       </div>
     </section>
