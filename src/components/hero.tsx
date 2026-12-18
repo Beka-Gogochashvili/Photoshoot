@@ -9,19 +9,28 @@ import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
 import { districts, spaceTypes } from "@/modules/taxonomy/data";
 
-const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30];
+/**
+ * Slide 1 can show the private Highclere Castle reference photo (© Paul Highnam / Country Life, no publishing rights).
+ * It is only switched on with HERO_REFERENCE_PHOTO=1 in the gitignored .env.local, and the file is gitignored, so it
+ * never reaches the repository or a deployment. Replace it with a licensed photo before it can ship.
+ */
+const FIRST_SLIDE = process.env.HERO_REFERENCE_PHOTO === "1"
+  ? { src: "/images/hero/reference/highclere.webp", position: "50% 50%", mobile: "47% 50%" }
+  : { src: "/images/hero/v4-historic-interior.webp", position: "50% 50%", mobile: "28% 50%" };
 
-/** Supplied hero photographs (see docs/IMAGE_CREDITS.md); positions are tuned to the approved board's crops. */
+/** Licensed Pexels photographs (see docs/IMAGE_CREDITS.md), illustrative only, not FrameSpot listings. */
 const SLIDES = [
-  { src: "/images/hero/hero-staircase.webp", position: "100% 30%" },
-  { src: "/images/hero/historic-interior.webp", position: "60% 45%" },
-  { src: "/images/hero/garden-courtyard.webp", position: "60% 50%" },
+  FIRST_SLIDE,
+  { src: "/images/hero/v4-photo-studio.webp", position: "50% 50%", mobile: "62% 50%" },
+  { src: "/images/hero/v4-industrial-space.webp", position: "50% 50%", mobile: "45% 50%" },
+  { src: "/images/hero/v4-garden-terrace.webp", position: "50% 50%", mobile: "40% 50%" },
 ];
 
-const COLLECTIONS = [
-  { key: "historic", href: "/spaces?style=old-tbilisi", photo: "/images/hero/historic-interior.webp", position: "50% 52%" },
-  { key: "daylight", href: "/spaces?type=studio", photo: "/images/hero/daylight-studio.webp", position: "50% 55%" },
-  { key: "garden", href: "/spaces?type=garden", photo: "/images/hero/garden-courtyard.webp", position: "38% 42%" },
+/** Editorial cards below the hero: two sample listings and one collection; copy lives in landing.cards (same order). */
+const CARDS = [
+  { href: "/spaces/painted-ceiling-apartment-sololaki", photo: "/images/spaces/sololaki-sample/03-gallery-ceiling.webp", position: "50% 30%" },
+  { href: "/spaces?style=old-tbilisi", photo: "/images/site/balcony.webp", position: "50% 62%" },
+  { href: "/spaces/daylight-cyclorama-studio-vera", photo: "/images/spaces/daylight-cyclorama-studio-vera/1.webp", position: "50% 45%" },
 ] as const;
 
 export const Arrow = ({ className = "size-5" }: { className?: string }) => (
@@ -31,29 +40,37 @@ export const Arrow = ({ className = "size-5" }: { className?: string }) => (
 );
 
 const Chevron = () => (
-  <svg aria-hidden="true" viewBox="0 0 16 9" className="fh-icon pointer-events-none absolute right-0" fill="none" stroke="currentColor" strokeWidth="1.3">
-    <path d="m1 1 7 7 7-7" />
+  <svg aria-hidden="true" viewBox="0 0 10 6" className="fh-icon" fill="none" stroke="currentColor" strokeWidth="1.3">
+    <path d="m1 1 4 4 4-4" />
   </svg>
 );
 
+/** One search field: the label sits on top, the control covers the whole field so a tap anywhere opens it. */
 function Field({ label, children, note }: { label: string; children: ReactNode; note?: ReactNode }) {
   return (
     <label className="fh-field group">
       <span className="fh-label">{label}</span>
-      <span className="relative flex items-center">{children}</span>
+      {children}
       {note}
     </label>
   );
 }
 
-/** The hero search: submits to /spaces, which filters by district, space type and guests. */
+/** The hero search: submits to /spaces with the same query params; guests is set on /spaces and kept here if present. */
 export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
   const { copy, tx } = i18n;
   const s = copy.landing.search;
   return (
     <form id="search" action="/spaces" aria-label={s.label} className="fh-search">
+      <Field label={s.type}>
+        <select name="type" defaultValue={search.type ?? ""} className="fh-control">
+          <option value="">{s.anyType}</option>
+          {spaceTypes.map((t) => <option key={t.slug} value={t.slug}>{tx(t.label)}</option>)}
+        </select>
+        <Chevron />
+      </Field>
       <Field label={s.location}>
-        <select name="district" defaultValue={search.district ?? ""} className="fh-control cursor-pointer">
+        <select name="district" defaultValue={search.district ?? ""} className="fh-control">
           <option value="">{s.anyLocation}</option>
           {districts.map((d) => <option key={d.slug} value={d.slug}>{tx(d.label)}</option>)}
         </select>
@@ -64,71 +81,69 @@ export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
         // Shown only while the date field has focus (its picker is open); always read by screen readers.
         note={<span id="date-note" className="fh-datenote sr-only group-focus-within:not-sr-only">{copy.search.availabilityNote}</span>}
       >
-        <DateField name="date" defaultValue={search.date} placeholder={s.selectDate} describedBy="date-note" className="fh-control" />
-        <svg aria-hidden="true" viewBox="0 0 22 22" className="fh-icon fh-icon-cal pointer-events-none absolute right-0" fill="none" stroke="currentColor" strokeWidth="1.3">
+        <DateField name="date" defaultValue={search.date} placeholder={s.selectDate} describedBy="date-note" className="fh-control" placeholderClassName="fh-control" />
+        <svg aria-hidden="true" viewBox="0 0 22 22" className="fh-icon fh-icon-cal" fill="none" stroke="currentColor" strokeWidth="1.3">
           <rect x="1.5" y="3.5" width="19" height="17" rx="2" />
           <path d="M1.5 8.5h19M6.5 1v4.5M15.5 1v4.5" />
         </svg>
       </Field>
-      <Field label={s.type}>
-        <select name="type" defaultValue={search.type ?? ""} className="fh-control cursor-pointer">
-          <option value="">{s.anyType}</option>
-          {spaceTypes.map((t) => <option key={t.slug} value={t.slug}>{tx(t.label)}</option>)}
-        </select>
-        <Chevron />
-      </Field>
-      <Field label={s.guests}>
-        <select name="guests" defaultValue={search.guests ?? ""} className="fh-control cursor-pointer">
-          <option value="">{s.anyGuests}</option>
-          {GUEST_OPTIONS.map((n) => <option key={n} value={n}>{n === 1 ? s.guestOne : fmt(s.guestMany, { count: n })}</option>)}
-        </select>
-        <Chevron />
-      </Field>
-      <button type="submit" className="fh-submit">{s.submit}</button>
+      {search.guests && <input type="hidden" name="guests" value={search.guests} />}
+      <button type="submit" className="fh-submit">
+        {s.submit}
+        <Arrow className="size-4 shrink-0" />
+      </button>
     </form>
   );
 }
 
-/** Home hero: one framed composition (stone margin, nav, photograph, search, collections) from the approved board. */
+/** Home hero (Fullscreen V4): rotating photographs behind a stationary navbar, headline, search and controls; editorial cards follow. */
 export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
-  const { copy } = i18n;
+  const { copy, locale } = i18n;
   const l = copy.landing;
-  const c = l.collections;
   const slides = SLIDES.map((s, i) => ({ ...s, alt: l.slides.alts[i], label: fmt(l.slides.slide, { n: i + 1, total: SLIDES.length }) }));
 
   return (
-    <section aria-labelledby="hero-title" className="landing-hero fh">
-      <RouteScope name="home" />
-      <div className="fh-frame">
-        <HeroSlides slides={slides} label={l.slides.label} prev={l.slides.prev} next={l.slides.next} />
-        <div className="fh-copy">
-          <h1 id="hero-title" className="fh-title">
-            <span className="block">{l.heroTop}</span>
-            <span className="block">{l.heroBottom}</span>
-          </h1>
-          <p className="fh-sub">{l.heroSub}</p>
-          <Link href="/spaces" className="fh-link">
-            {l.explore}
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="fh-link-arrow" fill="none" stroke="currentColor" strokeWidth="1.3">
-              <path d="M2.5 13.5 13.5 2.5M5 2.5h8.5V11" />
-            </svg>
-          </Link>
-        </div>
-        {children}
-        <ul id="collections" aria-label={c.label} className="fh-cards">
-          {COLLECTIONS.map((item) => (
-            <li key={item.key} className="fh-card group">
-              <div className="fh-card-photo">
-                <Image src={item.photo} alt="" fill sizes="(min-width: 1024px) 38vw, 80vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" style={{ objectPosition: item.position }} />
-              </div>
-              <h2 className="fh-card-title">
-                <Link href={item.href} className="after:absolute after:inset-0">{c[item.key].title}</Link>
+    <>
+      <section aria-labelledby="hero-title" className="landing-hero fh">
+        <RouteScope name="home" />
+        <HeroSlides
+          slides={slides}
+          labels={{ region: l.slides.label, prev: l.slides.prev, next: l.slides.next, pause: l.slides.pause, play: l.slides.play }}
+          note={l.slides.note}
+          copy={
+            <div className="fh-copy">
+              <h1 id="hero-title" className="fh-title">
+                {/* English breaks after "your"; Georgian wraps naturally. */}
+                {locale === "en" ? (
+                  <>
+                    <span className="block">{l.heroTop}</span>
+                    <span className="block">{l.heroBottom}</span>
+                  </>
+                ) : `${l.heroTop} ${l.heroBottom}`}
+              </h1>
+              <p className="fh-sub">{l.heroSub}</p>
+            </div>
+          }
+        >
+          {children}
+        </HeroSlides>
+      </section>
+      <section aria-label={l.cards.label} className="fh-after">
+        <ul id="collections" className="gr-cards">
+          {CARDS.map((card, i) => (
+            <li key={card.href} className="gr-card">
+              <span className="gr-card-photo">
+                <Image src={card.photo} alt="" fill sizes="(min-width: 768px) 31vw, 75vw" className="object-cover" style={{ objectPosition: card.position }} />
+              </span>
+              <p className="gr-card-label">{l.cards.items[i].label}</p>
+              <h2 className="gr-card-title">
+                <Link href={card.href}>{l.cards.items[i].title}</Link>
               </h2>
-              <p className="fh-card-body">{c[item.key].body}</p>
+              <p className="gr-card-body">{l.cards.items[i].body}</p>
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

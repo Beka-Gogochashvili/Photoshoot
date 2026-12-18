@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Newsreader, Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import { Cormorant_Garamond, Newsreader, Noto_Sans, Noto_Sans_Georgian, Noto_Serif, Noto_Serif_Georgian } from "next/font/google";
 import Script from "next/script";
 import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
@@ -21,6 +21,10 @@ const sans = Noto_Sans_Georgian({
   variable: "--font-noto-sans-georgian",
   subsets: ["georgian", "latin"],
 });
+
+/** Latin headings and interface text; Georgian characters fall through to the Noto Georgian faces above. */
+const serifLatin = Noto_Serif({ variable: "--font-noto-serif", subsets: ["latin", "latin-ext"], axes: ["wdth"] });
+const sansLatin = Noto_Sans({ variable: "--font-noto-sans", subsets: ["latin", "latin-ext"] });
 
 /** Latin editorial headings; Georgian characters fall through to Noto Serif Georgian. */
 const editorial = Cormorant_Garamond({
@@ -48,8 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: the head script may set data-theme before React hydrates.
     // data-scroll-behavior: lets Next switch off CSS smooth scrolling while it resets scroll on navigation.
     // With smooth on, its jump to the top animates, and Next falls back to the page's first element.
-    <html lang={defaultLocale} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${editorial.variable} ${newsreader.variable}`}>
-      <body className="min-h-screen">
+    <html lang={defaultLocale} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${serifLatin.variable} ${sansLatin.variable} ${editorial.variable} ${newsreader.variable}`}>
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before hydration. */}
+      <body className="min-h-screen" suppressHydrationWarning>
         {/* Inline and before hydration, so the saved theme applies before first paint. */}
         <Script id="theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Suspense fallback={null}>

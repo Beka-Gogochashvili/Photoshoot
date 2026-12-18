@@ -112,21 +112,21 @@
   "landing": {
     "heroTop": "Find your",
     "heroBottom": "next frame.",
-    "heroSub": "Exceptional locations for photo and video shoots.",
+    "heroSub": "Photography and film locations in Tbilisi.",
     "explore": "Explore spaces",
     "search": {
       "label": "Search spaces",
       "location": "Location",
       "anyLocation": "Tbilisi",
       "date": "Date",
-      "selectDate": "Select date",
+      "selectDate": "Any date",
       "type": "Space type",
-      "anyType": "Any type",
+      "anyType": "Any space",
       "guests": "Guests",
-      "anyGuests": "Select guests",
+      "anyGuests": "Any",
       "guestOne": "1 guest",
       "guestMany": "{count} guests",
-      "submit": "Search"
+      "submit": "Find spaces"
     },
     "atmosphere": "Explore by atmosphere",
     "atmospheres": {
@@ -204,10 +204,14 @@
       "prev": "Previous photograph",
       "next": "Next photograph",
       "slide": "Photograph {n} of {total}",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "note": "Preview · illustrative photos",
       "alts": [
-        "Sunlit marble staircase with a wrought-iron railing",
-        "Historic drawing room with a chandelier, carved furniture and tall windows",
-        "Leafy courtyard with hydrangeas and a carved wooden balcony"
+        "Historic drawing room with a marble fireplace and gilded frames",
+        "Photo studio with a paper backdrop and a large softbox",
+        "Industrial hall with a vaulted roof and whitewashed brick walls",
+        "Garden terrace of a modern house with an autumn maple"
       ]
     },
     "collections": {
@@ -224,6 +228,26 @@
         "title": "Garden spaces",
         "body": "Secluded courtyards and leafy exteriors in the heart of Tbilisi."
       }
+    },
+    "cards": {
+      "label": "Featured",
+      "items": [
+        {
+          "label": "Featured space",
+          "title": "Painted-ceiling apartment",
+          "body": "Historic interiors in Sololaki."
+        },
+        {
+          "label": "Collection",
+          "title": "Old Tbilisi",
+          "body": "Spaces with a sense of history."
+        },
+        {
+          "label": "Newest",
+          "title": "Daylight studio",
+          "body": "A quiet space for creative work."
+        }
+      ]
     }
   },
   "soon": {

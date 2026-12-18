@@ -37,12 +37,12 @@ export async function SiteHeader() {
   ];
 
   return (
-    <header className="site-header flex h-14 items-center justify-between gap-4 border-b border-line px-pad text-[15px] md:h-[66px]">
+    <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:text-[16px]">
       <Link href="/" className="site-wordmark font-hero leading-none">
         FrameSpot
       </Link>
 
-      {/* Spacing in .site-nav (globals.css) follows the approved hero board. */}
+      {/* Spacing in .site-nav (globals.css). The theme switch sits after KA/EN; on phones it is in the menu. */}
       <nav aria-label={copy.nav.main} className="site-nav hidden items-center lg:flex">
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
@@ -53,14 +53,12 @@ export async function SiteHeader() {
         <Link href="/sign-in" className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
           {copy.nav.signIn}
         </Link>
-        <div className="nav-lang">
-          <LanguageSwitch label={copy.nav.language} locale={locale} />
-        </div>
-        <span aria-hidden="true" className="nav-sep nav-sep-end" />
+        <span aria-hidden="true" className="nav-sep" />
+        <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
       </nav>
 
-      {/* Phones: language switch stays visible; the rest folds into a disclosure menu (no JS). */}
+      {/* Phones: language and theme switches stay visible; the rest folds into a disclosure menu (no JS). */}
       <div className="-mr-2 flex items-center lg:hidden">
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
@@ -72,10 +70,11 @@ export async function SiteHeader() {
           </summary>
           <nav aria-label={copy.nav.main} className="absolute inset-x-0 top-full z-30 flex flex-col border-y border-line bg-bg px-pad py-2 text-base">
             {[...links, { href: "/sign-in", label: copy.nav.signIn }, { href: "/#search", label: copy.nav.search }].map((l) => (
-              <Link key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line last:border-b-0">
+              <Link key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line">
                 {l.label}
               </Link>
             ))}
+            <ThemeToggle label={copy.nav.theme} withLabel />
           </nav>
         </details>
       </div>
