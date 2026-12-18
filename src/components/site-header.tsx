@@ -42,7 +42,7 @@ export async function SiteHeader() {
         FrameSpot
       </Link>
 
-      {/* Spacing in .site-nav (globals.css). The theme switch lives in the footer and the phone menu. */}
+      {/* Spacing in .site-nav (globals.css). The theme switch sits after KA/EN; on phones it is in the menu. */}
       <nav aria-label={copy.nav.main} className="site-nav hidden items-center lg:flex">
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
@@ -55,6 +55,7 @@ export async function SiteHeader() {
         </Link>
         <span aria-hidden="true" className="nav-sep" />
         <LanguageSwitch label={copy.nav.language} locale={locale} />
+        <ThemeToggle label={copy.nav.theme} />
       </nav>
 
       {/* Phones: language switch stays visible; the rest folds into a disclosure menu (no JS). */}
