@@ -58,9 +58,10 @@ export async function SiteHeader() {
         <ThemeToggle label={copy.nav.theme} />
       </nav>
 
-      {/* Phones: language switch stays visible; the rest folds into a disclosure menu (no JS). */}
+      {/* Phones: language and theme switches stay visible; the rest folds into a disclosure menu (no JS). */}
       <div className="-mr-2 flex items-center lg:hidden">
         <LanguageSwitch label={copy.nav.language} locale={locale} />
+        <ThemeToggle label={copy.nav.theme} />
         <details className="nav-menu">
           <summary aria-label={copy.nav.menu} className="flex size-11 cursor-pointer list-none items-center justify-center">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.4">

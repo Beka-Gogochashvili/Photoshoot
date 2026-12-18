@@ -1,73 +1,108 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 
-export type HeroSlide = { src: string; alt: string; position: string; label: string };
+export type HeroSlide = { src: string; alt: string; position: string; mobile: string; label: string };
+type Labels = { region: string; prev: string; next: string; pause: string; play: string };
 
-const ArrowLine = ({ flip = false }: { flip?: boolean }) => (
-  <svg aria-hidden="true" viewBox="0 0 22 16" className={flip ? "-scale-x-100" : undefined} fill="none" stroke="currentColor" strokeWidth="1.3">
-    <path d="M21 8H1.5M8 1.5 1.5 8 8 14.5" />
+const INTERVAL = 6000;
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const subscribeReduce = (cb: () => void) => { const m = matchMedia(REDUCE); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
+const subscribeVisibility = (cb: () => void) => { document.addEventListener("visibilitychange", cb); return () => document.removeEventListener("visibilitychange", cb); };
+
+const Chevron = ({ flip = false }: { flip?: boolean }) => (
+  <svg aria-hidden="true" viewBox="0 0 8 14" className={flip ? "-scale-x-100" : undefined} fill="none" stroke="currentColor" strokeWidth="1.3">
+    <path d="M7 1 1 7l6 6" />
   </svg>
 );
 
 /**
- * Hero photographs (crossfade, manual only) with the copy beside them and the  ←  1/3  →  controls below.
- * The copy is passed in, so the search form inside it keeps its values while the photograph changes.
+ * Full-screen hero photographs: 800ms crossfade every 6s, behind stationary copy, search and controls.
+ * Rotation pauses on the user's choice, while the search has focus (open select or date picker) and while the tab is hidden;
+ * under reduced motion it starts paused and changes instantly. The search is passed in, so its values survive slide changes.
  */
-export function HeroSlides({ slides, label, prev, next, children }: { slides: HeroSlide[]; label: string; prev: string; next: string; children: ReactNode }) {
-  const [active, setActive] = useState(0);
-  const startX = useRef<number | null>(null);
-  const go = (step: number) => setActive((a) => (a + step + slides.length) % slides.length);
+export function HeroSlides({ slides, labels, note, copy, children }: { slides: HeroSlide[]; labels: Labels; note: string; copy: ReactNode; children: ReactNode }) {
+  // The user's pause/play choice; until they make one, reduced motion means paused.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const reduced = useSyncExternalStore(subscribeReduce, () => matchMedia(REDUCE).matches, () => false);
+  const hidden = useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
+  const [formFocus, setFormFocus] = useState(false);
+  // Current slide, and the slides that may hold an image: everything shown so far plus the next one,
+  // so it loads before it fades in and a slide fading out keeps its image. One state, so rapid clicks add up.
+  const [{ active, seen }, setShow] = useState(() => ({ active: 0, seen: new Set([0, 1 % slides.length]) }));
+  const userPaused = choice ?? reduced;
+  const playing = !userPaused && !formFocus && !hidden;
+  const n = slides.length;
+
+  const go = (step: number) =>
+    setShow((s) => {
+      const to = (s.active + step + n) % n;
+      return { active: to, seen: new Set(s.seen).add(to).add((to + 1) % n) };
+    });
+
+  // Restarts on every change of slide, so manual navigation resets the 6s timer.
+  useEffect(() => {
+    if (!playing) return;
+    const id = setTimeout(() => go(1), INTERVAL);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- go only uses the state setter and n
+  }, [active, playing, n]);
+
   const keys = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   };
+  const leaveForm = (e: FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFormFocus(false);
+  };
 
   return (
-    <div className="gr-hero">
-      <div
-        id="hero-photos"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={label}
-        tabIndex={0}
-        onKeyDown={keys}
-        onPointerDown={(e) => { startX.current = e.clientX; }}
-        onPointerUp={(e) => {
-          if (startX.current === null) return;
-          const dx = e.clientX - startX.current;
-          startX.current = null;
-          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-        }}
-        className="gr-photo"
-      >
+    <div className="fh-stage">
+      <div id="hero-photos" role="region" aria-roledescription="carousel" aria-label={labels.region} className="fh-photos">
         {slides.map((s, i) => (
-          <div key={s.src} role="group" aria-roledescription="slide" aria-label={s.label} aria-hidden={i !== active} data-active={i === active || undefined} className="gr-slide">
-            <Image
-              src={s.src}
-              alt={s.alt}
-              fill
-              preload={i === 0}
-              sizes="(min-width: 1024px) 70vw, 100vw"
-              className="object-cover"
-              style={{ objectPosition: s.position }}
-            />
+          <div
+            key={s.src}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={s.label}
+            aria-hidden={i !== active}
+            data-active={i === active || undefined}
+            className="fh-slide"
+            style={{ "--pos": s.position, "--pos-m": s.mobile } as CSSProperties}
+          >
+            {seen.has(i) && (
+              <Image src={s.src} alt={s.alt} fill preload={i === 0} loading={i === 0 ? undefined : "eager"} sizes="100vw" quality={80} className="fh-img" />
+            )}
           </div>
         ))}
       </div>
-      {children}
-      <div role="group" aria-label={label} className="gr-nav" onKeyDown={keys}>
-        <button type="button" onClick={() => go(-1)} aria-label={prev} aria-controls="hero-photos" className="gr-ctrl">
-          <ArrowLine />
-        </button>
-        <p className="gr-count" aria-live="polite">
-          <span aria-hidden="true">{active + 1}/{slides.length}</span>
-          <span className="sr-only">{slides[active].label}</span>
-        </p>
-        <button type="button" onClick={() => go(1)} aria-label={next} aria-controls="hero-photos" className="gr-ctrl">
-          <ArrowLine flip />
-        </button>
+      <div aria-hidden="true" className="fh-scrim" />
+      {copy}
+      <div className="fh-form" onFocus={() => setFormFocus(true)} onBlur={leaveForm}>
+        {children}
+      </div>
+      <div className="fh-foot">
+        <div role="group" aria-label={labels.region} className="fh-controls" onKeyDown={keys}>
+          <button type="button" onClick={() => go(-1)} aria-label={labels.prev} aria-controls="hero-photos" className="fh-ctrl">
+            <Chevron />
+          </button>
+          <p className="fh-count" aria-live={playing ? "off" : "polite"}>
+            <span aria-hidden="true">{active + 1} / {slides.length}</span>
+            <span className="sr-only">{slides[active].label}</span>
+          </p>
+          <button type="button" onClick={() => go(1)} aria-label={labels.next} aria-controls="hero-photos" className="fh-ctrl">
+            <Chevron flip />
+          </button>
+          <button type="button" onClick={() => setChoice(!userPaused)} aria-label={userPaused ? labels.play : labels.pause} aria-controls="hero-photos" className="fh-ctrl">
+            {userPaused ? (
+              <svg aria-hidden="true" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1v12l10-6z" /></svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 12 14" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3.5 1v12M8.5 1v12" /></svg>
+            )}
+          </button>
+        </div>
+        <p className="fh-note">{note}</p>
       </div>
     </div>
   );

@@ -64,11 +64,23 @@ rounded:
 
 ## Overview
 
-**Creative North Star: "Golden Ratio Editorial"**
+**Creative North Star: "Golden Ratio Editorial", home hero "Fullscreen V4"**
 
-The home page is one golden rectangle: copy and search on the left 38.2%, a photograph on the right 61.8%, joined by a soft fade. Everything sits on a solid Graphite Sage (dark) or warm stone (light) ground. Copper marks what can be pressed or what is current. Type is Noto Serif for headings and Noto Sans for text, with the Georgian Noto families as matched fallbacks, so both languages share one voice.
+The home page opens on one full-screen photograph that changes every 6 seconds. The navbar, headline, search and controls stay still on top of it. Everything below the hero sits on a solid Graphite Sage (dark) or warm stone (light) ground. Copper marks what can be pressed or what is current. Type is Noto Serif for headings and Noto Sans for text, with the Georgian Noto families as matched fallbacks, so both languages share one voice.
 
-Layers, back to front: the solid background, the photograph with its mask fade, then the copy and form on the opaque background. No visible grids, glass, shadows or pills.
+Hero layers, back to front: the photographs (crossfading), a functional dark scrim behind the header, copy and controls only, then ivory text, the ivory search panel and the controls. No visible grids, glass, pills or decorative lines.
+
+## Home hero (Fullscreen V4)
+
+- **Frame:** the hero, navbar included, fills the first viewport (`min-height: max(100svh, 640px)`). It grows rather than clipping fields on short screens. Nothing from the next section shows in the first frame.
+- **Navbar on home:** `.site-top` is absolute and transparent over the photo. Text is ivory, with no bottom rule and no separators. The top preview bar is hidden on home; its disclosure moves into the hero ("Preview · illustrative photos"). The inset is `--fh-x` (21 / 34 / `max(21px, 3.82vw)`, 55px at 1440).
+- **Search (from 64rem):** centred, its centreline at 42% of the hero, width `min(61.8vw, 1050px)` (890px at 1440), 76px tall, 4px radius, no shadow. Order: Space type, Location, Date, then the "Find spaces" button. Labels are 13px and values 17px. Thin dividers sit between fields only. Guests is not in the hero: it is a /spaces filter, and an existing `guests` param is carried through as a hidden input.
+- **Search (phones and tablets):** one stacked ivory panel, 59px fields, a full-width 48px button with the arrow on the right. Max 480px wide from 48rem.
+- **Headline:** lower-left, its bottom 6vh above the hero edge. EN breaks into two lines at `clamp(64px, 6.4vw, 104px)` (92px at 1440). KA wraps naturally at `clamp(48px, 4.4vw, 76px)` with `max-width: 8.4em`, so it breaks after "შენი". Phones: 42–52px EN, 30–39px KA, placed upper-left under the navbar.
+- **Controls:** bottom-right: ‹ 1 / 4 › and pause/play, 44px targets, thin ivory icons. The notice sits below them on desktop and to their left on phones.
+- **Text on photos** is ivory in both themes. The search panel is ivory in both themes, with a copper (#b68570) button and ink text. Fixed tokens: `--color-sage-muted` for labels, `--color-sage-line` for dividers and `--color-copper-deep` for focus on the panel.
+- **Scrim:** desktop uses gradients behind the header (top), the copy (bottom-left, 20deg) and the controls (bottom-right, 340deg). Stacked layouts use a scrim attached to the copy (`.fh-copy::before`, to 89px below the subtitle) plus a bottom band. All hero text measured at least 4.5:1 (headline at least 3:1) over the 90th-percentile brightest pixels of every photo, at 320–1920px, in both languages.
+- **Slideshow (`HeroSlides`):** four photos, an 800ms ease-in-out opacity fade, a new photo every 6000ms. No zoom, parallax or sliding. Prev and next wrap around, and manual navigation restarts the timer. Rotation pauses on the pause button, while focus is in the search (open select or date picker) and while the tab is hidden. Under `prefers-reduced-motion` it starts paused and changes instantly. The first image has `preload`. The next image mounts before it fades in, and shown images stay mounted. The counter is `aria-live="polite"` only while paused.
 
 ## Colours
 
@@ -88,20 +100,15 @@ All colours are semantic CSS variables in `src/app/globals.css` (`:root, .scheme
 
 - EN: Noto Serif headings, Noto Sans body. KA: Noto Serif Georgian and Noto Sans Georgian, reached through the same `--font-serif` / `--font-sans` stacks.
 - Headings are upright, weight 300-400. No wide letter-spacing.
-- Georgian headline is scaled down (0.86 on phones, 0.78 on desktop) with line-height 1.25, so "იპოვე შენი / შემდეგი კადრი." keeps the English line count.
+- Georgian hero headline: see Home hero. Georgian line-height 1.22-1.25.
 - Navigation uses the serif to match the approved board.
 - Sizes: see the front matter.
 
 ## Layout
 
-- **Grid (from 64rem):** `grid-template-columns: 1fr 1.618fr`, areas `"copy photo" "nav nav"`. At 1440 the left zone is 550px. At 1920 it is 733px.
 - **Outer margin `--gr-m`:** 21px phones, 34px tablet, `clamp(34px, 7.08vw - 47px, 89px)` desktop (55 at 1440, 89 at 1920).
 - **Navbar `--nav-h`:** 60px phones, 68px tablet, `clamp(68px, 2.71vw + 37px, 89px)` desktop (76 at 1440, 89 at 1920).
-- **Search form:** full width on phones, then `clamp(340px, 16.67vw + 100px, 420px)`. Rows are 48px high on phones and 55px from 64rem. The label column is 38.2% of the row.
-- **Photo:** phones 1.618:1 full-bleed (390x241), bottom mask fade. Tablet 2:1. Desktop at least 38.2vw tall, pulled left by half its fade width (`--fade: clamp(89px, 10vw, 233px)`) with a left-to-right mask.
-- **Carousel nav:** centred "← 1/3 →" under the hero, with 1px line-strong rules running out to both margins.
 - **Cards:** three columns with a 34px gap from 48rem. On phones they form a scroll-snap row, each card 64px narrower than the content so the next one peeks; the gap is 13px.
-- **Phone order:** navbar, photo, fade, headline, subtitle, form, button, carousel nav, cards.
 - Checked with no horizontal overflow at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920.
 
 ## Spacing
@@ -115,11 +122,9 @@ Fibonacci tokens `--space-1..8` = 5, 8, 13, 21, 34, 55, 89, 144px (also `spacing
 
 ## Components
 
-- **Header:** FrameSpot · Explore · Collections · For hosts | Sign in | KA/EN. There is no sun icon. The theme switch is a labelled button in the footer and in the phone menu (`ThemeToggle withLabel`), stored in `localStorage["framespot:theme"]`. The header is a block above the hero and never overlaps it.
-- **Search row:** a `<label>` with the label text and a control stretched over the whole row, so the full row is clickable. Fields: district, date, type, guests. The form submits GET to `/spaces` with the same query parameters as before.
-- **Primary button:** full form width. Text on the left, arrow on the right. 16px, weight 500.
-- **Hero carousel (`HeroSlides`):** three photos with a 450ms opacity crossfade (none under reduced motion). Manual only: buttons, arrow keys on the focused photo region, or a swipe over 40px. The counter is `aria-live`. The search form is a child, so its values survive slide changes. Only the first photo has `priority`.
-- **Editorial cards:** 3:1 photo, copper label with a 34px rule, serif title link stretched over the whole card, muted one-line body. No section heading.
+- **Header:** FrameSpot · Explore · Collections · For hosts | Sign in | KA/EN | sun/moon icon. On phones: KA/EN, the icon and the menu, with a labelled theme switch also in the menu. The theme is stored in `localStorage["framespot:theme"]`. On home the header overlays the hero (see above). Elsewhere it is a block.
+- **Search field:** a `<label>` with the label text and a control stretched over the whole field, so the full field is clickable. The form submits GET to `/spaces` (`type`, `district`, `date`, plus `guests` if present).
+- **Editorial cards** (first section below the hero): 3:1 photo, copper label with a 34px rule, serif title link stretched over the whole card, muted one-line body. No section heading.
 
 ## Accessibility
 

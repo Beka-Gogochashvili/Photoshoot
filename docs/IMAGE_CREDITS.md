@@ -2,7 +2,18 @@
 
 All photos are **illustrative stock images**, used under the [Unsplash License](https://unsplash.com/license) (free commercial use; credited here anyway). Listing photos are not photos of the FrameSpot sample spaces. Files are WebP, max 2000px. Machine-readable list for listings: `src/modules/spaces/photos.json`.
 
-## Home hero (supplied by the FrameSpot team)
+## Home hero slideshow (Fullscreen V4, Pexels License)
+
+Licensed stock photos from the Fullscreen Hero V4 pack, under the [Pexels License](https://www.pexels.com/license/). The license does not certify property releases. These are illustrative, not FrameSpot listings or Tbilisi venues. The hero notice says so ("Preview · illustrative photos"). The pack's Highclere Castle reference image is private reference only and is not in this repository.
+
+| File | Photographer | Source |
+|---|---|---|
+| `/images/hero/v4-historic-interior.webp` (slide 1) | Michael D Beckwith | https://www.pexels.com/photo/elegant-historical-english-drawing-room-interior-36098864/ |
+| `/images/hero/v4-photo-studio.webp` (slide 2) | Kunno Jayson | https://www.pexels.com/photo/studio-ready-for-a-photoshoot-6989087/ |
+| `/images/hero/v4-industrial-space.webp` (slide 3) | Wang Qihang | https://www.pexels.com/photo/industrial-warehouse-interior-in-beijing-china-40505578/ |
+| `/images/hero/v4-garden-terrace.webp` (slide 4) | Max Vakhtbovych | https://www.pexels.com/photo/backyard-of-modern-cottage-with-terrace-7061672/ |
+
+## Earlier home hero (supplied by the FrameSpot team)
 
 Supplied with the approved hero design, for the hero slideshow, the three collection cards and the stone frame. Illustrative category images, not photographs of listed spaces.
 

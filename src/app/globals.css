@@ -14,9 +14,13 @@
   --color-hairline: #4a4d48;
   --color-film: #1f211f;
   --color-ink-warm: #201d1a;
+  /* Text and rules on the ivory hero search (fixed in both themes). */
+  --color-sage-muted: #565b53;
+  --color-sage-line: #85877f;
+  --color-copper-deep: #93452f;
   /* Semantic error tints on dark photo-backed panels. */
-  --color-error-line: var(--color-error-line);
-  --color-error-text: var(--color-error-text);
+  --color-error-line: #e8a88a;
+  --color-error-text: #f0b597;
 
   --font-serif: var(--font-noto-serif), var(--font-noto-serif-georgian), Georgia, serif;
   --font-sans: var(--font-noto-sans), var(--font-noto-sans-georgian), system-ui, sans-serif;
@@ -300,10 +304,26 @@
   }
   .nav-sep { width: 1px; height: 21px; background: var(--line-strong); }
 }
-/* Home: the header shares the hero's margin and sits on the same Graphite Sage, without a rule. */
+/* Home: the header floats, transparent, over the hero photograph (ivory text, no rule or separators). */
+html:has([data-route-active="home"]) .site-top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  background: transparent;
+  & > p { display: none; }
+}
 html:has([data-route-active="home"]) .site-header {
-  padding-inline: var(--gr-m);
+  padding-inline: var(--fh-x);
   border-bottom-width: 0;
+  & :is(.site-wordmark, .site-nav, form, .nav-menu > summary, & > div > .theme-toggle) {
+    --fg: var(--color-ivory);
+    --fg-muted: rgb(236 233 226 / 0.78);
+    --accent: var(--color-champagne);
+    color: var(--color-ivory);
+  }
+  & .site-nav > .theme-toggle, & > div > .theme-toggle { color: var(--color-ivory); }
+  & .nav-sep { display: none; }
+  & :focus-visible { outline-color: var(--color-ivory); }
 }
 .nav-menu[open] > summary {
   color: var(--color-champagne);
@@ -331,126 +351,220 @@ html:has([data-route-active="home"]) .site-header {
   }
 }
 
-/* ── Home hero: Golden Ratio Editorial ────────────────────────────────────
-   Desktop: copy and search on solid Graphite Sage (38.2%), photograph in the remaining 61.8%
-   at golden-rectangle height (38.2vw), fading into the background on its left edge by a mask
-   (no dark overlay). Phones and tablets stack: photograph, copy, search, controls, cards. */
-.gr {
-  --gr-form: 100%;
-  --gr-row: 48px;
-  --gr-lab: 38.2%;
-  background: var(--bg);
-  color: var(--fg);
-  padding-bottom: var(--space-7);
-}
-.gr :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.gr-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "photo" "copy" "nav";
-}
+/* ── Home hero: Fullscreen V4 ─────────────────────────────────────────────
+   Full-bleed photographs (800ms crossfade every 6s) under a transparent navbar. Headline, search
+   and controls stay put. Text on the photo is ivory in both themes, legible through a scrim behind
+   the header and the copy only. The search is one ivory panel in both themes. Phones stack
+   headline, search and controls. From 64rem the search floats at 42% height, 61.8vw wide. */
+:root { --fh-x: 21px; }
+@media (width >= 48rem) { :root { --fh-x: 34px; } }
+@media (width >= 64rem) { :root { --fh-x: max(21px, 3.82vw); } }
 
-/* Photograph */
-.gr-photo {
-  grid-area: photo;
+.fh { position: relative; background: var(--color-coal-deep); color: var(--color-ivory); }
+.fh :focus-visible { outline: 2px solid var(--color-ivory); outline-offset: 3px; }
+.fh-stage {
   position: relative;
-  aspect-ratio: 1.618;
-  overflow: hidden;
-  touch-action: pan-y;
-  mask-image: linear-gradient(180deg, #000 70%, transparent);
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 640px);
+  padding: calc(var(--nav-h) + var(--space-3)) var(--fh-x) var(--space-3);
 }
-.gr-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 450ms ease; }
-.gr-slide[data-active] { opacity: 1; }
+.fh-photos { position: absolute; inset: 0; overflow: hidden; }
+.fh-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 800ms ease-in-out; }
+.fh-slide[data-active] { opacity: 1; }
+.fh-img { object-fit: cover; object-position: var(--pos-m); }
 @media (prefers-reduced-motion: reduce) {
-  .gr-slide { transition: none; }
+  .fh-slide { transition: none; }
+}
+.fh-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(21 22 21 / 0.75) 0%, rgb(21 22 21 / 0.6) 12%, rgb(21 22 21 / 0) 30%);
 }
 
-/* Copy */
-.gr-copy { grid-area: copy; position: relative; z-index: 1; padding: var(--space-2) var(--gr-m) 0; }
-.gr-title {
+/* Copy. In the stacked layout its scrim follows it (from the top of the hero to 89px below the subtitle). */
+.fh-copy { position: relative; isolation: isolate; margin-top: var(--space-4); }
+.fh-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * (var(--nav-h) + var(--space-3) + var(--space-4))) calc(-1 * var(--fh-x)) -89px;
+  background: linear-gradient(180deg, rgb(21 22 21 / 0.7) 0%, rgb(21 22 21 / 0.62) calc(100% - 89px), rgb(21 22 21 / 0));
+  pointer-events: none;
+}
+.fh-title {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 300;
-  --size: clamp(36px, 4vw + 24px, 42px);
-  font-size: var(--size);
-  line-height: 1.04;
+  font-size: clamp(42px, 11.6vw, 52px);
+  line-height: 1;
   letter-spacing: -0.01em;
-  /* Georgian letterforms are wider and taller: a step smaller with more leading. */
-  &:lang(ka) { font-size: calc(var(--size) * var(--ka, 0.86)); line-height: 1.25; letter-spacing: 0; }
+  /* Georgian letterforms are wider and taller: smaller, more leading, natural wrapping. */
+  &:lang(ka) { max-width: 8.4em; font-size: clamp(30px, 9.2vw, 39px); line-height: 1.22; letter-spacing: 0; }
 }
-.gr-sub { margin: var(--space-3) 0 0; font-size: 15px; line-height: 1.45; }
+.fh-sub { margin: var(--space-3) 0 0; font-size: 14px; line-height: 1.45; }
 
-/* Search: one field per row, label column and value column, thin functional separators. */
-.gr-search { width: var(--gr-form); margin-top: var(--space-5); }
-.gr-field {
-  position: relative;
+/* Search panel: ivory in both themes. */
+.fh-form { position: relative; z-index: 2; margin: var(--space-6) 0 auto; padding-top: 0; }
+.fh-copy + .fh-form { margin-top: max(var(--space-6), 10svh); }
+.fh-search {
+  --fh-ink: var(--color-coal);
   display: grid;
-  grid-template-columns: var(--gr-lab) minmax(0, 1fr);
-  align-items: center;
-  min-height: var(--gr-row);
-  border-bottom: 1px solid var(--line-strong);
+  padding: var(--space-1) var(--space-3) var(--space-3);
+  border-radius: 4px;
+  background: var(--color-ivory);
+  color: var(--fh-ink);
+  color-scheme: light;
 }
-.gr-label { position: relative; z-index: 1; padding-left: var(--space-1); font-size: 14px; color: var(--fg-muted); pointer-events: none; }
-/* The control covers the whole row (label included), so a tap anywhere opens it. */
-.gr-control {
+.fh-search :focus-visible { outline: 2px solid var(--color-copper-deep); outline-offset: 2px; }
+.fh-field {
+  position: relative;
+  display: block;
+  min-height: 59px;
+  border-bottom: 1px solid var(--color-sage-line);
+}
+.fh-label {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: var(--fh-pad, 0px);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--color-sage-muted);
+  pointer-events: none;
+}
+/* The control covers the whole field (label included), so a tap anywhere opens it. */
+.fh-control {
   position: absolute;
   inset: 0;
   width: 100%;
   appearance: none;
   border-radius: 0;
   background: transparent;
-  padding: 0 32px 0 calc(var(--gr-lab) + 0px);
+  padding: 18px 34px 0 var(--fh-pad, 0px);
   font-size: 16px;
-  line-height: var(--gr-row);
-  color: var(--fg);
+  color: var(--fh-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
   /* DateField hides the native mm/dd/yyyy text behind its own label. */
   &.text-transparent { color: transparent; }
-  & option { background: var(--surface); color: var(--fg); }
+  & option { background: var(--color-ivory); color: var(--color-coal); }
 }
-.gr-field .date-field { position: absolute; inset: 0; }
-.gr-icon { position: absolute; right: var(--space-1); width: 14px; height: 8px; color: var(--fg); pointer-events: none; }
-.gr-icon-cal { width: 20px; height: 20px; }
-.gr-datenote {
+.fh-field .date-field { position: absolute; inset: 0; }
+.fh-icon { position: absolute; top: calc(50% + 9px); right: var(--fh-pad, 0px); width: 10px; height: 6px; transform: translateY(-50%); pointer-events: none; }
+.fh-icon-cal { width: 18px; height: 18px; }
+.fh-datenote {
   position: absolute;
   z-index: 4;
   left: 0;
   bottom: calc(100% + 8px);
   padding: 5px 10px;
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
+  border-radius: 2px;
+  background: var(--color-ivory);
   font-size: 12px;
   line-height: 1.3;
   white-space: nowrap;
-  color: var(--fg-muted);
+  color: var(--color-sage-muted);
 }
-.gr-submit {
+.fh-submit {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  min-height: var(--gr-row);
-  margin-top: var(--space-4);
-  padding: 0 var(--space-4);
-  border-radius: 2px;
-  background: var(--cta);
+  gap: var(--space-3);
+  min-height: 48px;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3);
+  border-radius: 3px;
+  background: var(--color-champagne-deep);
   font-size: 16px;
   font-weight: 500;
-  color: var(--on-cta);
+  color: var(--color-ink-warm);
   transition: background-color 0.2s;
-  &:hover { background: var(--cta-hover); }
+  &:hover { background: var(--color-champagne); }
 }
 
-/* Carousel controls: thin rules running out from  ←  1/3  →  */
-.gr-nav { grid-area: nav; display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) var(--gr-m) 0; }
-.gr-nav::before, .gr-nav::after { content: ""; flex: 1; border-top: 1px solid var(--line-strong); }
-.gr-ctrl { display: grid; place-items: center; width: 44px; height: 44px; color: var(--accent); }
-.gr-ctrl svg { width: 22px; height: 16px; }
-.gr-count { min-width: 3.2em; margin: 0; text-align: center; font-family: var(--font-serif); font-size: 20px; font-variant-numeric: tabular-nums; }
+/* Slide controls and the sample-photo notice. */
+.fh-foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-5); }
+.fh-controls { display: flex; align-items: center; order: 2; }
+.fh-ctrl { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-ivory); }
+.fh-ctrl svg { width: 9px; height: 15px; }
+.fh-ctrl:last-child svg { width: 11px; height: 13px; }
+.fh-count { min-width: 3.6em; margin: 0; text-align: center; font-size: 18px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.fh-note { order: 1; margin: 0; font-size: 11px; line-height: 1.3; color: var(--color-ivory); }
+
+/* Editorial cards below the hero follow the page theme. */
+.fh-after { background: var(--bg); color: var(--fg); padding: var(--space-6) 0 var(--space-7); }
+.fh-after :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (width >= 48rem) {
+  .fh-form { width: min(100%, 480px); }
+  .fh-title { font-size: 60px; &:lang(ka) { font-size: 44px; } }
+  .fh-sub { font-size: 16px; }
+}
+@media (width >= 64rem) {
+  .fh-img { object-position: var(--pos); }
+  .fh-scrim {
+    background:
+      linear-gradient(180deg, rgb(21 22 21 / 0.7) 0, rgb(21 22 21 / 0.6) var(--nav-h), rgb(21 22 21 / 0) calc(var(--nav-h) + 110px)),
+      linear-gradient(20deg, rgb(21 22 21 / 0.66) 0%, rgb(21 22 21 / 0.36) 34%, rgb(21 22 21 / 0) 58%),
+      linear-gradient(340deg, rgb(21 22 21 / 0.6) 0%, rgb(21 22 21 / 0) 22%);
+  }
+  .fh-copy { position: absolute; left: var(--fh-x); bottom: 6vh; margin: 0; max-width: 50vw; }
+  .fh-copy::before { content: none; }
+  .fh-title { font-size: clamp(64px, 6.4vw, 104px); line-height: 0.98; &:lang(ka) { font-size: clamp(48px, 4.4vw, 76px); } }
+  .fh-sub { margin-top: var(--space-4); font-size: 17px; }
+  .fh-form {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: min(61.8vw, 1050px);
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+  .fh-copy + .fh-form { margin: 0; }
+  .fh-search {
+    --fh-pad: var(--space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: stretch;
+    height: 76px;
+    padding: var(--space-2);
+  }
+  .fh-field { min-height: 0; border-bottom: 0; }
+  .fh-field + .fh-field::before {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    bottom: var(--space-2);
+    left: 0;
+    border-left: 1px solid var(--color-sage-line);
+  }
+  .fh-label { top: 11px; font-size: 13px; }
+  .fh-control { padding-top: 20px; font-size: 17px; }
+  .fh-icon { top: calc(50% + 10px); }
+  .fh-submit { justify-content: center; min-width: clamp(160px, 13vw, 210px); margin: 0 0 0 var(--space-2); padding: 0 var(--space-5); }
+  .fh-datenote { bottom: auto; top: calc(100% + 14px); }
+  .fh-foot {
+    position: absolute;
+    right: var(--fh-x);
+    bottom: var(--space-2);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    margin: 0;
+  }
+  .fh-controls { order: 0; margin-right: -12px; }
+  .fh-count { font-size: 22px; }
+}
+@media (width >= 64rem) and (max-height: 700px) {
+  .fh-title { font-size: clamp(56px, 5vw, 80px); }
+}
 
 /* Editorial cards: photograph, copper label with a short rule, serif title, one line of text. */
+
 .gr-cards {
   display: flex;
   gap: var(--space-3);
@@ -473,35 +587,11 @@ html:has([data-route-active="home"]) .site-header {
 .gr-card:hover .gr-card-title { color: var(--accent); }
 .gr-card:has(a:focus-visible) .gr-card-photo { outline: 2px solid var(--accent); outline-offset: 3px; }
 .gr-card a:focus-visible { outline: 0; }
-
 @media (width >= 48rem) {
-  .gr-photo { aspect-ratio: 2; }
   .gr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); overflow: visible; }
-  .gr-search { --gr-form: clamp(340px, 16.67vw + 100px, 420px); }
 }
 @media (width >= 64rem) {
-  .gr { --gr-row: 55px; }
-  .gr-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
-    grid-template-areas: "copy photo" "nav nav";
-  }
-  .gr-photo {
-    /* Golden-rectangle height (38.2vw), taller only if the copy needs it. The fade straddles the 38.2% line. */
-    --fade: clamp(89px, 10vw, 233px);
-    aspect-ratio: auto;
-    align-self: stretch;
-    min-height: 38.2vw;
-    margin-left: calc(-0.5 * var(--fade));
-    mask-image: linear-gradient(90deg, transparent, #000 var(--fade));
-  }
-  .gr-copy { align-self: center; padding: var(--space-3) 0 var(--space-3) var(--gr-m); }
-  .gr-title { --size: clamp(64px, 2.5vw + 28px, 76px); --ka: 0.78; }
-  .gr-sub { font-size: 17px; }
   .gr-card-title { font-size: 25px; }
-}
-@media (width >= 64rem) and (width < 80rem) {
-  /* 1024–1279: the copy column is narrow, so the headline steps down before it reaches the photograph. */
-  .gr-title { --size: clamp(48px, 5vw, 64px); }
 }
 
 /* Native date input with our own label: the picker indicator covers the field so a tap anywhere opens it. */

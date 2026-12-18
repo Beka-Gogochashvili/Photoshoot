@@ -112,7 +112,7 @@
   "landing": {
     "heroTop": "Find your",
     "heroBottom": "next frame.",
-    "heroSub": "Exceptional locations for photo and video shoots.",
+    "heroSub": "Photography and film locations in Tbilisi.",
     "explore": "Explore spaces",
     "search": {
       "label": "Search spaces",
@@ -121,12 +121,12 @@
       "date": "Date",
       "selectDate": "Any date",
       "type": "Space type",
-      "anyType": "All spaces",
+      "anyType": "Any space",
       "guests": "Guests",
       "anyGuests": "Any",
       "guestOne": "1 guest",
       "guestMany": "{count} guests",
-      "submit": "Search spaces"
+      "submit": "Find spaces"
     },
     "atmosphere": "Explore by atmosphere",
     "atmospheres": {
@@ -204,10 +204,14 @@
       "prev": "Previous photograph",
       "next": "Next photograph",
       "slide": "Photograph {n} of {total}",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "note": "Preview · illustrative photos",
       "alts": [
-        "Historic drawing room with a chandelier, carved furniture and tall windows",
-        "Leafy courtyard with hydrangeas and a carved wooden balcony",
-        "Sunlit marble staircase with a wrought-iron railing"
+        "Historic drawing room with a marble fireplace, gilded frames and swagged curtains",
+        "Photo studio with a paper backdrop and a large softbox",
+        "Industrial hall with a vaulted roof and whitewashed brick walls",
+        "Garden terrace of a modern house with an autumn maple"
       ]
     },
     "collections": {
