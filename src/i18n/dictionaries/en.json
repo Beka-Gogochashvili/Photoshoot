@@ -119,14 +119,14 @@
       "location": "Location",
       "anyLocation": "Tbilisi",
       "date": "Date",
-      "selectDate": "Select date",
+      "selectDate": "Any date",
       "type": "Space type",
-      "anyType": "Any type",
+      "anyType": "All spaces",
       "guests": "Guests",
-      "anyGuests": "Select guests",
+      "anyGuests": "Any",
       "guestOne": "1 guest",
       "guestMany": "{count} guests",
-      "submit": "Search"
+      "submit": "Search spaces"
     },
     "atmosphere": "Explore by atmosphere",
     "atmospheres": {
@@ -205,9 +205,9 @@
       "next": "Next photograph",
       "slide": "Photograph {n} of {total}",
       "alts": [
-        "Sunlit marble staircase with a wrought-iron railing",
         "Historic drawing room with a chandelier, carved furniture and tall windows",
-        "Leafy courtyard with hydrangeas and a carved wooden balcony"
+        "Leafy courtyard with hydrangeas and a carved wooden balcony",
+        "Sunlit marble staircase with a wrought-iron railing"
       ]
     },
     "collections": {
@@ -224,6 +224,26 @@
         "title": "Garden spaces",
         "body": "Secluded courtyards and leafy exteriors in the heart of Tbilisi."
       }
+    },
+    "cards": {
+      "label": "Featured",
+      "items": [
+        {
+          "label": "Featured space",
+          "title": "Painted-ceiling apartment",
+          "body": "Historic interiors in Sololaki."
+        },
+        {
+          "label": "Collection",
+          "title": "Old Tbilisi",
+          "body": "Spaces with a sense of history."
+        },
+        {
+          "label": "Newest",
+          "title": "Daylight studio",
+          "body": "A quiet space for creative work."
+        }
+      ]
     }
   },
   "soon": {

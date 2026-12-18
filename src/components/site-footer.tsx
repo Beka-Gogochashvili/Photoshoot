@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getI18n } from "@/lib/locale";
 
 export async function SiteFooter() {
@@ -22,6 +23,7 @@ export async function SiteFooter() {
               {l.label}
             </Link>
           ))}
+          <span className="inline-flex px-2.5 md:px-5"><ThemeToggle label={copy.nav.theme} withLabel /></span>
         </nav>
       </div>
     </footer>
