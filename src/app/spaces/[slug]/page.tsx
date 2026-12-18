@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readSearch } from "@/components/locations";
+import { OpenAtTop } from "@/components/open-at-top";
 import { RouteScope } from "@/components/route-scope";
 import { SpaceBooking } from "@/components/space-booking";
 import { SpaceShowcase } from "@/components/space-showcase";
@@ -59,6 +60,7 @@ async function Listing({ params, searchParams }: { params: Promise<{ slug: strin
   return (
     <div className="sd">
       <RouteScope name="detail" />
+      <OpenAtTop />
       <h1 className="sd-title">{title}</h1>
 
       {photos.length > 0 && (
