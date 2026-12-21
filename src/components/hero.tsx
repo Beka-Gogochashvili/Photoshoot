@@ -26,11 +26,11 @@ const SLIDES = [
   { src: "/images/hero/v4-garden-terrace.webp", position: "50% 50%", mobile: "40% 50%" },
 ];
 
-/** Editorial cards below the hero: two sample listings and one collection; copy lives in landing.cards (same order). */
+/** Editorial cards below the hero: three collections (search filters); copy lives in landing.cards (same order). */
 const CARDS = [
-  { href: "/spaces/painted-ceiling-apartment-sololaki", photo: "/images/spaces/sololaki-sample/03-gallery-ceiling.webp", position: "50% 30%" },
+  { href: "/spaces?type=apartment", photo: "/images/spaces/sololaki-sample/03-gallery-ceiling.webp", position: "50% 30%" },
   { href: "/spaces?style=old-tbilisi", photo: "/images/site/balcony.webp", position: "50% 62%" },
-  { href: "/spaces/daylight-cyclorama-studio-vera", photo: "/images/spaces/daylight-cyclorama-studio-vera/1.webp", position: "50% 45%" },
+  { href: "/spaces?type=studio", photo: "/images/spaces/daylight-cyclorama-studio-vera/1.webp", position: "50% 45%" },
 ] as const;
 
 export const Arrow = ({ className = "size-5" }: { className?: string }) => (

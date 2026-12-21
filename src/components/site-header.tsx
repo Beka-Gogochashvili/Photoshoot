@@ -2,7 +2,9 @@ import Link from "next/link";
 import { setLocale } from "@/app/actions";
 import { locales } from "@/i18n/config";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getUser } from "@/lib/auth";
 import { getI18n } from "@/lib/locale";
+import { signOut } from "@/modules/auth/actions";
 
 const languageNames = { ka: "KA", en: "EN" } as const;
 
@@ -29,7 +31,20 @@ function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
 }
 
 export async function SiteHeader() {
-  const { locale, copy } = await getI18n();
+  const [{ locale, copy }, user] = await Promise.all([getI18n(), getUser()]);
+  // Signed in: the sign-in link becomes a sign-out button that names the account.
+  const account = (className: string) =>
+    user ? (
+      <form action={signOut} className="contents">
+        <button type="submit" title={user.email} className={className}>
+          {copy.auth.signOut} <span className="sr-only">({user.name})</span>
+        </button>
+      </form>
+    ) : (
+      <Link href="/sign-in" className={className}>
+        {copy.nav.signIn}
+      </Link>
+    );
   const links = [
     { href: "/spaces", label: copy.nav.explore },
     { href: "/#collections", label: copy.nav.collections },
@@ -50,9 +65,7 @@ export async function SiteHeader() {
           </Link>
         ))}
         <span aria-hidden="true" className="nav-sep" />
-        <Link href="/sign-in" className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
-          {copy.nav.signIn}
-        </Link>
+        {account("nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent")}
         <span aria-hidden="true" className="nav-sep" />
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
@@ -69,11 +82,12 @@ export async function SiteHeader() {
             </svg>
           </summary>
           <nav aria-label={copy.nav.main} className="absolute inset-x-0 top-full z-30 flex flex-col border-y border-line bg-bg px-pad py-2 text-base">
-            {[...links, { href: "/sign-in", label: copy.nav.signIn }, { href: "/#search", label: copy.nav.search }].map((l) => (
+            {[...links, { href: "/#search", label: copy.nav.search }].map((l) => (
               <Link key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line">
                 {l.label}
               </Link>
             ))}
+            {account("flex min-h-12 w-full items-center border-b border-line text-left")}
             <ThemeToggle label={copy.nav.theme} withLabel />
           </nav>
         </details>

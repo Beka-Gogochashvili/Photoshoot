@@ -14,7 +14,9 @@ import { getSpaceBySlug, listSpaceSlugs } from "@/modules/spaces/repository";
 import { term } from "@/modules/taxonomy/data";
 
 export async function generateStaticParams() {
-  return (await listSpaceSlugs()).map((slug) => ({ slug }));
+  const slugs = await listSpaceSlugs();
+  // Cache Components needs at least one param at build time; "_" renders the 404. Other slugs render on first visit.
+  return (slugs.length ? slugs : ["_"]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/spaces/[slug]">): Promise<Metadata> {

@@ -1,32 +1,49 @@
 import "server-only";
-import { sampleSpaces } from "./sample-data";
+import type { Filter } from "mongodb";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/lib/db";
 import type { Space, SpaceFilters } from "./types";
 
 /**
- * Data access for spaces. Pages call only these functions, so swapping the sample
- * data for MongoDB (Phase 2) changes this file and nothing else.
+ * Data access for spaces (MongoDB collection "spaces"). Pages call only these functions.
+ * Results are cached under the "spaces" tag: call updateTag("spaces") after writing a listing.
  */
+const spaces = () => db.collection<Space>("spaces");
+const PUBLIC = { projection: { _id: 0 } } as const; // ObjectId can't be serialized into the cache
+
+function cached() {
+  cacheTag("spaces");
+  cacheLife("minutes");
+}
+
 export async function listSpaces(filters: SpaceFilters = {}): Promise<Space[]> {
-  return sampleSpaces.filter((space) => {
-    if (filters.style && !space.styles.includes(filters.style)) return false;
-    if (filters.district && space.district !== filters.district) return false;
-    if (filters.type && space.type !== filters.type) return false;
-    if (filters.guests && space.capacity < filters.guests) return false;
-    if (filters.maxPrice && space.hourlyRate > filters.maxPrice) return false;
-    if (filters.instantOnly && space.bookingMode !== "instant") return false;
-    if (filters.amenities?.length && !filters.amenities.every((a) => space.amenities.includes(a))) return false;
-    return true;
-  });
+  "use cache";
+  cached();
+  const query: Filter<Space> = {};
+  if (filters.style) query.styles = filters.style;
+  if (filters.district) query.district = filters.district;
+  if (filters.type) query.type = filters.type;
+  if (filters.guests) query.capacity = { $gte: filters.guests };
+  if (filters.maxPrice) query.hourlyRate = { $lte: filters.maxPrice };
+  if (filters.instantOnly) query.bookingMode = "instant";
+  if (filters.amenities?.length) query.amenities = { $all: filters.amenities };
+  return spaces().find(query, PUBLIC).toArray();
 }
 
 export async function listFeaturedSpaces(limit = 4): Promise<Space[]> {
-  return sampleSpaces.filter((space) => space.featured).slice(0, limit);
+  "use cache";
+  cached();
+  return spaces().find({ featured: true }, PUBLIC).limit(limit).toArray();
 }
 
 export async function getSpaceBySlug(slug: string): Promise<Space | null> {
-  return sampleSpaces.find((space) => space.slug === slug) ?? null;
+  "use cache";
+  cached();
+  return spaces().findOne({ slug }, PUBLIC);
 }
 
 export async function listSpaceSlugs(): Promise<string[]> {
-  return sampleSpaces.map((space) => space.slug);
+  "use cache";
+  cached();
+  return spaces().distinct("slug");
 }

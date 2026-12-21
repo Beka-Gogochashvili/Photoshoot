@@ -17,7 +17,7 @@
     "menu": "Menu",
     "theme": "Light theme"
   },
-  "preview": "Preview · sample listings, booking not yet live",
+  "preview": "Preview · booking not yet live",
   "home": {
     "styleHeading": "Browse by style",
     "allLocations": "All locations",
@@ -106,7 +106,7 @@
     "terms": "Terms",
     "privacy": "Privacy",
     "contact": "Contact",
-    "rights": "Sample listings for preview only.",
+    "rights": "Preview version. Booking is not live yet.",
     "nav": "Footer"
   },
   "landing": {
@@ -233,9 +233,9 @@
       "label": "Featured",
       "items": [
         {
-          "label": "Featured space",
-          "title": "Painted-ceiling apartment",
-          "body": "Historic interiors in Sololaki."
+          "label": "Collection",
+          "title": "Historic apartments",
+          "body": "Period interiors with high ceilings."
         },
         {
           "label": "Collection",
@@ -243,9 +243,9 @@
           "body": "Spaces with a sense of history."
         },
         {
-          "label": "Newest",
-          "title": "Daylight studio",
-          "body": "A quiet space for creative work."
+          "label": "Collection",
+          "title": "Daylight studios",
+          "body": "Quiet spaces for creative work."
         }
       ]
     }
@@ -273,7 +273,7 @@
     "results": "Spaces",
     "count": "{count} spaces",
     "countOne": "1 space",
-    "notice": "Preview: sample listings with illustrative photos. Booking and live availability aren't available yet.",
+    "notice": "Preview: booking and live availability aren't available yet.",
     "priceLegend": "Hourly price, GEL",
     "min": "Min",
     "max": "Max",
@@ -359,5 +359,29 @@
     "clear": "Clear",
     "done": "Done",
     "endAfterStart": "End time must be later than the start time."
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create an account",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "signInCta": "Sign in",
+    "signUpCta": "Create account",
+    "pending": "Please wait…",
+    "noAccount": "New to FrameSpot?",
+    "toSignUp": "Create an account",
+    "haveAccount": "Already have an account?",
+    "toSignIn": "Sign in",
+    "signOut": "Sign out",
+    "account": "Account",
+    "errors": {
+      "input": "Check your name and email address.",
+      "weak": "Use a password of at least 8 characters.",
+      "exists": "An account with this email already exists. Sign in instead.",
+      "credentials": "Wrong email or password.",
+      "failed": "Something went wrong. Please try again."
+    }
   }
 }

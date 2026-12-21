@@ -56,7 +56,7 @@ FrameSpot is a marketplace for discovering and booking spaces for photography, v
 ## Evidence on Hand
 
 - **None yet.** There are no signed hosts, real listings, real photos, reviews, testimonials, booking numbers or press.
-- All listing content in `src/modules/spaces/sample-data.ts` is illustrative sample data.
+- Listings come from MongoDB (collection `spaces`). There are none until hosts or admins add them; the sample listings were removed on 2026-12-21.
 - Photos are picsum.photos placeholders.
 - Do not invent hosts, reviews, ratings, statistics or claims. Use clearly marked placeholders.
 

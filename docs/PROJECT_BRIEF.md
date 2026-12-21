@@ -47,6 +47,7 @@ power) is the differentiator versus generic venue platforms.
 | Logo | Instrument Serif wordmark for now; proper logo before public launch |
 | Dark mode | Not in MVP; tokens named semantically so it can be added later |
 | Phase 1 approach (2026-12-14) | Visual-first: English-only preview of home, search and listing on static sample data, refined in the browser. Database, auth, localization and backend logic are **postponed, not removed**. Stack is Next.js 16.5 (Cache Components on). i18n will use Next's built-in dictionary pattern (`src/i18n`, Georgian + English dictionaries already written) instead of next-intl |
+| Phase 2 start (2026-12-21) | MongoDB Atlas (database `framespot`) through the official `mongodb` driver; Mongoose and Zod are deferred until listings are written from forms. Better Auth email + password with database sessions (collections `user`, `session`, `account`), `role` defaults to `guest`. Email verification is skipped for now (users can sign in right after sign-up; `emailVerified` stays false). Sample listings removed: pages read the `spaces` collection, which starts empty |
 
 ## 3. MVP scope
 

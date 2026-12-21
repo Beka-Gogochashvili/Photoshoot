@@ -43,6 +43,7 @@ export async function Discover({ i18n }: { i18n: I18n }) {
   const { copy, tx } = i18n;
   const l = copy.landing;
   const spaces = await listFeaturedSpaces(3);
+  if (!spaces.length) return null;
   return (
     <section aria-labelledby="discover-title" className="bg-bg-alt pt-7 pb-8 text-fg md:pt-9 lg:pb-12">
       <div className="px-pad">
