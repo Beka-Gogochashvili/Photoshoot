@@ -29,7 +29,7 @@ power) is the differentiator versus generic venue platforms.
 | Messaging | Simple in-app threads per inquiry/booking + email notifications; contact details hidden until paid |
 | MVP extras | Reviews & ratings, favorites, 3 cancellation presets (Flexible / Moderate / Strict) |
 | Accounts | Required to book; browsing is public |
-| Auth | Email + password via **Better Auth**; Google sign-in later |
+| Auth | Email + password and Google via **Better Auth**. A Google login does not join an existing password account until email verification exists |
 | Discovery | Photo-first grid with filters + optional map view (Leaflet + free tiles) |
 | Filters | Space type & visual style; price, capacity, district, date/time availability; shoot amenities |
 | Availability | Weekly opening hours + blocked periods + buffer time; 30-min booking granularity |
@@ -90,7 +90,7 @@ power) is the differentiator versus generic venue platforms.
 - Simulated payment provider with the same interface as the future TBC adapter
 
 ### Out of scope (post-MVP backlog)
-Google sign-in · iCal/Google Calendar sync · paid add-ons · full-day rates · crew-size pricing tiers · colour-palette
+iCal/Google Calendar sync · paid add-ons · full-day rates · crew-size pricing tiers · colour-palette
 search · events · Russian language · real-time chat · native apps · nationwide / international expansion ·
 private-individual hosts · guest service fee · multi-currency display
 

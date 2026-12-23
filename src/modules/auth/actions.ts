@@ -3,18 +3,15 @@ import { isAPIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { safeNext } from "./next-path";
 
-export type AuthError = "input" | "weak" | "exists" | "credentials" | "failed";
+export type AuthError = "input" | "weak" | "exists" | "credentials" | "notLinked" | "failed";
 /** Returned to the form so it can show the error and keep what was typed (never the password). */
 export type AuthState = { error: AuthError; name?: string; email?: string } | undefined;
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
-/** Only same-site paths, so a crafted ?next= can't send people to another site. */
-function nextPath(form: FormData) {
-  const next = field(form, "next");
-  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
-}
+const nextPath = (form: FormData) => safeNext(field(form, "next"));
 
 function code(error: unknown) {
   return isAPIError(error) ? String(error.body?.code ?? "") : "";
@@ -53,6 +50,19 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     return { error: "failed", email };
   }
   redirect(nextPath(form));
+}
+
+/** Sends the person to Google. Signs in or creates the account when they come back (api/auth/callback/google). */
+export async function signInWithGoogle(form: FormData) {
+  const next = nextPath(form);
+  const back = `/sign-in?next=${encodeURIComponent(next)}`;
+  let url: string | undefined;
+  try {
+    ({ url } = await auth.api.signInSocial({ body: { provider: "google", callbackURL: next, errorCallbackURL: back }, headers: await headers() }));
+  } catch (error) {
+    console.error("google sign-in failed", error);
+  }
+  redirect(url ?? `${back}&error=failed`);
 }
 
 export async function signOut() {

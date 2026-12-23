@@ -321,6 +321,8 @@
     "signInCta": "Sign in",
     "signUpCta": "Create account",
     "pending": "Please wait…",
+    "google": "Continue with Google",
+    "or": "or",
     "noAccount": "New to FrameSpot?",
     "toSignUp": "Create an account",
     "haveAccount": "Already have an account?",
@@ -332,6 +334,7 @@
       "weak": "Use a password of 8 to 128 characters.",
       "exists": "This email already has an account. Sign in instead.",
       "credentials": "The email or password is incorrect.",
+      "notLinked": "This email already has an account with a password. Sign in with your email and password.",
       "failed": "That didn't work because of a problem on our side. Try again in a moment."
     }
   },
