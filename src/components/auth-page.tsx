@@ -12,8 +12,8 @@ export async function AuthPage({ mode, searchParams }: { mode: "sign-in" | "sign
   if (await getUser()) redirect(next);
   const { copy } = await getI18n();
   const a = copy.auth;
-  // ?error= comes from a failed Google return. "access_denied": the person cancelled, so nothing to report.
-  const initialError = !params.error || params.error === "access_denied" ? undefined : params.error === "account_not_linked" ? "notLinked" : "failed";
+  // ?error= comes from a failed Google return, or from the rate limit ("too_many"). "access_denied": the person cancelled, so nothing to report.
+  const initialError = !params.error || params.error === "access_denied" ? undefined : params.error === "account_not_linked" ? "notLinked" : params.error === "too_many" ? "tooMany" : "failed";
   return (
     <section className="flex min-h-[70vh] flex-col items-start justify-center bg-bg px-pad py-16 text-fg md:py-20">
       <h1 className="t-section">{mode === "sign-up" ? a.signUpTitle : a.signInTitle}</h1>

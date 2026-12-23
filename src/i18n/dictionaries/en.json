@@ -335,6 +335,7 @@
       "exists": "This email already has an account. Sign in instead.",
       "credentials": "The email or password is incorrect.",
       "notLinked": "This email already has an account with a password. Sign in with your email and password.",
+      "tooMany": "Too many attempts. Wait 15 minutes, then try again.",
       "failed": "That didn't work because of a problem on our side. Try again in a moment."
     }
   },

@@ -3,9 +3,10 @@ import { isAPIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { allowRequest } from "@/lib/rate-limit";
 import { safeNext } from "./next-path";
 
-export type AuthError = "input" | "weak" | "exists" | "credentials" | "notLinked" | "failed";
+export type AuthError = "input" | "weak" | "exists" | "credentials" | "notLinked" | "tooMany" | "failed";
 /** Returned to the form so it can show the error and keep what was typed (never the password). */
 export type AuthState = { error: AuthError; name?: string; email?: string } | undefined;
 
@@ -17,11 +18,18 @@ function code(error: unknown) {
   return isAPIError(error) ? String(error.body?.code ?? "") : "";
 }
 
-// shortcut: Server Actions call auth.api directly, which skips Better Auth's HTTP rate limiter; add one before launch.
+// Server Actions call auth.api directly, which skips Better Auth's own HTTP rate limiter.
+// Sign-in, sign-up and Google share one count per IP. The first address is the visitor's: Vercel overwrites this header.
+async function allowed() {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  return allowRequest(`auth:${ip}`);
+}
+
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const name = field(form, "name");
   const email = field(form, "email").toLowerCase();
   const password = String(form.get("password") ?? "");
+  if (!(await allowed())) return { error: "tooMany", name, email };
   if (!name || !/^\S+@\S+\.\S+$/.test(email)) return { error: "input", name, email };
   if (password.length < 8 || password.length > 128) return { error: "weak", name, email };
   try {
@@ -40,6 +48,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const email = field(form, "email").toLowerCase();
   const password = String(form.get("password") ?? "");
+  if (!(await allowed())) return { error: "tooMany", email };
   if (!email || !password) return { error: "credentials", email };
   try {
     await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
@@ -56,6 +65,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
 export async function signInWithGoogle(form: FormData) {
   const next = nextPath(form);
   const back = `/sign-in?next=${encodeURIComponent(next)}`;
+  if (!(await allowed())) redirect(`${back}&error=too_many`);
   let url: string | undefined;
   try {
     ({ url } = await auth.api.signInSocial({ body: { provider: "google", callbackURL: next, errorCallbackURL: back }, headers: await headers() }));
