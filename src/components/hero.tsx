@@ -7,30 +7,26 @@ import type { Search } from "@/components/locations";
 import { RouteScope } from "@/components/route-scope";
 import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
-import { districts, spaceTypes } from "@/modules/taxonomy/data";
+import { filterOptions } from "@/modules/spaces/repository";
 
 /**
- * Slide 1 can show the private Highclere Castle reference photo (© Paul Highnam / Country Life, no publishing rights).
- * It is only switched on with HERO_REFERENCE_PHOTO=1 in the gitignored .env.local, and the file is gitignored, so it
- * never reaches the repository or a deployment. Replace it with a licensed photo before it can ship.
+ * Hero photographs (Pexels License, credited on the slide and in docs/IMAGE_CREDITS.md). Illustrative, not FrameSpot listings.
+ * Phone and tablet crops are cut by scripts/hero-images.mjs. On landscape screens `position` places the 3:2 photo, `wide` on ultrawide ones.
+ * `shade`: how strong the dark ground is behind the headline (copy, or stack on small screens) and the controls (foot), 0 to 1.
  */
-const FIRST_SLIDE = process.env.HERO_REFERENCE_PHOTO === "1"
-  ? { src: "/images/hero/reference/highclere.webp", position: "50% 50%", mobile: "47% 50%" }
-  : { src: "/images/hero/v4-historic-interior.webp", position: "50% 50%", mobile: "28% 50%" };
-
-/** Licensed Pexels photographs (see docs/IMAGE_CREDITS.md), illustrative only, not FrameSpot listings. */
 const SLIDES = [
-  FIRST_SLIDE,
-  { src: "/images/hero/v4-photo-studio.webp", position: "50% 50%", mobile: "62% 50%" },
-  { src: "/images/hero/v4-industrial-space.webp", position: "50% 50%", mobile: "45% 50%" },
-  { src: "/images/hero/v4-garden-terrace.webp", position: "50% 50%", mobile: "40% 50%" },
+  // The model's face stays above the search panel; on squarer screens that takes a slightly closer crop.
+  { photo: "fashion", position: "50% 100%", wide: "50% 62%", zoom: 1.12, shade: { copy: 0.8, foot: 0.8, stack: 0.8 }, author: "Ron Lach", source: "https://www.pexels.com/photo/a-model-posing-for-a-photoshoot-7778897/" },
+  { photo: "mocha", position: "50% 50%", wide: "50% 50%", shade: { copy: 0.4, foot: 0.6, stack: 0.4 }, author: "Israyosoy S.", source: "https://www.pexels.com/photo/professional-photography-studio-setup-with-lighting-30332804/" },
+  { photo: "queluz", position: "50% 45%", wide: "50% 25%", shade: { copy: 0.9, foot: 1, stack: 0.7 }, place: "Queluz Palace", author: "Chirill Ceban", source: "https://www.pexels.com/photo/a-palace-interior-27043591/" },
+  { photo: "loft", position: "50% 40%", wide: "50% 45%", shade: { copy: 0.85, foot: 0.85, stack: 0.85 }, author: "Wendy Wei", source: "https://www.pexels.com/photo/view-of-a-loft-style-living-room-with-a-brown-leather-sofa-20337840/" },
 ];
 
-/** Editorial cards below the hero: three collections (search filters); copy lives in landing.cards (same order). */
+/** Editorial cards below the hero: three collections (search filters over the demo listings); copy lives in landing.cards (same order). */
 const CARDS = [
-  { href: "/spaces?type=apartment", photo: "/images/spaces/sololaki-sample/03-gallery-ceiling.webp", position: "50% 30%" },
-  { href: "/spaces?style=old-tbilisi", photo: "/images/site/balcony.webp", position: "50% 62%" },
-  { href: "/spaces?type=studio", photo: "/images/spaces/daylight-cyclorama-studio-vera/1.webp", position: "50% 45%" },
+  { href: "/spaces?type=historic-building", photo: "/images/demo/garnier/01.webp", position: "50% 50%" },
+  { href: "/spaces?type=garden", photo: "/images/demo/kew-temperate/01.webp", position: "50% 50%" },
+  { href: "/spaces?type=industrial-space", photo: "/images/demo/tate/01.webp", position: "50% 50%" },
 ] as const;
 
 export const Arrow = ({ className = "size-5" }: { className?: string }) => (
@@ -59,19 +55,20 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
   const { copy, tx } = i18n;
   const s = copy.landing.search;
+  const options = filterOptions();
   return (
     <form id="search" action="/spaces" aria-label={s.label} className="fh-search">
       <Field label={s.type}>
         <select name="type" defaultValue={search.type ?? ""} className="fh-control">
           <option value="">{s.anyType}</option>
-          {spaceTypes.map((t) => <option key={t.slug} value={t.slug}>{tx(t.label)}</option>)}
+          {options.types.map((t) => <option key={t.slug} value={t.slug}>{tx(t.label)}</option>)}
         </select>
         <Chevron />
       </Field>
       <Field label={s.location}>
         <select name="district" defaultValue={search.district ?? ""} className="fh-control">
-          <option value="">{s.anyLocation}</option>
-          {districts.map((d) => <option key={d.slug} value={d.slug}>{tx(d.label)}</option>)}
+          <option value="">{options.demo ? copy.demo.anyLocation : s.anyLocation}</option>
+          {options.locations.map((d) => <option key={d.slug} value={d.slug}>{tx(d.label)}</option>)}
         </select>
         <Chevron />
       </Field>
@@ -94,7 +91,12 @@ export function HeroSearch({ search, i18n }: { search: Search; i18n: I18n }) {
 export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
   const { copy, locale } = i18n;
   const l = copy.landing;
-  const slides = SLIDES.map((s, i) => ({ ...s, alt: l.slides.alts[i], label: fmt(l.slides.slide, { n: i + 1, total: SLIDES.length }) }));
+  const slides = SLIDES.map(({ place, author, source, ...slide }, i) => ({
+    ...slide,
+    alt: l.slides.alts[i],
+    label: fmt(l.slides.slide, { n: i + 1, total: SLIDES.length }),
+    credit: { place, author, source, license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  }));
 
   return (
     <>
@@ -102,7 +104,7 @@ export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
         <RouteScope name="home" />
         <HeroSlides
           slides={slides}
-          labels={{ region: l.slides.label, prev: l.slides.prev, next: l.slides.next, pause: l.slides.pause, play: l.slides.play }}
+          labels={{ region: l.slides.label, prev: l.slides.prev, next: l.slides.next, pause: l.slides.pause, play: l.slides.play, photoBy: l.slides.photoBy }}
           note={l.slides.note}
           copy={
             <div className="fh-copy">
@@ -122,17 +124,17 @@ export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
           {children}
         </HeroSlides>
       </section>
-      <section aria-label={l.cards.label} className="fh-after">
-        <ul id="collections" className="gr-cards">
+      <section id="collections" aria-labelledby="collections-title" className="fh-after">
+        <h2 id="collections-title" className="t-section">{l.collections.label}</h2>
+        <ul className="gr-cards">
           {CARDS.map((card, i) => (
             <li key={card.href} className="gr-card">
               <span className="gr-card-photo">
-                <Image src={card.photo} alt="" fill sizes="(min-width: 768px) 31vw, 75vw" className="object-cover" style={{ objectPosition: card.position }} />
+                <Image src={card.photo} alt="" fill sizes="(min-width: 768px) 31vw, 180px" className="object-cover" style={{ objectPosition: card.position }} />
               </span>
-              <p className="gr-card-label">{l.cards.items[i].label}</p>
-              <h2 className="gr-card-title">
+              <h3 className="gr-card-title t-item">
                 <Link href={card.href}>{l.cards.items[i].title}</Link>
-              </h2>
+              </h3>
               <p className="gr-card-body">{l.cards.items[i].body}</p>
             </li>
           ))}

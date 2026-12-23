@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Terms" };
 export default function Page() {
   return (
     <Suspense>
-      <ComingSoon title={(copy) => copy.footer.terms} />
+      <ComingSoon title={(copy) => copy.footer.terms} body={(copy) => copy.soon.terms} />
     </Suspense>
   );
 }

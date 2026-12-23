@@ -10,16 +10,6 @@ export const toISO = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const mondayOf = (t: number) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
 const firstOf = (t: number) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
 
-/** Today (YYYY-MM-DD) and the current hour in Tbilisi, whatever the device's time zone. */
-export function tbilisiNow() {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tbilisi", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
-      .formatToParts(new Date())
-      .map((x) => [x.type, x.value]),
-  );
-  return { today: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
-}
-
 export type CalendarCopy = {
   prevMonth: string; nextMonth: string; prevYear: string; nextYear: string; chooseMonth: string;
   /** Full month names, January first. */ months: string[];
@@ -188,6 +178,12 @@ export function CalendarPopover({ open, onClose, trigger, label, className = "",
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
   }, [open, onClose, trigger]);
+  // Small screens: bring the whole calendar into view, once the focus move to a day has settled.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => pop.current?.scrollIntoView({ block: "nearest" }));
+    return () => cancelAnimationFrame(id);
+  }, [open]);
   if (!shown) return null;
   return (
     <div

@@ -8,7 +8,7 @@ import { signIn, signUp, type AuthState } from "@/modules/auth/actions";
 type Copy = (typeof en)["auth"];
 
 const input =
-  "mt-1.5 block min-h-12 w-full border border-line-strong bg-surface px-3 text-base text-fg outline-none transition-colors focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent aria-invalid:border-accent";
+  "mt-1.5 block min-h-12 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-fg outline-none transition-colors focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent aria-invalid:border-accent";
 
 /** Sign-in and sign-up form. Works without JavaScript (plain form post to the Server Action). */
 export function AuthForm({ mode, copy, next }: { mode: "sign-in" | "sign-up"; copy: Copy; next: string }) {
@@ -59,13 +59,13 @@ export function AuthForm({ mode, copy, next }: { mode: "sign-in" | "sign-up"; co
       <button
         type="submit"
         disabled={pending}
-        className="mt-1 inline-flex min-h-12 items-center justify-center bg-[var(--cta)] px-6 text-base text-[var(--on-cta)] transition-colors hover:bg-[var(--cta-hover)] disabled:opacity-60"
+        className="btn mt-1"
       >
         {pending ? copy.pending : mode === "sign-up" ? copy.signUpCta : copy.signInCta}
       </button>
       <p className="text-[15px] text-fg-muted">
         {mode === "sign-up" ? copy.haveAccount : copy.noAccount}{" "}
-        <Link href={switchHref} className="text-accent underline underline-offset-4 hover:text-fg">
+        <Link href={switchHref} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 transition-colors hover:text-fg">
           {mode === "sign-up" ? copy.toSignIn : copy.toSignUp}
         </Link>
       </p>

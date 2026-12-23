@@ -3,7 +3,8 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HeroHold } from "@/components/hero-slides";
-import { DAY, MonthCalendar, tbilisiNow, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
+import { DAY, MonthCalendar, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
+import { tbilisiNow } from "@/lib/tbilisi-now";
 
 export type DateTimeCopy = CalendarCopy & {
   label: string; anyDate: string; note: string; dialog: string;

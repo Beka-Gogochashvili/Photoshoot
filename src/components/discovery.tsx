@@ -1,16 +1,16 @@
 import Form from "next/form";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DiscoverySearch, PopoverDismiss } from "@/components/discovery-search";
-import { FavoriteButton } from "@/components/favorite-button";
+import { preload } from "react-dom";
+import { DiscoverySearch } from "@/components/discovery-search";
 import { readSearch } from "@/components/locations";
 import { RouteScope } from "@/components/route-scope";
+import { SpaceCard } from "@/components/space-card";
 import { fmt } from "@/i18n/format";
 import type { I18n } from "@/lib/locale";
-import { listSpaces } from "@/modules/spaces/repository";
+import { filterOptions, listSpaces } from "@/modules/spaces/repository";
 import type { Space } from "@/modules/spaces/types";
-import { amenities, districts, spaceTypes, styles, term } from "@/modules/taxonomy/data";
+import { amenities, term } from "@/modules/taxonomy/data";
 
 type Params = Record<string, string | string[] | undefined>;
 const SORTS = ["recommended", "price-asc", "price-desc"] as const;
@@ -94,22 +94,38 @@ function PriceFields({ s, d, range }: { s: State; d: I18n["copy"]["discover"]; r
 export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }) {
   const { copy, tx } = i18n;
   const d = copy.discover;
-  const s = readDiscovery(params);
+  const options = filterOptions();
+  const pool = await listSpaces();
+  // Price, capacity and amenity controls appear only when every listing has that data (demo listings have none).
+  const rates = pool.flatMap((p) => p.hourlyRate ?? []);
+  const priced = rates.length > 0 && rates.length === pool.length;
+  const sized = pool.length > 0 && pool.every((p) => p.capacity);
+  const range: [number, number] = priced ? [Math.min(...rates), Math.max(...rates)] : [0, 0];
+  const amenityOptions = amenities.filter((a) => pool.some((p) => p.amenities.includes(a.slug)));
+  const sorts = priced ? SORTS : SORTS.filter((k) => !k.startsWith("price"));
+
+  const read = readDiscovery(params);
+  // Ignore URL params the controls above can't show (e.g. guests carried from the home search onto demo listings).
+  const s: State = {
+    ...read,
+    district: options.locations.some((t) => t.slug === read.district) ? read.district : undefined,
+    guests: sized ? read.guests : undefined,
+    min: priced ? read.min : undefined,
+    max: priced ? read.max : undefined,
+    amenities: read.amenities.filter((a) => amenityOptions.some((o) => o.slug === a)),
+    sort: (sorts as readonly string[]).includes(read.sort) ? read.sort : "recommended",
+  };
   const key = href(s);
 
-  const pool = await listSpaces();
-  const rates = pool.map((p) => p.hourlyRate);
-  const range: [number, number] = [Math.min(...rates), Math.max(...rates)];
-  const amenityOptions = amenities.filter((a) => pool.some((p) => p.amenities.includes(a.slug)));
-
   let spaces: Space[] = await listSpaces({ style: s.style, type: s.type, district: s.district, guests: s.guests, maxPrice: s.max, amenities: s.amenities });
-  if (s.min) spaces = spaces.filter((p) => p.hourlyRate >= s.min!);
-  if (s.sort !== "recommended") spaces = spaces.toSorted((a, b) => (s.sort === "price-asc" ? a.hourlyRate - b.hourlyRate : b.hourlyRate - a.hourlyRate));
+  if (s.min) spaces = spaces.filter((p) => (p.hourlyRate ?? 0) >= s.min!);
+  if (s.sort !== "recommended") spaces = spaces.toSorted((a, b) => (s.sort === "price-asc" ? a.hourlyRate! - b.hourlyRate! : b.hourlyRate! - a.hourlyRate!));
+  const anyLocation = options.demo ? copy.demo.anyLocation : d.anyLocation;
 
   const sortLabels: Record<Sort, string> = { recommended: d.sortRecommended, "price-asc": d.sortPriceAsc, "price-desc": d.sortPriceDesc };
   const guestLabel = (n: number) => (n === 1 ? d.guestOne : fmt(d.guestMany, { count: n }));
   const guestValues = s.guests && !GUEST_OPTIONS.includes(s.guests) ? [...GUEST_OPTIONS, s.guests].sort((a, b) => a - b) : GUEST_OPTIONS;
-  const districtLabel = s.district ? tx(term(s.district)!.label) : d.anyLocation;
+  const districtLabel = s.district ? tx(term(s.district)!.label) : anyLocation;
   const typeLabel = s.type ? tx(term(s.type)!.label) : d.anyType;
   // Date and guests travel to the listing so its booking controls start from the search.
   const trip = new URLSearchParams(Object.entries({ date: s.date, start: s.start, end: s.end, guests: s.guests }).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
@@ -125,22 +141,23 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
   ];
   const filterCount = (s.min || s.max ? 1 : 0) + s.amenities.length;
 
+  // The English page title is the only text set in this italic, so only this page preloads it.
+  if (i18n.locale === "en") preload("/fonts/newsreader-italic-v1.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <div className="discover">
       <RouteScope name="discover" />
-      <PopoverDismiss />
       <header className="ds-head">
-        <h1 className="ds-title">{d.title}</h1>
-        <p id="ds-notice" className="ds-notice">{d.notice}</p>
+        <h1 className="ds-title">{options.demo ? copy.demo.discoverTitle : d.title}</h1>
+        <p id="ds-notice" className="ds-notice">{options.demo ? copy.demo.sub : d.notice}</p>
       </header>
 
       <DiscoverySearch
         key={`search-${key}`}
         labels={{ label: d.label, location: d.location, date: d.date, anyDate: d.anyDate, type: d.type, guests: d.guests, submit: d.submit }}
-        summary={[`${districtLabel} · ${dateLabel},`, `${s.type ? typeLabel : d.summaryType} · ${s.guests ? guestLabel(s.guests) : d.summaryGuests}`]}
-        district={{ value: s.district ?? "", options: [{ value: "", label: d.anyLocation }, ...districts.map((t) => ({ value: t.slug, label: tx(t.label) }))] }}
-        type={{ value: s.type ?? "", options: [{ value: "", label: d.anyType }, ...spaceTypes.map((t) => ({ value: t.slug, label: tx(t.label) }))] }}
-        guests={{ value: s.guests ? String(s.guests) : "", options: [{ value: "", label: d.anyGuests }, ...guestValues.map((n) => ({ value: String(n), label: guestLabel(n) }))] }}
+        summary={[`${districtLabel} · ${typeLabel}`, sized ? `${dateLabel} · ${s.guests ? guestLabel(s.guests) : d.summaryGuests}` : dateLabel]}
+        district={{ value: s.district ?? "", options: [{ value: "", label: anyLocation }, ...options.locations.map((t) => ({ value: t.slug, label: tx(t.label) }))] }}
+        type={{ value: s.type ?? "", options: [{ value: "", label: d.anyType }, ...options.types.map((t) => ({ value: t.slug, label: tx(t.label) }))] }}
+        guests={{ value: s.guests ? String(s.guests) : "", options: [{ value: "", label: d.anyGuests }, ...guestValues.map((n) => ({ value: String(n), label: guestLabel(n) }))], disabled: !sized }}
         date={s.date}
         hidden={entries(s).filter(([k]) => !["district", "date", "type", "guests"].includes(k))}
         noteId="ds-notice"
@@ -152,7 +169,7 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
         <div className="ds-tools">
           <Pop label={styleLabel ? `${d.style}: ${styleLabel}` : d.style} active={!!styleLabel} summary={<span className="ds-tool-text">{styleLabel ?? d.style}</span>}>
             <ul className="ds-menu">
-              {[{ slug: undefined, label: d.allStyles }, ...styles.map((t) => ({ slug: t.slug, label: tx(t.label) }))].map((t) => (
+              {[{ slug: undefined, label: d.allStyles }, ...options.styles.map((t) => ({ slug: t.slug, label: tx(t.label) }))].map((t) => (
                 <li key={t.slug ?? "all"}>
                   <Link href={href(s, { style: t.slug })} scroll={false} aria-current={s.style === t.slug ? "true" : undefined} className="ds-menu-item">{t.label}</Link>
                 </li>
@@ -160,11 +177,11 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
             </ul>
           </Pop>
 
-          <Pop label={d.filters} active={filterCount > 0} className="ds-pop-filters" summary={<span>{d.filters}{filterCount ? ` (${filterCount})` : ""}</span>}>
+          {(priced || amenityOptions.length > 0) && <Pop label={d.filters} active={filterCount > 0} className="ds-pop-filters" summary={<span>{d.filters}{filterCount ? ` (${filterCount})` : ""}</span>}>
             <Form key={`filters-${key}`} action="/spaces" className="ds-panel-form">
               <Keep s={s} omit={["amenity", "min", "max"]} />
-              <PriceFields s={s} d={d} range={range} />
-              <fieldset className="ds-checks">
+              {priced && <PriceFields s={s} d={d} range={range} />}
+              {amenityOptions.length > 0 && <fieldset className="ds-checks">
                 <legend className="ds-legend">{d.amenities}</legend>
                 {amenityOptions.map((a) => (
                   <label key={a.slug} className="ds-check">
@@ -172,24 +189,25 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
                     <span>{tx(a.label)}</span>
                   </label>
                 ))}
-              </fieldset>
+              </fieldset>}
               <button type="submit" className="ds-apply">{d.apply}</button>
             </Form>
-          </Pop>
+          </Pop>}
 
-          <Pop label={`${d.sortLabel}: ${sortLabels[s.sort]}`} summary={<><span className="ds-narrow-only">{d.sort}</span><span className="ds-only-wide">{sortLabels[s.sort]}</span></>}>
+          {sorts.length > 1 && <Pop label={`${d.sortLabel}: ${sortLabels[s.sort]}`} summary={<><span className="ds-narrow-only">{d.sort}</span><span className="ds-only-wide">{sortLabels[s.sort]}</span></>}>
             <ul className="ds-menu">
-              {SORTS.map((k) => (
+              {sorts.map((k) => (
                 <li key={k}>
                   <Link href={href(s, { sort: k })} scroll={false} aria-current={s.sort === k ? "true" : undefined} className="ds-menu-item">{sortLabels[k]}</Link>
                 </li>
               ))}
             </ul>
-          </Pop>
+          </Pop>}
         </div>
       </div>
 
-      {(chips.length > 0 || styleLabel) && (
+      {/* With no results, the message below carries the same link. */}
+      {(chips.length > 0 || (styleLabel && spaces.length > 0)) && (
         <ul className="ds-chips">
           {chips.map((c) => (
             <li key={c.label}>
@@ -209,35 +227,11 @@ export async function Discovery({ params, i18n }: { params: Params; i18n: I18n }
         </div>
       ) : (
         <ul aria-label={d.results} className="ds-grid">
-          {spaces.map((space, i) => {
-            const title = tx(space.title);
-            const district = term(space.district);
-            return (
-              <li key={space.id} className="ds-card">
-                <Link href={`/spaces/${space.slug}${keepTrip}`} className="ds-card-link">
-                  <span className="ds-photo">
-                    <Image
-                      src={space.photos[0].url}
-                      alt={tx(space.photos[0].alt)}
-                      fill
-                      preload={i === 0}
-                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                      className="object-cover"
-                    />
-                  </span>
-                  <span className="ds-card-title">{title}</span>
-                  <span className="ds-meta">
-                    <span className="ds-meta-place">
-                      {district && <>{tx(district.label)}<span aria-hidden="true" className="ds-dot">·</span></>}
-                      {fmt(d.upTo, { count: space.capacity })}
-                    </span>
-                    <span className="ds-price-tag">{space.hourlyRate} {d.perHour}</span>
-                  </span>
-                </Link>
-                <FavoriteButton slug={space.slug} label={fmt(d.save, { name: title })} variant="photo" />
-              </li>
-            );
-          })}
+          {spaces.map((space, i) => (
+            <li key={space.id} className="ds-card">
+              <SpaceCard space={space} i18n={i18n} heading="h2" query={keepTrip} preload={i === 0} />
+            </li>
+          ))}
         </ul>
       )}
     </div>

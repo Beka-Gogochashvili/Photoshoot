@@ -13,14 +13,14 @@ function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
     <form action={setLocale} aria-label={label} className="flex items-center">
       {locales.map((l, i) => (
         <span key={l} className="flex items-center">
-          {i > 0 && <span aria-hidden="true" className="px-0.5 text-fg-muted">/</span>}
+          {i > 0 && <span aria-hidden="true" className="text-fg-muted">/</span>}
           <button
             type="submit"
             name="locale"
             value={l}
             lang={l}
             aria-pressed={l === locale}
-            className={`min-h-11 min-w-6 px-0.5 transition-colors ${l === locale ? "text-fg" : "text-fg-muted hover:text-fg"}`}
+            className={`lang-btn min-h-11 px-1 transition-colors ${l === locale ? "text-fg underline decoration-accent underline-offset-[6px]" : "text-fg-muted hover:text-fg"}`}
           >
             {languageNames[l]}
           </button>
@@ -53,20 +53,18 @@ export async function SiteHeader() {
 
   return (
     <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:text-[16px]">
-      <Link href="/" className="site-wordmark font-hero leading-none">
+      <Link href="/" className="site-wordmark inline-flex min-h-11 items-center font-hero leading-none">
         FrameSpot
       </Link>
 
       {/* Spacing in .site-nav (globals.css). The theme switch sits after KA/EN; on phones it is in the menu. */}
-      <nav aria-label={copy.nav.main} className="site-nav hidden items-center lg:flex">
+      <nav aria-label={copy.nav.main} className="site-nav -mr-[11px] hidden items-center lg:flex">
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
             {l.label}
           </Link>
         ))}
-        <span aria-hidden="true" className="nav-sep" />
         {account("nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent")}
-        <span aria-hidden="true" className="nav-sep" />
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
       </nav>
@@ -75,7 +73,7 @@ export async function SiteHeader() {
       <div className="-mr-2 flex items-center lg:hidden">
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
-        <details className="nav-menu">
+        <details data-pop className="nav-menu">
           <summary aria-label={copy.nav.menu} className="flex size-11 cursor-pointer list-none items-center justify-center">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.4">
               <path d="M3 6.5h18M3 12h18M3 17.5h18" />
@@ -83,12 +81,11 @@ export async function SiteHeader() {
           </summary>
           <nav aria-label={copy.nav.main} className="absolute inset-x-0 top-full z-30 flex flex-col border-y border-line bg-bg px-pad py-2 text-base">
             {[...links, { href: "/#search", label: copy.nav.search }].map((l) => (
-              <Link key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line">
+              <Link key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line transition-colors hover:text-accent">
                 {l.label}
               </Link>
             ))}
-            {account("flex min-h-12 w-full items-center border-b border-line text-left")}
-            <ThemeToggle label={copy.nav.theme} withLabel />
+            {account("flex min-h-12 w-full items-center text-left transition-colors hover:text-accent")}
           </nav>
         </details>
       </div>

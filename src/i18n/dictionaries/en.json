@@ -4,12 +4,11 @@
     "description": "Discover and book distinctive spaces for photography, video and creative shoots in Tbilisi, by the hour."
   },
   "nav": {
-    "spaces": "Spaces",
+    "skip": "Skip to content",
     "collections": "Collections",
     "host": "Become a host",
     "signIn": "Sign in",
     "language": "Language",
-    "findSpace": "Find a space",
     "main": "Main",
     "explore": "Explore",
     "hosts": "For hosts",
@@ -17,44 +16,15 @@
     "menu": "Menu",
     "theme": "Light theme"
   },
-  "preview": "Preview · booking not yet live",
+  "preview": "Preview · booking isn't available yet",
   "home": {
-    "styleHeading": "Browse by style",
-    "allLocations": "All locations",
-    "searchHeading": "Find a space",
-    "count": "{count} locations",
-    "countOne": "1 location",
-    "empty": "No locations match these filters yet.",
-    "showAll": "Show all locations",
     "illustrative": "Sample listings. Photos are illustrative, not of these spaces."
   },
   "search": {
-    "style": "Style",
-    "stylePlaceholder": "Any style",
-    "district": "District",
-    "districtPlaceholder": "Anywhere in Tbilisi",
-    "type": "Space type",
-    "typePlaceholder": "Any type",
-    "date": "Date",
-    "guests": "People",
-    "submit": "Search",
-    "allStyles": "All styles",
-    "filters": "Filters",
-    "priceMax": "Max price per hour",
-    "amenities": "Amenities",
     "instantOnly": "Instant book only",
-    "apply": "Apply filters",
-    "reset": "Reset",
-    "results": "{count} spaces",
-    "resultsOne": "1 space",
-    "noResults": "No spaces match these filters yet. Try removing a filter.",
-    "heading": "Spaces in Tbilisi",
-    "availabilityNote": "Availability isn't checked yet.",
-    "anyDistrict": "Any district"
+    "availabilityNote": "Availability isn't checked yet."
   },
   "card": {
-    "perHour": "₾ / hour",
-    "upTo": "up to {count} people",
     "packageFrom": "Package from {price} ₾",
     "instant": "Instant book"
   },
@@ -89,7 +59,7 @@
     "total": "Total",
     "instant": "Book instantly",
     "request": "Request to book",
-    "notLive": "Booking opens in an upcoming release.",
+    "notLive": "Booking isn't available yet.",
     "requestNote": "The host replies within 24 hours. You are only charged once accepted."
   },
   "policies": {
@@ -98,22 +68,16 @@
     "strict": "Strict · 50% refund up to 7 days before, none after"
   },
   "footer": {
-    "tagline": "Spaces for photography, video and creative productions in Georgia.",
     "explore": "Explore",
     "hosts": "For hosts",
-    "company": "FrameSpot",
-    "about": "About",
     "terms": "Terms",
     "privacy": "Privacy",
-    "contact": "Contact",
-    "rights": "Preview version. Booking is not live yet.",
     "nav": "Footer"
   },
   "landing": {
     "heroTop": "Find your",
     "heroBottom": "next frame.",
     "heroSub": "Photography and film locations in Tbilisi.",
-    "explore": "Explore spaces",
     "search": {
       "label": "Search spaces",
       "location": "Location",
@@ -122,23 +86,20 @@
       "selectDate": "Any date",
       "type": "Space type",
       "anyType": "Any space",
-      "guests": "Guests",
-      "anyGuests": "Any",
       "guestOne": "1 guest",
       "guestMany": "{count} guests",
       "submit": "Find spaces"
     },
     "atmosphere": "Explore by atmosphere",
     "atmospheres": {
-      "oldTbilisi": "Old Tbilisi",
-      "daylight": "Daylight studios",
-      "modernist": "Modernist",
-      "botanical": "Botanical"
+      "luxury": "Grand interiors",
+      "vintage": "Vintage",
+      "botanical": "Botanical",
+      "industrial": "Industrial"
     },
     "discover": "Spaces to discover",
-    "discoverSub": "Unique photo and video shoot spaces across Tbilisi, by the hour.",
-    "save": "Save {name}",
-    "perHour": "₾/h",
+    "discoverSub": "Spaces for photo and video shoots in Tbilisi, by the hour.",
+    "exploreAll": "Explore all {count} spaces",
     "plan": "Plan your shoot",
     "viewSpace": "View space",
     "selectDate": "Select date",
@@ -188,17 +149,16 @@
       },
       {
         "title": "Choose your time",
-        "body": "Select the date, time and duration that fit your shoot."
+        "body": "Set the date, start time and duration."
       },
       {
         "title": "Request a booking",
-        "body": "Send a request to the host and get a confirmation."
+        "body": "When booking opens, send the host a request and wait for confirmation."
       }
     ],
     "hostTitle": "Own a remarkable space?",
-    "hostBody": "Turn your location into a creative destination for photographers and filmmakers.",
-    "hostCta": "List your space",
-    "photoNote": "Illustrative photos",
+    "hostBody": "Rent it by the hour for photo and film shoots. Listing isn't open yet.",
+    "hostCta": "For hosts",
     "slides": {
       "label": "Featured photographs",
       "prev": "Previous photograph",
@@ -208,52 +168,43 @@
       "play": "Play slideshow",
       "note": "Preview · illustrative photos",
       "alts": [
-        "Historic drawing room with a marble fireplace and gilded frames",
-        "Photo studio with a paper backdrop and a large softbox",
-        "Industrial hall with a vaulted roof and whitewashed brick walls",
-        "Garden terrace of a modern house with an autumn maple"
-      ]
+        "A fashion shoot in a studio: a photographer aims at a model in a long silver dress in front of a white backdrop",
+        "An empty photo studio with a brown paper backdrop between two glowing softboxes",
+        "A palace room at Queluz: sunlight through tall French windows falls on a chequered marble floor, beside a crystal chandelier",
+        "A loft living room with large grid windows, white brick walls, plants and a brown leather sofa"
+      ],
+      "photoBy": "Photo:"
     },
     "collections": {
-      "label": "Collections",
-      "historic": {
-        "title": "Historic interiors",
-        "body": "Characterful Georgian apartments with timeless charm."
-      },
-      "daylight": {
-        "title": "Daylight studios",
-        "body": "Versatile, light-filled spaces for creative productions."
-      },
-      "garden": {
-        "title": "Garden spaces",
-        "body": "Secluded courtyards and leafy exteriors in the heart of Tbilisi."
-      }
+      "label": "Collections"
     },
     "cards": {
-      "label": "Featured",
       "items": [
         {
-          "label": "Collection",
-          "title": "Historic apartments",
-          "body": "Period interiors with high ceilings."
+          "title": "Historic interiors",
+          "body": "Palaces, libraries and grand foyers."
         },
         {
-          "label": "Collection",
-          "title": "Old Tbilisi",
-          "body": "Spaces with a sense of history."
+          "title": "Glasshouses & gardens",
+          "body": "Palm houses, courtyards and gardens."
         },
         {
-          "label": "Collection",
-          "title": "Daylight studios",
-          "body": "Quiet spaces for creative work."
+          "title": "Industrial halls",
+          "body": "Power stations and turbine halls."
         }
       ]
     }
   },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page may have moved, or the address may be wrong."
+  },
   "soon": {
-    "title": "Coming soon",
-    "body": "This page is on its way. Accounts, hosting and booking open in an upcoming release.",
-    "back": "Back to home"
+    "body": "This page isn't ready yet.",
+    "back": "Back to home",
+    "hosts": "Hosts will list a space here, set its price and hours, and answer booking requests. Listing isn't open yet.",
+    "terms": "The terms aren't published yet. They will appear on this page.",
+    "privacy": "The privacy policy isn't published yet. It will appear on this page."
   },
   "discover": {
     "title": "Spaces in Tbilisi",
@@ -263,7 +214,7 @@
     "date": "Date",
     "anyDate": "Any date",
     "type": "Space type",
-    "anyType": "Any space type",
+    "anyType": "Any space",
     "guests": "Guests",
     "anyGuests": "Any number of guests",
     "guestOne": "1 guest",
@@ -273,14 +224,14 @@
     "results": "Spaces",
     "count": "{count} spaces",
     "countOne": "1 space",
-    "notice": "Preview: booking and live availability aren't available yet.",
+    "notice": "Preview: booking isn't available yet, and availability isn't checked.",
     "priceLegend": "Hourly price, GEL",
     "min": "Min",
     "max": "Max",
     "apply": "Apply",
     "filters": "Filters",
     "amenities": "Amenities",
-    "clearAll": "Clear all",
+    "clearAll": "Clear filters",
     "sort": "Sort",
     "sortLabel": "Sort by",
     "sortRecommended": "Recommended",
@@ -289,11 +240,12 @@
     "perHour": "GEL / hour",
     "upTo": "Up to {count} guests",
     "save": "Save {name} on this device",
-    "empty": "No spaces match these filters.",
+    "empty": "No spaces match this search. Try fewer filters.",
     "style": "Style",
     "remove": "Remove filter: {name}",
-    "summaryType": "All types",
-    "summaryGuests": "Any guests"
+    "summaryGuests": "Any guests",
+    "photoOne": "1 photo",
+    "photoMany": "{count} photos"
   },
   "detail": {
     "perHour": "GEL / hour",
@@ -302,9 +254,7 @@
     "photoOf": "Photo {n} of {total}",
     "prev": "Previous photo",
     "next": "Next photo",
-    "viewAll": "View all photos",
-    "gallery": "The gallery",
-    "viewGallery": "View full gallery",
+    "gallery": "Gallery",
     "openPhoto": "Open photo: {name}",
     "close": "Close",
     "illustrative": "Illustrative sample photos, not of a real bookable space.",
@@ -317,9 +267,9 @@
     "datePlaceholder": "DD/MM/YY",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
-    "invalid": "Enter the date as DD/MM/YY.",
-    "noSuchDate": "That date doesn't exist.",
-    "past": "Past dates can't be booked.",
+    "invalid": "Enter the date as DD/MM/YY, for example 05/03/27.",
+    "noSuchDate": "That date doesn't exist. Check the day and month.",
+    "past": "That date has passed. Choose today or later.",
     "tooFar": "Choose a date within the next 12 months.",
     "start": "Start time",
     "duration": "Duration",
@@ -332,10 +282,10 @@
     "more": "Increase {what}",
     "total": "Estimated total",
     "request": "Request to book",
-    "demo": "Demo · availability not checked",
+    "demo": "Demo · availability isn't checked",
     "chooseTime": "Choose a start time first.",
     "selection": "{day} {date}, {time}, {hours}, {guests}",
-    "notLive": "Requests can't be sent yet: booking opens in a later release.",
+    "notLive": "Nothing was sent: booking isn't available yet.",
     "weekdays": [
       "Monday",
       "Tuesday",
@@ -344,7 +294,8 @@
       "Friday",
       "Saturday",
       "Sunday"
-    ]
+    ],
+    "viewAllCount": "View all {count} photos"
   },
   "calendar": {
     "prevMonth": "Previous month",
@@ -358,7 +309,7 @@
     "endTime": "End time",
     "clear": "Clear",
     "done": "Done",
-    "endAfterStart": "End time must be later than the start time."
+    "endAfterStart": "Choose an end time later than the start."
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -377,11 +328,41 @@
     "signOut": "Sign out",
     "account": "Account",
     "errors": {
-      "input": "Check your name and email address.",
-      "weak": "Use a password of at least 8 characters.",
-      "exists": "An account with this email already exists. Sign in instead.",
-      "credentials": "Wrong email or password.",
-      "failed": "Something went wrong. Please try again."
+      "input": "Enter your name and a valid email address.",
+      "weak": "Use a password of 8 to 128 characters.",
+      "exists": "This email already has an account. Sign in instead.",
+      "credentials": "The email or password is incorrect.",
+      "failed": "That didn't work because of a problem on our side. Try again in a moment."
     }
+  },
+  "demo": {
+    "notice": "Demo listings: real places in other countries. They can't be booked.",
+    "sub": "Demo listings of real places in other countries. They aren't FrameSpot spaces and can't be booked.",
+    "summary": "{type} in {place}. A demo listing of a real place: it isn't a FrameSpot space and can't be booked here.",
+    "photoAlt": "{name}, photo {n} of {total}",
+    "credits": "Photo credits",
+    "creditsNote": "Photographs from Wikimedia Commons, resized and converted to WebP with no other edits. Reuse follows each photo's license.",
+    "source": "Source",
+    "types": {
+      "Historic villa": "Historic villa",
+      "Industrial architecture": "Industrial architecture",
+      "Historic castle": "Historic castle",
+      "Historic palace": "Historic palace",
+      "Historic library": "Historic library",
+      "Garden": "Garden",
+      "Japanese garden": "Japanese garden",
+      "Glasshouse": "Glasshouse",
+      "Courtyard": "Courtyard",
+      "Historic opera house": "Historic opera house",
+      "Historic mansion": "Historic mansion",
+      "Concert hall": "Concert hall",
+      "Historic house": "Historic house",
+      "Industrial hall": "Industrial hall"
+    },
+    "short": "Demo",
+    "anyLocation": "Any location",
+    "discoverTitle": "Discover spaces",
+    "rate": "Demo rate",
+    "bookingPreview": "Demo only: the price, times and guest limit are examples. Nothing is reserved or charged."
   }
 }

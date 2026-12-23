@@ -1,25 +1,42 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
 import { fmt } from "@/i18n/format";
 
-export type ShowcasePhoto = { url: string; alt: string; caption?: string };
+export type ShowcasePhoto = { url: string; alt: string; caption?: string; focus?: string };
 type Copy = {
-  photos: string; photoOf: string; prev: string; next: string; viewAll: string; gallery: string;
-  viewGallery: string; openPhoto: string; close: string;
+  photos: string; photoOf: string; prev: string; next: string; gallery: string;
+  viewAllCount: string; openPhoto: string; close: string;
 };
 
 const Chevron = ({ dir }: { dir: "prev" | "next" }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className="sd-chev-icon" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" viewBox="0 0 24 24" className="sd-chev-icon" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d={dir === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
   </svg>
 );
-const ArrowSmall = () => (
-  <svg aria-hidden="true" viewBox="0 0 14 10" className="sd-link-arrow" fill="none" stroke="currentColor" strokeWidth="1.2">
-    <path d="M0 5h12.5M8.5 1l4 4-4 4" />
+
+/** Thin diagonal arrow for the gallery's "view all" action. */
+const ArrowOut = () => (
+  <svg aria-hidden="true" viewBox="0 0 12 12" className="sd-link-arrow sd-arrow-out" fill="none" stroke="currentColor" strokeWidth="1.1">
+    <path d="M2 10 10 2M4 2h6v6" />
   </svg>
 );
+
+/** Rendered widths of the preview tiles (the mosaic is the content width; one column below 768px). */
+const SHOT_SIZES = { lead: "(min-width: 768px) 58vw, 92vw", wide: "(min-width: 768px) 36vw, 92vw", small: "(min-width: 768px) 18vw, 46vw" };
+/** The carousel photo. The side glimpses switch to the same width once the visitor points at, focuses or touches the carousel, so the next photo is already there when it slides in. */
+const STAGE_SIZES = "(min-width: 1024px) 81vw, 88vw";
+type ShotKind = keyof typeof SHOT_SIZES;
+
+/** One gallery preview tile: opens the photo viewer at its photo. */
+function Shot({ photo, kind, label, onOpen }: { photo: ShowcasePhoto; kind: ShotKind; label: string; onOpen: (from: HTMLElement) => void }) {
+  return (
+    <button type="button" onClick={(e) => onOpen(e.currentTarget)} aria-label={label} className={`sd-shot sd-shot-${kind}`}>
+      <Image src={photo.url} alt="" fill sizes={SHOT_SIZES[kind]} className="object-cover" style={photo.focus ? { objectPosition: photo.focus } : undefined} />
+    </button>
+  );
+}
 
 /** Horizontal swipe (pointer) and trackpad (wheel) gestures that step a carousel; vertical scrolling is left alone. */
 function useSwipe(step: (s: 1 | -1) => void) {
@@ -51,8 +68,8 @@ function useSwipe(step: (s: 1 | -1) => void) {
 /** Filmstrip curve: how far a frame leans toward the photo, as a share of its width, at 0, 1, 2 and 3+ frames from the strip's centre. */
 const CURVE = [0.22, 0.11, 0.045, 0];
 const curveAt = (d: number) => (d >= 3 ? 0 : CURVE[Math.floor(d)] + (CURVE[Math.floor(d) + 1] - CURVE[Math.floor(d)]) * (d % 1));
-/** The strip runs down the side from tablet up and along the bottom on phones (matches the CSS breakpoint). */
-const filmVertical = () => matchMedia("(min-width: 768px)").matches;
+/** The strip runs down the side from tablet up, and on phones held sideways; along the bottom on upright phones (matches the CSS). */
+const filmVertical = () => matchMedia("(min-width: 768px), (orientation: landscape) and (max-height: 500px)").matches;
 
 const arrowKeys = (e: KeyboardEvent, step: (s: 1 | -1) => void) => {
   if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
@@ -60,7 +77,7 @@ const arrowKeys = (e: KeyboardEvent, step: (s: 1 | -1) => void) => {
 };
 
 /**
- * Detail page media: panoramic carousel with side glimpses, the portrait gallery row,
+ * Detail page media: panoramic carousel with side glimpses, the golden-ratio gallery preview,
  * and one lightbox both open. Works with however many photos the listing has.
  */
 export function SpaceShowcase({ name, place, photos, gallery, price, capacity, summary, note, copy }: {
@@ -68,7 +85,7 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
   /** "District, City" under the photo in the viewer. */
   place: string;
   photos: ShowcasePhoto[];
-  /** Indexes into `photos` for the gallery row (up to four, never padded). */
+  /** Indexes into `photos` for the gallery preview: lead, wide, then two small (up to four, never padded). */
   gallery: number[];
   price: string;
   capacity: string;
@@ -80,6 +97,7 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<"next" | "prev" | null>(null);
   const [box, setBox] = useState<number | null>(null);
+  const [warm, setWarm] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -128,7 +146,12 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
     s.addEventListener("scroll", curve, { passive: true });
     s.addEventListener("wheel", stop, { passive: true });
     s.addEventListener("touchstart", stop, { passive: true });
-    const ro = new ResizeObserver(curve);
+    // Turning the phone swaps the strip between bottom and side: bring the current frame back to its centre.
+    const ro = new ResizeObserver(() => {
+      curve(); // first drop the lean of the old direction, which would offset the centre
+      if (!st.raf) s.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      curve();
+    });
     ro.observe(s);
     return () => {
       stop();
@@ -176,7 +199,7 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
       aria-hidden="true"
       onClick={(e) => { if (!carousel.wasSwipe(e.detail)) go(role === "next" ? 1 : -1); }}
     >
-      <Image src={photos[i].url} alt="" fill sizes="12vw" className="object-cover" />
+      <Image src={photos[i].url} alt="" fill sizes={warm ? STAGE_SIZES : "12vw"} className="object-cover" />
     </div>
   );
 
@@ -189,6 +212,8 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
         tabIndex={0}
         onKeyDown={(e) => arrowKeys(e, go)}
         {...carousel.handlers}
+        onPointerEnter={() => setWarm(true)}
+        onFocus={() => setWarm(true)}
         className="sd-carousel"
       >
         <div key={index} className="sd-track" data-dir={dir ?? undefined}>
@@ -200,10 +225,8 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
               onClick={(e) => { if (!carousel.wasSwipe(e.detail)) open(index, e.currentTarget); }}
               className="sd-slide-open"
             >
-              <Image src={photos[index].url} alt={photos[index].alt} fill preload={index === 0} sizes="(min-width: 1024px) 81vw, 88vw" className="object-cover" />
+              <Image src={photos[index].url} alt={photos[index].alt} fill preload={index === 0} fetchPriority="high" sizes={STAGE_SIZES} className="object-cover" />
             </button>
-            <p className="sd-on-photo sd-on-photo-l">{price}</p>
-            <p className="sd-on-photo sd-on-photo-r">{capacity}</p>
           </div>
           {total > 1 && peek(wrap(index + 1), "next")}
         </div>
@@ -216,38 +239,38 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
       </div>
 
       <div className="sd-under">
-        {total > 1 && (
-          <p className="sd-counter" aria-live="polite" aria-label={fmt(copy.photoOf, { n: index + 1, total })}>{index + 1} / {total}</p>
-        )}
-        <div className="sd-desc-row">
-          <div>
-            <p className="sd-desc">{summary}</p>
-            {note && <p className="sd-note">{note}</p>}
-          </div>
-          <button type="button" onClick={(e) => open(index, e.currentTarget)} className="sd-link">
-            {copy.viewAll}<ArrowSmall />
-          </button>
+        <div className="sd-caption">
+          <p>{price}</p>
+          {total > 1 ? (
+            <p className="sd-counter" aria-live="polite" aria-label={fmt(copy.photoOf, { n: index + 1, total })}>{index + 1} / {total}</p>
+          ) : <span />}
+          <p>{capacity}</p>
         </div>
+        <p className="sd-desc">{summary}</p>
+        {note && <p className="sd-note">{note}</p>}
       </div>
 
       {gallery.length > 0 && (
         <section aria-labelledby="sd-gallery-title" className="sd-gallery">
-          <h2 id="sd-gallery-title" className="sd-h2">{copy.gallery}</h2>
-          <PortraitRow copy={copy}>
-            {gallery.map((i) => (
-              <li key={photos[i].url}>
-                <button type="button" onClick={(e) => open(i, e.currentTarget)} aria-label={fmt(copy.openPhoto, { name: photos[i].caption ?? photos[i].alt })} className="sd-portrait">
-                  <span className="sd-portrait-img">
-                    <Image src={photos[i].url} alt={photos[i].alt} fill sizes="(min-width: 1024px) 23vw, 62vw" className="object-cover" />
-                  </span>
-                  {photos[i].caption && <span className="sd-caption">{photos[i].caption}</span>}
-                </button>
-              </li>
+          <div className="sd-gallery-head">
+            <h2 id="sd-gallery-title" className="sd-h2">{copy.gallery}</h2>
+            <button type="button" onClick={(e) => open(0, e.currentTarget)} className="sd-link sd-gallery-all">
+              {fmt(copy.viewAllCount, { count: total })}<ArrowOut />
+            </button>
+          </div>
+          {/* Golden-ratio mosaic: the lead photo (61.8%) beside a column of a wide photo over two details (38.2%). */}
+          <div className="sd-mosaic" data-count={gallery.length}>
+            {gallery.map((i, n) => n === 0 && (
+              <Shot key={photos[i].url} photo={photos[i]} kind="lead" label={fmt(copy.openPhoto, { name: photos[i].caption ?? photos[i].alt })} onOpen={(el) => open(i, el)} />
             ))}
-          </PortraitRow>
-          <button type="button" onClick={(e) => open(gallery[0] ?? 0, e.currentTarget)} className="sd-link sd-link-end">
-            {copy.viewGallery}<ArrowSmall />
-          </button>
+            {gallery.length > 1 && (
+              <div className="sd-mosaic-side">
+                {gallery.map((i, n) => n > 0 && (
+                  <Shot key={photos[i].url} photo={photos[i]} kind={n === 1 ? "wide" : "small"} label={fmt(copy.openPhoto, { name: photos[i].caption ?? photos[i].alt })} onOpen={(el) => open(i, el)} />
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -309,34 +332,5 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
         )}
       </dialog>
     </>
-  );
-}
-
-/** The portrait row. On narrow screens it scrolls sideways; chevrons appear only while it overflows. */
-function PortraitRow({ copy, children }: { copy: Copy; children: ReactNode }) {
-  const row = useRef<HTMLUListElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: true });
-  useEffect(() => {
-    const r = row.current;
-    if (!r) return;
-    const measure = () => setEdges({ start: r.scrollLeft < 4, end: r.scrollLeft + r.clientWidth > r.scrollWidth - 4 });
-    measure();
-    r.addEventListener("scroll", measure, { passive: true });
-    const ro = new ResizeObserver(measure);
-    ro.observe(r);
-    return () => { r.removeEventListener("scroll", measure); ro.disconnect(); };
-  }, []);
-  const by = (s: 1 | -1) => {
-    const r = row.current;
-    const item = r?.querySelector("li");
-    if (!r || !item) return;
-    r.scrollBy({ left: s * (item.clientWidth + 8), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  return (
-    <div className="sd-portraits-wrap">
-      <ul ref={row} className="sd-portraits">{children}</ul>
-      {!edges.start && <button type="button" aria-label={copy.prev} onClick={() => by(-1)} className="sd-chev sd-row-prev"><Chevron dir="prev" /></button>}
-      {!edges.end && <button type="button" aria-label={copy.next} onClick={() => by(1)} className="sd-chev sd-row-next"><Chevron dir="next" /></button>}
-    </div>
   );
 }

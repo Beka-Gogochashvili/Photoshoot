@@ -12,7 +12,7 @@ export async function AuthPage({ mode, searchParams }: { mode: "sign-in" | "sign
   const a = copy.auth;
   return (
     <section className="flex min-h-[70vh] flex-col items-start justify-center bg-bg px-pad py-16 text-fg md:py-20">
-      <h1 className="font-editorial t-lg">{mode === "sign-up" ? a.signUpTitle : a.signInTitle}</h1>
+      <h1 className="t-section">{mode === "sign-up" ? a.signUpTitle : a.signInTitle}</h1>
       <AuthForm mode={mode} copy={a} next={next} />
     </section>
   );

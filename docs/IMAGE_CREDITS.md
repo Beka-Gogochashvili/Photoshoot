@@ -2,18 +2,44 @@
 
 All photos are **illustrative stock images**, used under the [Unsplash License](https://unsplash.com/license) (free commercial use; credited here anyway). Listing photos are not photos of the FrameSpot sample spaces. Files are WebP, max 2000px. Machine-readable list for listings: `src/modules/spaces/photos.json`.
 
-## Home hero slideshow (Fullscreen V4, Pexels License)
+## Home hero slideshow (Pexels License)
 
-Licensed stock photos from the Fullscreen Hero V4 pack, under the [Pexels License](https://www.pexels.com/license/). The license does not certify property releases. These are illustrative, not FrameSpot listings or Tbilisi venues. The hero notice says so ("Preview · illustrative photos"). The pack's Highclere Castle reference image (© Paul Highnam / Country Life) has no publishing rights. It is not in this repository. For local design review only, put it at `public/images/hero/reference/highclere.webp` (gitignored) and set `HERO_REFERENCE_PHOTO=1` in `.env.local` to show it as slide 1. Do not deploy with that flag until rights are cleared.
+Under the [Pexels License](https://www.pexels.com/license/), set in `src/components/hero.tsx`. Illustrative: the people and places shown don't endorse FrameSpot and can't be booked through it. The hero notice says "Preview · illustrative photos", and the credit line under it names the photographer (linked to the photo's Pexels page) and the license of the photo on screen.
+
+The unmodified originals and their credits file are in `assets/hero-originals/` (not served). `node scripts/hero-images.mjs` cuts and resizes them into `public/images/hero/v5/`; no retouching, sharpening or enlarging.
+
+| Slide | Original | Size | Photographer | Source |
+|---|---|---|---|---|
+| 1 | `01-B1-Fashion-Photoshoot.jpg` | 6720 × 4480 | Ron Lach | https://www.pexels.com/photo/a-model-posing-for-a-photoshoot-7778897/ |
+| 2 | `02-B2-Mocha-Studio.jpg` | 6000 × 4000 | Israyosoy S. | https://www.pexels.com/photo/professional-photography-studio-setup-with-lighting-30332804/ |
+| 3 | `03-A2-Queluz-Palace.jpg` | 6240 × 4160 | Chirill Ceban | https://www.pexels.com/photo/a-palace-interior-27043591/ |
+| 4 | `04-F06-Vintage-Loft.jpg` | 6240 × 4160 | Wendy Wei | https://www.pexels.com/photo/view-of-a-loft-style-living-room-with-a-brown-leather-sofa-20337840/ |
+
+## Earlier hero slideshow (demo dataset, Wikimedia Commons, no longer in the hero)
+
+These photos still appear in their listings (see "Demo locations" below and `docs/demo-photo-credits.csv`).
+
+| Slide | File | Author | License |
+|---|---|---|---|
+| 1 | `/images/demo/royal-pavilion/01.webp` | Benjamin Smith | CC BY-SA 4.0 |
+| 2 | `/images/demo/tate/01.webp` | TwoWings | Public domain |
+| 3 | `/images/demo/peabody/01.webp` | Bestbudbrian | CC BY-SA 4.0 |
+| 4 | `/images/demo/casa-loma/09.webp` | Dillan Payne | CC BY-SA 4.0 |
+
+## Earlier hero slideshow (Fullscreen V4, Pexels License, no longer shown)
+
+Removed from the project on 2026-12-23 (still in git history, commit `6e53773`); credits kept as a record. Under the [Pexels License](https://www.pexels.com/license/), which does not certify property releases. The pack's Highclere Castle reference image (© Paul Highnam / Country Life) has no publishing rights and is not in this repository. The `HERO_REFERENCE_PHOTO` switch that showed it locally was removed with this change.
 
 | File | Photographer | Source |
 |---|---|---|
-| `/images/hero/v4-historic-interior.webp` (slide 1) | Michael D Beckwith | https://www.pexels.com/photo/elegant-historical-english-drawing-room-interior-36098864/ |
-| `/images/hero/v4-photo-studio.webp` (slide 2) | Kunno Jayson | https://www.pexels.com/photo/studio-ready-for-a-photoshoot-6989087/ |
-| `/images/hero/v4-industrial-space.webp` (slide 3) | Wang Qihang | https://www.pexels.com/photo/industrial-warehouse-interior-in-beijing-china-40505578/ |
-| `/images/hero/v4-garden-terrace.webp` (slide 4) | Max Vakhtbovych | https://www.pexels.com/photo/backyard-of-modern-cottage-with-terrace-7061672/ |
+| `/images/hero/v4-historic-interior.webp` | Michael D Beckwith | https://www.pexels.com/photo/elegant-historical-english-drawing-room-interior-36098864/ |
+| `/images/hero/v4-photo-studio.webp` | Kunno Jayson | https://www.pexels.com/photo/studio-ready-for-a-photoshoot-6989087/ |
+| `/images/hero/v4-industrial-space.webp` | Wang Qihang | https://www.pexels.com/photo/industrial-warehouse-interior-in-beijing-china-40505578/ |
+| `/images/hero/v4-garden-terrace.webp` | Max Vakhtbovych | https://www.pexels.com/photo/backyard-of-modern-cottage-with-terrace-7061672/ |
 
 ## Earlier home hero (supplied by the FrameSpot team)
+
+Removed from the project on 2026-12-23 (still in git history, commit `6e53773`); kept here as a record.
 
 Supplied with the approved hero design, for the hero slideshow, the three collection cards and the stone frame. Illustrative category images, not photographs of listed spaces.
 
@@ -29,8 +55,8 @@ Supplied with the approved hero design, for the hero slideshow, the three collec
 
 | File | Photographer | Source |
 |---|---|---|
-| `/images/site/tbilisi-staircase.webp` (previous hero, no longer used) | Elisa Ciuffarella | https://unsplash.com/photos/kLDwiCSVwUk |
-| `/images/site/balcony.webp` (atmosphere tile, Old Tbilisi) | m c | https://unsplash.com/photos/sw_bHZf7b-A |
+| `/images/site/tbilisi-staircase.webp` (previous hero, removed 2026-12-23) | Elisa Ciuffarella | https://unsplash.com/photos/kLDwiCSVwUk |
+| `/images/site/balcony.webp` (old atmosphere tile, removed 2026-12-23) | m c | https://unsplash.com/photos/sw_bHZf7b-A |
 | `/images/site/staircase-lanterns.webp` (booking background) | Stuart Jenkins | https://unsplash.com/photos/wlLA3KIJyRc |
 | `/images/site/courtyard.webp` (host section) | Ameer Albahouth | https://unsplash.com/photos/TfqBPIrJkz0 |
 
@@ -79,3 +105,9 @@ Supplied with the approved hero design, for the hero slideshow, the three collec
 | `/images/spaces/boutique-hotel-suite-avlabari/3.webp` | ilpadre | https://unsplash.com/photos/MCnKRqMb9bE |
 | `/images/spaces/boutique-hotel-suite-avlabari/4.webp` | Oleg | https://unsplash.com/photos/8tTatYH29DU |
 | `/images/spaces/boutique-hotel-suite-avlabari/5.webp` | Glenna Haug | https://unsplash.com/photos/t89kCbehAXs |
+
+## Illustrative demo locations (FrameSpot Licensed Gallery Pack)
+
+150 photographs of 15 real places, from Wikimedia Commons, in `public/images/demo/<slug>/01–10.webp` (01 is the cover). Licenses: CC BY-SA 2.0/3.0/4.0, CC BY 2.0/3.0/4.0, CC0 and public domain, recorded per photo with author, license link, source page and original URL in `src/modules/demo/locations.json` (the pack's file, with the National Botanical Garden of Georgia removed on 2026-12-23) and `docs/demo-photo-credits.csv`. Changes: resized if needed and converted to WebP, no aesthetic edits; CC BY-SA adaptations stay under their share-alike license.
+
+Each demo page (`/spaces/demo/<slug>`) lists every photo's title, author, license and source under "Photo credits". These are real places shown as illustrations, not FrameSpot listings: the photo licenses give no venue rental permission, and booking is disabled. They are kept out of MongoDB and out of the bookable search.

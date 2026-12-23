@@ -2,7 +2,7 @@
 
 import Form from "next/form";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { DateField } from "@/components/date-field";
 
 type Option = { value: string; label: string };
@@ -17,12 +17,12 @@ const Chevron = () => (
   </svg>
 );
 
-function Select({ label, name, value, options }: { label: string; name: string; value: string; options: Option[] }) {
+function Select({ label, name, value, options, disabled }: { label: string; name: string; value: string; options: Option[]; disabled?: boolean }) {
   return (
     <label className="ds-field">
       <span className="sr-only">{label}</span>
       <span className="ds-value-row">
-        <select name={name} defaultValue={value} className="ds-value">
+        <select name={name} defaultValue={value} disabled={disabled} className="ds-value">
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <Chevron />
@@ -42,7 +42,8 @@ export function DiscoverySearch({ labels, summary, district, type, guests, date,
   summary: [string, string];
   district: { value: string; options: Option[] };
   type: { value: string; options: Option[] };
-  guests: { value: string; options: Option[] };
+  /** `disabled` when listings carry no capacity (demo listings): kept in place, not applied. */
+  guests: { value: string; options: Option[]; disabled?: boolean };
   date?: string;
   hidden: [string, string][];
   noteId: string;
@@ -76,8 +77,8 @@ export function DiscoverySearch({ labels, summary, district, type, guests, date,
   );
 }
 
-/** Small disclosure menus (`details[data-pop]`): close on outside click, Escape, and after the URL changes. */
-export function PopoverDismiss({ children }: { children?: ReactNode }) {
+/** Disclosure menus on every page (`details[data-pop]`): close on outside click, Escape, a link inside, and after the URL changes. */
+export function PopoverDismiss() {
   const query = useSearchParams().toString();
   useEffect(() => {
     document.querySelectorAll<HTMLDetailsElement>("details[data-pop][open]").forEach((d) => (d.open = false));
@@ -85,7 +86,7 @@ export function PopoverDismiss({ children }: { children?: ReactNode }) {
   useEffect(() => {
     const close = (keep?: Node | null) =>
       document.querySelectorAll<HTMLDetailsElement>("details[data-pop][open]").forEach((d) => {
-        if (!keep || !d.contains(keep)) d.open = false;
+        if (!keep || !d.contains(keep) || (keep as Element).closest?.("a")) d.open = false;
       });
     const onClick = (e: MouseEvent) => close(e.target as Node);
     const onKey = (e: KeyboardEvent) => {
@@ -112,5 +113,5 @@ export function PopoverDismiss({ children }: { children?: ReactNode }) {
     document.addEventListener("toggle", onToggle, true);
     return () => document.removeEventListener("toggle", onToggle, true);
   }, []);
-  return children ?? null;
+  return null;
 }

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function Page() {
   return (
     <Suspense>
-      <ComingSoon title={(copy) => copy.footer.privacy} />
+      <ComingSoon title={(copy) => copy.footer.privacy} body={(copy) => copy.soon.privacy} />
     </Suspense>
   );
 }

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "For hosts" };
 export default function Page() {
   return (
     <Suspense>
-      <ComingSoon title={(copy) => copy.footer.hosts} />
+      <ComingSoon title={(copy) => copy.footer.hosts} body={(copy) => copy.soon.hosts} />
     </Suspense>
   );
 }
