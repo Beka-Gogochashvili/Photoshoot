@@ -190,13 +190,13 @@ export function SpaceBooking({ today, nowHour, initialDate, initialStart, initia
       </div>
 
       <div className="sd-steppers">
-        <Stepper label={copy.duration} value={hours} display={hoursText} min={minHours} max={MAX_HOURS} onChange={setHours} copy={copy} />
-        <Stepper label={copy.guests} value={guests} display={String(guests)} min={1} max={capacity} onChange={setGuests} copy={copy} />
+        <Stepper label={copy.duration} value={hours} display={hoursText} min={minHours} max={MAX_HOURS} onChange={(v) => { setHours(v); setStatus(""); }} copy={copy} />
+        <Stepper label={copy.guests} value={guests} display={String(guests)} min={1} max={capacity} onChange={(v) => { setGuests(v); setStatus(""); }} copy={copy} />
       </div>
 
       <div className="sd-book-foot">
         <div>
-          <p className="sd-label sd-total-label">{copy.total}</p>
+          <p className="sd-label">{copy.total}</p>
           <p className="sd-total" aria-live="polite">{hourlyRate * hours} {currency}</p>
         </div>
         <div className="sd-cta-wrap">

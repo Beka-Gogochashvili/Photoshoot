@@ -75,9 +75,7 @@
     "nav": "Footer"
   },
   "landing": {
-    "heroTop": "Find your",
-    "heroBottom": "next frame.",
-    "heroSub": "Photography and film locations in Tbilisi.",
+    "heroTitle": "Find a space for your photoshoot",
     "search": {
       "label": "Search spaces",
       "location": "Location",
@@ -90,16 +88,28 @@
       "guestMany": "{count} guests",
       "submit": "Find spaces"
     },
-    "atmosphere": "Explore by atmosphere",
+    "atmosphere": {
+      "label": "Explore by atmosphere",
+      "gallery": "Atmospheres. Use the left and right arrow keys.",
+      "prev": "Previous atmosphere",
+      "next": "Next atmosphere",
+      "position": "{n} / {total}: {title}",
+      "explore": "Explore spaces"
+    },
     "atmospheres": {
       "luxury": "Grand interiors",
       "vintage": "Vintage",
       "botanical": "Botanical",
       "industrial": "Industrial"
     },
-    "discover": "Spaces to discover",
-    "discoverSub": "Spaces for photo and video shoots in Tbilisi, by the hour.",
-    "exploreAll": "Explore all {count} spaces",
+    "explore": {
+      "title": "Featured spaces",
+      "all": "Explore all spaces",
+      "stack": "Featured spaces. Focus a card for its details, activate it to see its main photo.",
+      "list": "Choose a space",
+      "preview": "Preview photo: {name}",
+      "space": "Explore space"
+    },
     "plan": "Plan your shoot",
     "viewSpace": "View space",
     "selectDate": "Select date",
@@ -176,22 +186,19 @@
       "photoBy": "Photo:"
     },
     "collections": {
-      "label": "Collections"
-    },
-    "cards": {
+      "label": "Collections",
+      "gallery": "Collections. Use the left and right arrow keys.",
+      "prev": "Previous collection",
+      "next": "Next collection",
+      "position": "{n} / {total}: {title}",
+      "explore": "Explore collection",
+      "unrated": "Not rated yet",
       "items": [
-        {
-          "title": "Historic interiors",
-          "body": "Palaces, libraries and grand foyers."
-        },
-        {
-          "title": "Glasshouses & gardens",
-          "body": "Palm houses, courtyards and gardens."
-        },
-        {
-          "title": "Industrial halls",
-          "body": "Power stations and turbine halls."
-        }
+        "Historic interiors",
+        "Glasshouses & gardens",
+        "Industrial halls",
+        "Vintage rooms",
+        "Ornate architecture"
       ]
     }
   },
@@ -249,7 +256,6 @@
   },
   "detail": {
     "perHour": "GEL / hour",
-    "upTo": "Up to {count} guests",
     "photos": "Photos of {name}",
     "photoOf": "Photo {n} of {total}",
     "prev": "Previous photo",

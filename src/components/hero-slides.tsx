@@ -7,8 +7,8 @@ export type HeroSlide = {
   photo: string; alt: string; position: string; wide: string; label: string;
   /** Closer crop on landscape screens squarer than 17:10, cut from the top. */
   zoom?: number;
-  /** Strength (0–1) of the dark ground behind the headline (`copy`; `stack` below 64rem) and the controls (`foot`). */
-  shade: { copy: number; foot: number; stack: number };
+  /** Strength (0–1) of the dark ground behind the controls. */
+  shade: number;
   credit: { place?: string; author: string; source: string; license: string; licenseUrl: string };
 };
 
@@ -56,11 +56,11 @@ const Chevron = ({ flip = false }: { flip?: boolean }) => (
 );
 
 /**
- * Full-screen hero photographs: 800ms crossfade every 6s, behind stationary copy, search and controls.
+ * Full-screen hero photographs: 800ms crossfade every 6s, behind a stationary search and controls.
  * Rotation pauses on the user's choice, while the search has focus or its date panel is open, and while the tab is hidden;
  * under reduced motion it starts paused and changes instantly. The search is passed in, so its values survive slide changes.
  */
-export function HeroSlides({ slides, labels, note, copy, children }: { slides: HeroSlide[]; labels: Labels; note: string; copy: ReactNode; children: ReactNode }) {
+export function HeroSlides({ slides, labels, note, children }: { slides: HeroSlide[]; labels: Labels; note: string; children: ReactNode }) {
   // The user's pause/play choice; until they make one, reduced motion means paused.
   const [choice, setChoice] = useState<boolean | null>(null);
   const reduced = useSyncExternalStore(subscribeReduce, () => matchMedia(REDUCE).matches, () => false);
@@ -108,7 +108,7 @@ export function HeroSlides({ slides, labels, note, copy, children }: { slides: H
   };
 
   return (
-    <div className="fh-stage" style={{ "--shade-copy": shade.copy, "--shade-foot": shade.foot, "--shade-stack": shade.stack } as CSSProperties}>
+    <div className="fh-stage" style={{ "--shade-foot": shade } as CSSProperties}>
       <div id="hero-photos" role="region" aria-roledescription="carousel" aria-label={labels.region} className="fh-photos">
         {slides.map((s, i) => (
           <div
@@ -126,7 +126,7 @@ export function HeroSlides({ slides, labels, note, copy, children }: { slides: H
         ))}
       </div>
       <div aria-hidden="true" className="fh-scrim" />
-      {copy}
+      <div aria-hidden="true" className="fh-blend" />
       <div className="fh-form" onFocus={() => setFormFocus(true)} onBlur={leaveForm}>
         <HeroHold value={setHeld}>{children}</HeroHold>
       </div>

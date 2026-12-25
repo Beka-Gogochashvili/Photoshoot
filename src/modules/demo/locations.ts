@@ -14,24 +14,25 @@ export { DEMO_LISTINGS } from "./mode";
 
 /**
  * Category, styles and country per place, chosen from what the photographs show. Featured ones open the home page.
- * `preview`: gallery preview photos (lead landscape, wide view, two details), 0-based, avoiding index 0 (the carousel opener) and near-duplicates.
+ * `preview`: the four portrait gallery photos, 0-based, avoiding index 0 (the carousel opener) and near-duplicates.
+ * `focus`: what to keep when a photo is cropped (CSS object-position), by photo index: the wide carousel cuts height, the portrait tiles cut width.
  */
-const TAXONOMY: Record<string, { type: string; styles: string[]; country: string; featured?: boolean; preview: number[] }> = {
-  ephrussi: { type: "historic-building", styles: ["luxury", "vintage"], country: "france", featured: true, preview: [3, 9, 7, 5] },
-  battersea: { type: "industrial-space", styles: ["industrial"], country: "united-kingdom", preview: [7, 9, 3, 4] },
-  "casa-loma": { type: "historic-building", styles: ["vintage", "luxury"], country: "canada", preview: [6, 2, 3, 9] },
-  "royal-pavilion": { type: "historic-building", styles: ["luxury"], country: "united-kingdom", preview: [9, 5, 7, 3] },
-  peabody: { type: "historic-building", styles: ["vintage"], country: "united-states", preview: [3, 9, 6, 2] },
-  rose: { type: "historic-building", styles: ["vintage", "luxury"], country: "united-states", preview: [3, 6, 7, 5] },
-  portland: { type: "garden", styles: ["botanical", "minimal"], country: "united-states", preview: [4, 1, 7, 3] },
-  "kew-palm": { type: "garden", styles: ["botanical"], country: "united-kingdom", preview: [2, 8, 6, 7] },
-  "kew-temperate": { type: "garden", styles: ["botanical"], country: "united-kingdom", preview: [6, 2, 1, 7] },
-  gardner: { type: "historic-building", styles: ["botanical", "vintage"], country: "united-states", preview: [4, 3, 1, 6] },
-  garnier: { type: "historic-building", styles: ["luxury"], country: "france", preview: [3, 5, 1, 8] },
-  biltmore: { type: "historic-building", styles: ["vintage", "luxury"], country: "united-states", featured: true, preview: [7, 1, 2, 4] },
-  palau: { type: "historic-building", styles: ["luxury"], country: "spain", featured: true, preview: [7, 9, 2, 4] },
-  stourhead: { type: "historic-building", styles: ["vintage", "luxury"], country: "united-kingdom", preview: [5, 4, 8, 1] },
-  tate: { type: "industrial-space", styles: ["industrial", "minimal"], country: "united-kingdom", preview: [5, 2, 8, 9] },
+const TAXONOMY: Record<string, { type: string; styles: string[]; country: string; featured?: boolean; preview: number[]; focus: Record<number, string> }> = {
+  ephrussi: { type: "historic-building", styles: ["luxury", "vintage"], country: "france", featured: true, preview: [3, 9, 7, 2], focus: { 0: "50% 70%", 2: "60% 50%", 5: "50% 80%" } },
+  battersea: { type: "industrial-space", styles: ["industrial"], country: "united-kingdom", preview: [7, 9, 3, 4], focus: { 0: "50% 60%", 3: "50% 25%" } },
+  "casa-loma": { type: "historic-building", styles: ["vintage", "luxury"], country: "canada", preview: [6, 2, 3, 9], focus: { 0: "50% 75%", 6: "65% 50%", 9: "65% 50%" } },
+  "royal-pavilion": { type: "historic-building", styles: ["luxury"], country: "united-kingdom", preview: [9, 5, 7, 3], focus: { 0: "50% 60%", 3: "60% 50%", 7: "50% 35%", 8: "50% 35%", 9: "50% 80%" } },
+  peabody: { type: "historic-building", styles: ["vintage"], country: "united-states", preview: [3, 9, 6, 2], focus: { 2: "50% 80%" } },
+  rose: { type: "historic-building", styles: ["vintage", "luxury"], country: "united-states", preview: [3, 6, 7, 5], focus: { 0: "50% 75%", 5: "50% 75%", 7: "25% 50%" } },
+  portland: { type: "garden", styles: ["botanical", "minimal"], country: "united-states", preview: [4, 1, 7, 3], focus: { 1: "80% 50%", 8: "50% 25%" } },
+  "kew-palm": { type: "garden", styles: ["botanical"], country: "united-kingdom", preview: [2, 8, 4, 7], focus: { 0: "50% 85%", 3: "50% 35%", 4: "50% 30%", 6: "50% 25%", 7: "50% 30%" } },
+  "kew-temperate": { type: "garden", styles: ["botanical"], country: "united-kingdom", preview: [6, 2, 1, 7], focus: { 0: "50% 75%", 6: "50% 75%" } },
+  gardner: { type: "historic-building", styles: ["botanical", "vintage"], country: "united-states", preview: [4, 3, 1, 6], focus: { 1: "50% 60%", 3: "5% 50%" } },
+  garnier: { type: "historic-building", styles: ["luxury"], country: "france", preview: [3, 5, 1, 7], focus: { 0: "50% 65%", 8: "50% 70%" } },
+  biltmore: { type: "historic-building", styles: ["vintage", "luxury"], country: "united-states", featured: true, preview: [7, 1, 2, 4], focus: { 0: "50% 65%", 3: "50% 80%", 4: "50% 35%", 5: "50% 55%", 7: "30% 50%" } },
+  palau: { type: "historic-building", styles: ["luxury"], country: "spain", featured: true, preview: [7, 9, 2, 4], focus: { 0: "50% 40%", 1: "50% 38%", 2: "50% 15%", 5: "50% 38%", 6: "50% 30%", 7: "75% 50%", 8: "50% 40%" } },
+  stourhead: { type: "historic-building", styles: ["vintage", "luxury"], country: "united-kingdom", preview: [5, 4, 8, 1], focus: { 0: "50% 60%", 4: "50% 85%", 5: "60% 50%", 7: "50% 35%" } },
+  tate: { type: "industrial-space", styles: ["industrial", "minimal"], country: "united-kingdom", preview: [5, 2, 8, 9], focus: { 0: "50% 65%", 1: "50% 33%", 2: "60% 50%", 3: "50% 62%", 6: "50% 65%", 8: "50% 25%" } },
 };
 
 const both = (make: (dict: typeof en) => string) => ({ en: make(en), ka: make(ka as typeof en) });
@@ -59,6 +60,7 @@ export const demoSpaces: Space[] = data.map((l) => {
       alt: both((d) => fmt(d.demo.photoAlt, { name: l.name, n: i + 1, total: l.photos.length })),
       width: p.width,
       height: p.height,
+      focus: t.focus[i],
       credit: { title: p.title.replace(/\.(jpe?g|png|tiff?|webp)$/i, ""), author: p.author, license: p.license, licenseUrl: p.licenseUrl, sourcePage: p.sourcePage },
     })),
   };

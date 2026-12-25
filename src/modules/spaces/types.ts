@@ -59,7 +59,7 @@ export interface Space {
   /** Approximate public point; the exact address is only revealed after booking. */
   approxLocation?: { lat: number; lng: number };
   featured?: boolean;
-  /** Gallery preview on the detail page: photo indexes for the lead, wide and two small tiles. Default: photos 2–5. */
+  /** Gallery preview on the detail page: photo indexes of the four portrait tiles. Default: photos 2–5. */
   gallery?: number[];
   /** Set on illustrative demo listings (src/modules/demo): a real place, never bookable. `place` is its real "City, Country". */
   demo?: { place: string };

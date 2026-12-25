@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { glassLight } from "./glass";
 
 // shortcut: saved spaces live in this browser only (localStorage); move to the account once sign-in exists.
 const KEY = "framespot:saved";
@@ -15,7 +16,7 @@ const subscribe = (fn: () => void) => {
   };
 };
 
-/** `photo`: the boxed heart that sits on a listing photograph (discovery grid). */
+/** `photo`: the glass heart that sits on a listing photograph (discovery grid). */
 export function FavoriteButton({ slug, label, variant }: { slug: string; label: string; variant?: "photo" }) {
   const saved: string[] = JSON.parse(useSyncExternalStore(subscribe, read, () => "[]"));
   const on = saved.includes(slug);
@@ -30,8 +31,8 @@ export function FavoriteButton({ slug, label, variant }: { slug: string; label: 
   );
   if (variant === "photo")
     return (
-      <button type="button" aria-label={label} aria-pressed={on} onClick={toggle} className="ds-fav">
-        <span className="ds-fav-box">{heart}</span>
+      <button type="button" aria-label={label} aria-pressed={on} onClick={toggle} {...glassLight} className="glass ds-fav">
+        {heart}
       </button>
     );
   return (

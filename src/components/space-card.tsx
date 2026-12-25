@@ -19,14 +19,8 @@ const Frames = () => (
     <path d="M4.5 2h9a1 1 0 0 1 1 1v7" />
   </svg>
 );
-export const Go = () => (
-  <svg aria-hidden="true" viewBox="0 0 20 12" className="ds-card-go" fill="none" stroke="currentColor" strokeWidth="1.2">
-    <path d="M1 6h17M13 1l5 5-5 5" />
-  </svg>
-);
-
 /**
- * A listing card's contents, for /spaces and the home page; goes inside an element with the `ds-card` class.
+ * A listing card's contents, for /spaces; goes inside an element with the `ds-card` class.
  * `query` ("?date=…") is carried to the listing. `heading` keeps the page's outline in order.
  */
 export function SpaceCard({ space, i18n, heading: Heading, query = "", preload }: { space: Space; i18n: I18n; heading: "h2" | "h3"; query?: string; preload?: boolean }) {
@@ -46,7 +40,7 @@ export function SpaceCard({ space, i18n, heading: Heading, query = "", preload }
           photos={space.photos.map((p) => ({ url: p.url, alt: tx(p.alt) }))}
           href={href}
           preload={preload}
-          sizes="(min-width: 1024px) 31vw, (min-width: 768px) 46vw, 92vw"
+          sizes="(min-width: 860px) 31vw, (min-width: 560px) 46vw, 92vw"
           labels={{ prev: copy.detail.prev, next: copy.detail.next, photoOf: copy.detail.photoOf }}
         />
         <FavoriteButton slug={space.slug} label={fmt(d.save, { name: title })} variant="photo" />
@@ -60,7 +54,7 @@ export function SpaceCard({ space, i18n, heading: Heading, query = "", preload }
         <div className="ds-card-foot">
           <span className="ds-card-count"><Frames />{count === 1 ? d.photoOne : fmt(d.photoMany, { count })}</span>
           {!space.demo && space.hourlyRate && <span className="ds-price-tag">{space.hourlyRate} {d.perHour}</span>}
-          <Go />
+          <Link href={href} aria-label={`${copy.landing.viewSpace}: ${title}`} className="pill ds-card-cta"><span>{copy.landing.viewSpace}</span></Link>
         </div>
       </div>
     </>

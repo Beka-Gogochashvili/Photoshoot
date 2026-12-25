@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
 import { fmt } from "@/i18n/format";
 
 export type ShowcasePhoto = { url: string; alt: string; caption?: string; focus?: string };
@@ -16,27 +16,19 @@ const Chevron = ({ dir }: { dir: "prev" | "next" }) => (
   </svg>
 );
 
-/** Thin diagonal arrow for the gallery's "view all" action. */
+/** Thin diagonal arrow for the "view all photos" action. */
 const ArrowOut = () => (
   <svg aria-hidden="true" viewBox="0 0 12 12" className="sd-link-arrow sd-arrow-out" fill="none" stroke="currentColor" strokeWidth="1.1">
     <path d="M2 10 10 2M4 2h6v6" />
   </svg>
 );
 
-/** Rendered widths of the preview tiles (the mosaic is the content width; one column below 768px). */
-const SHOT_SIZES = { lead: "(min-width: 768px) 58vw, 92vw", wide: "(min-width: 768px) 36vw, 92vw", small: "(min-width: 768px) 18vw, 46vw" };
+/** Width each gallery tile's photo is drawn at: a landscape photo is about twice as wide as the portrait tile it fills. */
+const SHOT_SIZES = "(min-width: 1660px) 35vw, (min-width: 640px) 42vw, 78vw";
+/** Side glimpses are drawn at the carousel's full height, so far wider than the strip that shows. On phones the strip is 26px: a small file does. */
+const PEEK_SIZES = "(min-width: 1660px) 38vw, (min-width: 640px) 46vw, 24vw";
 /** The carousel photo. The side glimpses switch to the same width once the visitor points at, focuses or touches the carousel, so the next photo is already there when it slides in. */
-const STAGE_SIZES = "(min-width: 1024px) 81vw, 88vw";
-type ShotKind = keyof typeof SHOT_SIZES;
-
-/** One gallery preview tile: opens the photo viewer at its photo. */
-function Shot({ photo, kind, label, onOpen }: { photo: ShowcasePhoto; kind: ShotKind; label: string; onOpen: (from: HTMLElement) => void }) {
-  return (
-    <button type="button" onClick={(e) => onOpen(e.currentTarget)} aria-label={label} className={`sd-shot sd-shot-${kind}`}>
-      <Image src={photo.url} alt="" fill sizes={SHOT_SIZES[kind]} className="object-cover" style={photo.focus ? { objectPosition: photo.focus } : undefined} />
-    </button>
-  );
-}
+const STAGE_SIZES = "(min-width: 2200px) 64vw, (min-width: 1660px) 1360px, 86vw";
 
 /** Horizontal swipe (pointer) and trackpad (wheel) gestures that step a carousel; vertical scrolling is left alone. */
 function useSwipe(step: (s: 1 | -1) => void) {
@@ -77,21 +69,19 @@ const arrowKeys = (e: KeyboardEvent, step: (s: 1 | -1) => void) => {
 };
 
 /**
- * Detail page media: panoramic carousel with side glimpses, the golden-ratio gallery preview,
+ * Detail page media: cinematic carousel with side glimpses, the row of four portrait previews,
  * and one lightbox both open. Works with however many photos the listing has.
  */
-export function SpaceShowcase({ name, place, photos, gallery, price, capacity, summary, note, copy }: {
+export function SpaceShowcase({ name, place, photos, gallery, copy, children }: {
   name: string;
   /** "District, City" under the photo in the viewer. */
   place: string;
   photos: ShowcasePhoto[];
-  /** Indexes into `photos` for the gallery preview: lead, wide, then two small (up to four, never padded). */
+  /** Indexes into `photos` for the gallery preview (up to four, never padded). */
   gallery: number[];
-  price: string;
-  capacity: string;
-  summary: string;
-  note?: string;
   copy: Copy;
+  /** Shown between the carousel and the gallery: the text about the space. */
+  children?: ReactNode;
 }) {
   const total = photos.length;
   const [index, setIndex] = useState(0);
@@ -199,7 +189,7 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
       aria-hidden="true"
       onClick={(e) => { if (!carousel.wasSwipe(e.detail)) go(role === "next" ? 1 : -1); }}
     >
-      <Image src={photos[i].url} alt="" fill sizes={warm ? STAGE_SIZES : "12vw"} className="object-cover" />
+      <Image src={photos[i].url} alt="" fill sizes={warm ? STAGE_SIZES : PEEK_SIZES} className="object-cover" />
     </div>
   );
 
@@ -225,7 +215,7 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
               onClick={(e) => { if (!carousel.wasSwipe(e.detail)) open(index, e.currentTarget); }}
               className="sd-slide-open"
             >
-              <Image src={photos[index].url} alt={photos[index].alt} fill preload={index === 0} fetchPriority="high" sizes={STAGE_SIZES} className="object-cover" />
+              <Image src={photos[index].url} alt={photos[index].alt} fill preload={index === 0} fetchPriority="high" sizes={STAGE_SIZES} className="object-cover" style={{ objectPosition: photos[index].focus }} />
             </button>
           </div>
           {total > 1 && peek(wrap(index + 1), "next")}
@@ -238,38 +228,24 @@ export function SpaceShowcase({ name, place, photos, gallery, price, capacity, s
         )}
       </div>
 
-      <div className="sd-under">
-        <div className="sd-caption">
-          <p>{price}</p>
-          {total > 1 ? (
-            <p className="sd-counter" aria-live="polite" aria-label={fmt(copy.photoOf, { n: index + 1, total })}>{index + 1} / {total}</p>
-          ) : <span />}
-          <p>{capacity}</p>
-        </div>
-        <p className="sd-desc">{summary}</p>
-        {note && <p className="sd-note">{note}</p>}
-      </div>
+      {total > 1 && <div className="sd-under">
+        <p className="sd-counter" aria-live="polite" aria-label={fmt(copy.photoOf, { n: index + 1, total })}>{index + 1} / {total}</p>
+        <button type="button" onClick={(e) => open(index, e.currentTarget)} className="sd-link sd-gallery-all">
+          {fmt(copy.viewAllCount, { count: total })}<ArrowOut />
+        </button>
+      </div>}
 
-      {gallery.length > 0 && (
+      {children}
+
+      {total > 1 && gallery.length > 0 && (
         <section aria-labelledby="sd-gallery-title" className="sd-gallery">
-          <div className="sd-gallery-head">
-            <h2 id="sd-gallery-title" className="sd-h2">{copy.gallery}</h2>
-            <button type="button" onClick={(e) => open(0, e.currentTarget)} className="sd-link sd-gallery-all">
-              {fmt(copy.viewAllCount, { count: total })}<ArrowOut />
-            </button>
-          </div>
-          {/* Golden-ratio mosaic: the lead photo (61.8%) beside a column of a wide photo over two details (38.2%). */}
-          <div className="sd-mosaic" data-count={gallery.length}>
-            {gallery.map((i, n) => n === 0 && (
-              <Shot key={photos[i].url} photo={photos[i]} kind="lead" label={fmt(copy.openPhoto, { name: photos[i].caption ?? photos[i].alt })} onOpen={(el) => open(i, el)} />
+          <h2 id="sd-gallery-title" className="sd-h2">{copy.gallery}</h2>
+          <div className="sd-row" data-count={gallery.length}>
+            {gallery.map((i) => (
+              <button key={photos[i].url} type="button" onClick={(e) => open(i, e.currentTarget)} aria-label={fmt(copy.openPhoto, { name: photos[i].caption ?? photos[i].alt })} className="sd-shot">
+                <Image src={photos[i].url} alt="" fill sizes={SHOT_SIZES} className="object-cover" style={{ objectPosition: photos[i].focus }} />
+              </button>
             ))}
-            {gallery.length > 1 && (
-              <div className="sd-mosaic-side">
-                {gallery.map((i, n) => n > 0 && (
-                  <Shot key={photos[i].url} photo={photos[i]} kind={n === 1 ? "wide" : "small"} label={fmt(copy.openPhoto, { name: photos[i].caption ?? photos[i].alt })} onOpen={(el) => open(i, el)} />
-                ))}
-              </div>
-            )}
           </div>
         </section>
       )}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
 import { fmt } from "@/i18n/format";
+import { glassLight } from "./glass";
 
 type Labels = { prev: string; next: string; photoOf: string };
 
@@ -14,8 +15,9 @@ const Chevron = ({ dir }: { dir: "prev" | "next" }) => (
 );
 
 /**
- * A listing card's photos: the cover first, chevrons on hover or keyboard focus, swipe on touch, dots once browsing.
+ * A listing card's photos: the cover first, glass arrows and dots on hover, keyboard focus and touch, swipe on touch.
  * Only photos the visitor reaches (plus the next one, once they show interest) are loaded. No autoplay.
+ * A photo appears once it has loaded, so a slow one never leaves a blank frame; only the last one asked for counts.
  * The photo itself links to the listing; controls never navigate.
  */
 export function CardPhotos({ photos, href, sizes, preload, labels }: {
@@ -26,7 +28,8 @@ export function CardPhotos({ photos, href, sizes, preload, labels }: {
   labels: Labels;
 }) {
   const total = photos.length;
-  const [index, setIndex] = useState(0);
+  // `target` was asked for, `index` is on screen: it follows once its photo has loaded.
+  const [{ index, target }, setShow] = useState({ index: 0, target: 0, ready: [0] });
   const [loaded, setLoaded] = useState<number[]>([0]);
   const [browsing, setBrowsing] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -34,11 +37,13 @@ export function CardPhotos({ photos, href, sizes, preload, labels }: {
 
   const load = (...is: number[]) => setLoaded((l) => (is.every((i) => l.includes(i)) ? l : [...new Set([...l, ...is])]));
   const go = (step: 1 | -1) => {
-    const next = (index + step + total) % total;
-    setIndex(next);
+    const next = (target + step + total) % total;
+    setShow((s) => ({ ...s, target: next, index: s.ready.includes(next) ? next : s.index }));
     setBrowsing(true);
     load(next, (next + step + total) % total);
   };
+  // Loaded, or failed: a missing photo must not stop the browsing.
+  const arrived = (i: number) => setShow((s) => ({ ...s, ready: [...s.ready, i], index: i === s.target ? i : s.index }));
   // Hover or focus shows interest: fetch the next photo so the first step is instant.
   const warm = () => total > 1 && load(1);
 
@@ -60,7 +65,7 @@ export function CardPhotos({ photos, href, sizes, preload, labels }: {
   };
 
   return (
-    <div className="ds-media" data-browsing={browsing || undefined} onPointerEnter={warm} onFocus={warm} onPointerDown={down} onPointerUp={up} onPointerCancel={() => (start.current = null)}>
+    <div className="ds-media" onPointerEnter={warm} onFocus={warm} onPointerDown={down} onPointerUp={up} onPointerCancel={() => (start.current = null)}>
       {/* Duplicate of the title link for pointer users; hidden from the keyboard and screen readers. */}
       <Link
         href={href}
@@ -83,6 +88,8 @@ export function CardPhotos({ photos, href, sizes, preload, labels }: {
               sizes={sizes}
               preload={preload && i === 0}
               fetchPriority={preload && i === 0 ? "high" : undefined}
+              onLoad={() => arrived(i)}
+              onError={() => arrived(i)}
               draggable={false}
               className="ds-media-img"
               data-on={i === index || undefined}
@@ -92,8 +99,8 @@ export function CardPhotos({ photos, href, sizes, preload, labels }: {
       </Link>
       {total > 1 && (
         <>
-          <button type="button" aria-label={labels.prev} onClick={() => go(-1)} className="ds-media-btn ds-media-prev"><Chevron dir="prev" /></button>
-          <button type="button" aria-label={labels.next} onClick={() => go(1)} className="ds-media-btn ds-media-next"><Chevron dir="next" /></button>
+          <button type="button" aria-label={labels.prev} onClick={() => go(-1)} {...glassLight} className="glass ds-media-btn ds-media-prev"><Chevron dir="prev" /></button>
+          <button type="button" aria-label={labels.next} onClick={() => go(1)} {...glassLight} className="glass ds-media-btn ds-media-next"><Chevron dir="next" /></button>
           <span aria-hidden="true" className="ds-dots">
             {photos.map((p, i) => <span key={p.url} className="ds-dot-mark" data-on={i === index || undefined} />)}
           </span>

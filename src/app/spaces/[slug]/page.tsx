@@ -57,34 +57,63 @@ async function Listing({ space, searchParams }: { space: Space; searchParams: Pa
 
   const photos = (space.detailPhotos ?? space.photos).map((p) => ({ url: p.url, alt: tx(p.alt), caption: p.caption ? tx(p.caption) : undefined, focus: p.focus }));
   const gallery = space.gallery?.filter((i) => i < photos.length) ?? galleryOf(photos.length);
-  const backdrop = space.bookingPhoto ?? space.photos[space.photos.length > 1 ? 1 : 0];
+  // Behind the booking section: a photo the gallery above doesn't already show, when there is one.
+  const backdrop = space.bookingPhoto ?? space.photos.find((_, i) => i > 0 && !gallery.includes(i)) ?? space.photos[0];
   const title = tx(space.title);
   const district = term(space.district);
   const m = copy.demo;
   const perHour = `${hourlyRate} ${d.perHour}`;
-  const capacity = fmt(d.upTo, { count: capacityCount });
+  const l = copy.listing;
+  const ka = locale === "ka";
+  const place = demo ? demo.place : [district && tx(district.label), copy.discover.anyLocation].filter(Boolean).join(", ");
+  const summary = tx(space.summary);
+  const description = tx(space.description ?? space.summary);
+  const names = (slugs: string[] = []) => slugs.map(term).filter((t) => t !== undefined).map((t) => tx(t.label)).join(", ");
+  // Only what the listing really holds; a missing value drops its row.
+  const facts = [
+    [copy.discover.type, names([space.type])],
+    [copy.discover.style, names(space.styles)],
+    [l.area, space.areaSqm && `${space.areaSqm} ${ka ? "მ²" : "m²"}`],
+    [l.ceiling, space.ceilingM && `${space.ceilingM} ${ka ? "მ" : "m"}`],
+    [l.light, space.light && tx(space.light)],
+    [l.forTheShoot, names(space.amenities)],
+  ].filter(([, value]) => value);
   const hours = minHours === 1 ? d.hourOne : fmt(d.hourMany, { count: minHours });
+
+  const about = (
+    <section aria-labelledby="sd-about-title" className="sd-about">
+      <div>
+        <h2 id="sd-about-title" className="sd-h2 sd-h2-text">{l.about}</h2>
+        <p className="sd-desc">{summary}</p>
+        {description !== summary && <p className="sd-desc">{description}</p>}
+        {space.illustrativePhotos && <p className="sd-note">{d.illustrative}</p>}
+      </div>
+      <dl className="sd-facts">
+        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
+  );
 
   return (
     <div className="sd">
       <RouteScope name="detail" />
       <OpenAtTop />
-      <h1 className="sd-title">{title}</h1>
+      <header className="sd-head">
+        <h1 className="sd-title">{title}</h1>
+        <p className="sd-meta">{[place, demo ? m.short : space.hourlyRate && perHour].filter(Boolean).join(" · ")}</p>
+      </header>
 
-      {photos.length > 0 && (
+      {photos.length > 0 ? (
         <SpaceShowcase
           name={title}
-          place={demo ? demo.place : [district && tx(district.label), copy.discover.anyLocation].filter(Boolean).join(", ")}
+          place={place}
           photos={photos}
           gallery={gallery}
-          // Demo listings: the city and a short demo tag under the photo, so demonstration prices never pass for real ones.
-          price={demo ? demo.place.split(",")[0] : perHour}
-          capacity={demo ? m.short : capacity}
-          summary={tx(space.summary)}
-          note={space.illustrativePhotos ? d.illustrative : undefined}
           copy={d}
-        />
-      )}
+        >
+          {about}
+        </SpaceShowcase>
+      ) : about}
 
       <section aria-labelledby="sd-plan-title" className="sd-book scheme-dark" data-curated={space.bookingPhoto ? "" : undefined}>
         {backdrop && <Image src={backdrop.url} alt="" fill sizes="100vw" className="sd-book-photo object-cover" />}
@@ -93,9 +122,9 @@ async function Listing({ space, searchParams }: { space: Space; searchParams: Pa
           <div className="sd-book-info">
             <h2 id="sd-plan-title" className="sd-h2">{d.plan}</h2>
             <dl className="sd-facts">
-              <div><dt className="sd-label">{demo ? m.rate : d.rate}</dt><dd className="sd-fact">{perHour}</dd></div>
-              <div><dt className="sd-label">{d.minBooking}</dt><dd className="sd-fact">{hours}</dd></div>
-              <div><dt className="sr-only">{d.guests}</dt><dd className="sd-fact">{capacity}</dd></div>
+              <div><dt>{demo ? m.rate : d.rate}</dt><dd>{perHour}</dd></div>
+              <div><dt>{d.minBooking}</dt><dd>{hours}</dd></div>
+              <div><dt>{d.guests}</dt><dd>{fmt(l.people, { count: capacityCount })}</dd></div>
             </dl>
             {demo && <p className="sd-book-note">{m.bookingPreview}</p>}
           </div>

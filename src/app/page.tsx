@@ -1,6 +1,9 @@
 import { Suspense } from "react";
+import { Atmosphere } from "@/components/atmosphere";
+import { Collections } from "@/components/collections";
+import { ExploreSpaces } from "@/components/explore-spaces";
 import { Hero, HeroSearch } from "@/components/hero";
-import { Atmosphere, Discover, HostCta, HowItWorks, PlanSection } from "@/components/landing";
+import { HostCta, HowItWorks, PlanSection } from "@/components/landing";
 import { readSearch } from "@/components/locations";
 import { getI18n } from "@/lib/locale";
 
@@ -15,8 +18,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <SearchFromUrl searchParams={searchParams} />
         </Suspense>
       </Hero>
+      <Collections i18n={i18n} />
       <Atmosphere i18n={i18n} />
-      <Discover i18n={i18n} />
+      <ExploreSpaces i18n={i18n} />
       <Suspense fallback={<div className="min-h-[54rem] bg-coal" />}>
         <PlanSection />
       </Suspense>

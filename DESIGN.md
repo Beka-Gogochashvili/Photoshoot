@@ -27,14 +27,6 @@ colors:
     on-cta: "#faf7f0"
     gallery: "#f0efeb"
 typography:
-  headline:
-    fontFamily: "Noto Serif, Noto Serif Georgian, Georgia, serif"
-    fontSize: "clamp(36px, 4vw + 24px, 42px) phones; clamp(64px, 2.5vw + 28px, 76px) from 1280px"
-    fontWeight: 300
-    lineHeight: 1.08
-  headline-ka:
-    fontSize: "headline x 0.86 (phones), x 0.78 (desktop)"
-    lineHeight: 1.25
   supporting: { fontFamily: "Noto Sans, Noto Sans Georgian", fontSize: "15px / 17px" }
   nav: { fontFamily: "Noto Serif", fontSize: "14px / 16px" }
   field-label: { fontFamily: "Noto Sans", fontSize: "14px" }
@@ -69,23 +61,24 @@ rounded:
 
 ## Overview
 
-**Creative North Star: "Golden Ratio Editorial", home hero "Fullscreen V4"**
+**Creative North Star: "Golden Ratio Editorial", home hero "Functional minimalism"**
 
-The home page opens on one full-screen photograph that changes every 6 seconds. The navbar, headline, search and controls stay still on top of it. Everything below the hero sits on a solid Graphite Sage (dark) or warm stone (light) ground. Copper marks what can be pressed or what is current. Type is Noto Serif for headings and Noto Sans for text, with the Georgian Noto families as matched fallbacks, so both languages share one voice.
+The home page opens on one full-screen photograph that changes every 6 seconds. The navbar, search and controls stay still on top of it. Everything below the hero sits on a solid Graphite Sage (dark) or warm stone (light) ground. Copper marks what can be pressed or what is current. Type is Noto Serif for headings and Noto Sans for text, with the Georgian Noto families as matched fallbacks, so both languages share one voice.
 
-Hero layers, back to front: the photographs (crossfading), a functional dark scrim behind the header, copy and controls only, then ivory text, the ivory search panel and the controls. No visible grids, glass, pills or decorative lines.
+Hero layers, back to front: the photographs (crossfading), a functional dark scrim behind the header and controls only, the blend into the page ground at the foot, then the notice (ivory; dark in the light theme, on the blend), the ivory search panel and the controls. No visible grids, glass, pills or decorative lines.
 
-## Home hero (Fullscreen V4)
+## Home hero
 
 - **Frame:** the hero, navbar included, fills the first viewport (`min-height: max(100svh, 640px)`). It grows rather than clipping fields on short screens. Nothing from the next section shows in the first frame.
 - **Navbar on home:** `.site-top` is absolute and transparent over the photo. Text is ivory, with no bottom rule and no separators. The top preview bar is hidden on home; its disclosure moves into the hero ("Preview · illustrative photos"). The inset is the page margin `--gr-m`.
-- **Search (from 64rem):** centred, its centreline at 42% of the hero, width `clamp(860px, 61.8vw, 1050px)` (890px at 1440; the floor keeps the longest Georgian value whole at 1024), 76px tall, 4px radius, no shadow. Order: Space type, Location, Date, then the "Find spaces" button. Labels are 13px and values 17px. Thin dividers sit between fields only. Guests is not in the hero: it is a /spaces filter, and an existing `guests` param is carried through as a hidden input.
-- **Search (phones and tablets):** one stacked ivory panel, 59px fields, a full-width 48px button with the arrow on the right. Max 480px wide from 48rem.
-- **Headline:** lower-left, its bottom 6vh above the hero edge. EN breaks into two lines at `clamp(64px, 6.4vw, 104px)` (92px at 1440). KA wraps naturally at `clamp(48px, 4.4vw, 76px)` with `max-width: 8.4em`, so it breaks after "შენი". Phones: 42–52px EN, 30–39px KA, placed upper-left under the navbar.
+- **Search (from 64rem):** centred, its centreline at 48% of the hero (a little higher under 830px of height, so the open date panel fits; 28.5% on upright large tablets, above the model's face), width `clamp(860px, 61.8vw, 1050px)` (890px at 1440; the floor keeps the longest Georgian value whole at 1024), 76px tall, 4px radius, no shadow. Order: Space type, Location, Date, then the "Find spaces" button. Labels are 13px and values 17px. Thin dividers sit between fields only. Guests is not in the hero: it is a /spaces filter, and an existing `guests` param is carried through as a hidden input.
+- **Search (phones and tablets):** one stacked ivory panel, 59px fields, a full-width 48px button with the arrow on the right. Max 480px wide, centred, standing low on the photo just above the controls, so the subject stays clear.
+- **Headline:** none visible. The `h1` is for screen readers only; the photographs and the search open the page.
 - **Controls:** bottom-right: ‹ 1 / 4 › and pause/play, 44px targets, thin ivory icons. The notice sits below them, except on tablets and sideways phones, where it is to their left.
 - **Text on photos** is ivory in both themes. The search panel is ivory in both themes, with a copper (#b68570) button and ink text. Fixed tokens: `--color-sage-muted` for labels, `--color-sage-line` for dividers and `--color-copper-deep` for focus on the panel.
 - **Photographs:** four Pexels photos, each in three framings cut from the original: the whole 3:2 photo for landscape screens, 3:4 for portrait tablets and 1:2 for portrait phones. Files are prebuilt by `scripts/hero-images.mjs` and served with `<picture>` (not `next/image`, which can't change the crop per screen). Landscape placement is set per photo: `position`, `wide` from 2:1, and `zoom` on screens squarer than 17:10 where the search would cover a face.
-- **Scrim:** desktop uses gradients behind the header (top), the copy (bottom-left, 20deg) and the controls (bottom-right, 340deg). Each photo sets the strength of its copy, stacked-copy and control grounds (`shade` in `hero.tsx`), fading with it; dark photos get less. Stacked layouts use a scrim attached to the copy (`.fh-copy::before`, to 89px below the subtitle) plus a bottom band. The subtitle also has its own soft shade (`.fh-sub::before`, a blurred 50% ground behind those words only), because bright floors run under the end of the Georgian line. Don't darken the whole photo to fix one line of text.
+- **Scrim:** a gradient behind the header and one behind the controls (bottom-right from 64rem, a bottom band below). Each photo sets the strength of its control ground (`shade` in `hero.tsx`), fading with it. Nothing darkens the middle of the photo.
+- **Foot blend (`.fh-blend`):** the bottom of the photo dissolves into `--bg`, where Collections begins, through one eased ten-stop mask. It is 24% of the hero tall (18% on upright large tablets; about 179px at least on phones). `--blend-mid` marks where photo and ground are equal. In the light theme the controls, notice and credit use `--fg`; the dark ground behind the controls is replaced by a light one so nothing turns grey. The dim layer of the date panel fades out at the same edge.
 - **Slideshow (`HeroSlides`):** four photos, an 800ms ease-in-out opacity fade, a new photo every 6000ms. No zoom, parallax or sliding. Prev and next wrap around, and manual navigation restarts the timer. Rotation pauses on the pause button, while focus is in the search or the date panel is open (`HeroHold` context), and while the tab is hidden. Under `prefers-reduced-motion` it starts paused and changes instantly. The first image has `preload`. The second photo loads after the page has loaded. A photo fades in only once it is loaded, and shown images stay mounted. The counter is `aria-live="polite"` only while paused.
 
 ## Colours
@@ -109,7 +102,7 @@ Three faces, one job each. Georgian characters always fall through to Noto Serif
 
 | Face | Job | Where |
 |---|---|---|
-| Noto Serif (`--font-serif`) | The page speaking | Hero headline, navigation, section titles (`.t-section`), names within a section (`.t-item`), sign-in, sign-up and coming-soon titles |
+| Noto Serif (`--font-serif`) | The page speaking | Navigation, section titles (`.t-section`), names within a section (`.t-item`), sign-in, sign-up and coming-soon titles |
 | Newsreader (`--font-hero`, `--font-hero-text`) | The brand and its listings | Wordmark, /spaces title, bar and cards, listing pages, booking, photo viewer |
 | Noto Sans (`--font-sans`) | Reading and controls | Body (`.t-body`), labels, buttons, fields, captions |
 
@@ -120,30 +113,31 @@ Three faces, one job each. Georgian characters always fall through to Noto Serif
 - No kicker or small label above a title.
 - Text on phones is at least 12px on the listing pages. The hero notice and photo credit are 12px.
 - Headings are upright, weight 300-400. No wide letter-spacing.
-- Georgian hero headline: see Home hero. Elsewhere Georgian is one step smaller than Latin with more leading (see `section-ka`, `item-ka`) and no negative letter-spacing.
+- Georgian is one step smaller than Latin with more leading (see `section-ka`, `item-ka`) and no negative letter-spacing.
 - Navigation uses the serif to match the approved board.
 - Sizes: see the front matter.
 
 ## Layout
 
-- **Outer margin `--gr-m`:** one margin for every page, header, footer, listing and booking band (`--pad`, `--fh-x` and `--sd-m` are aliases of it). 21px phones, 34px tablet, `clamp(34px, 7.08vw - 47px, 89px)` desktop (55 at 1440, 89 at 1920).
+- **Outer margin `--gr-m`:** one margin for every page, header and footer (`--pad` and `--fh-x` are aliases of it). Listing pages use their own, narrower column (`--sd-m`, see Components). 21px phones, 34px tablet, `clamp(34px, 7.08vw - 47px, 89px)` desktop (55 at 1440, 89 at 1920).
 - **Navbar `--nav-h`:** 60px phones, 68px tablet, `clamp(68px, 2.71vw + 37px, 89px)` desktop (76 at 1440, 89 at 1920).
-- **Home sections (`.hs`, `.fh-after`):** all share `--gr-m` and a `clamp(55px, 6.2vw, 89px)` bottom padding, as does the listing gallery. Title to content is `clamp(21px, 2.36vw, 34px)`. Three-column rows and the /spaces grid use a 21px gap so their columns line up from section to section.
-- **Collection cards:** three columns with a 21px gap from 48rem. On phones they are three rows, a 3:2 photo beside the text, so nothing scrolls sideways.
+- **Home sections (`.hs`):** all share `--gr-m` and a `clamp(55px, 6.2vw, 89px)` bottom padding. Title to content is `clamp(21px, 2.36vw, 34px)`. Three-column rows and the /spaces grid use a 21px gap so their columns line up from section to section.
+- **Collections:** a full-width section of its own, one screen less the navbar high, then 64px (42px on phones) to the next section. From the hero to its heading row: `--cw-gap`, 48–144px fluid, 160–200px from 2200px, 52px on sideways phones, its own padding included. It does not use `--gr-m`: its heading row is 76% wide, 1320px at most.
+- **Atmosphere:** full-width ground; its content keeps the prototype's own container, 1600px at most with `clamp(20px, 5vw, 84px)` sides, not `--gr-m`. 66px (44px on phones) to the next section.
 - Checked with no horizontal overflow at 320, 360, 390, 430, 640, 740, 768, 844, 1024, 1280, 1440, 1920, 2560, 3440 and 3840.
 
 ## Spacing
 
-Fibonacci tokens `--space-1..8` = 5, 8, 13, 21, 34, 55, 89, 144px (in Tailwind classes: `mt-(--space-4)`). The hero, home sections, cards, menus and popovers use these steps. Listing-page and booking type and gaps scale with the viewport instead.
+Fibonacci tokens `--space-1..8` = 5, 8, 13, 21, 34, 55, 89, 144px (in Tailwind classes: `mt-(--space-4)`). The hero, home sections, cards, menus and popovers use these steps. Listing pages and booking use them too.
 
 ## Screens and input
 
 - **Upright phones:** one column, the approved stacked hero, slide controls above the notice, footer links in two columns.
-- **Phones held sideways** (landscape, up to 500px tall, under 64rem): 52px navbar, headline top-left, the search as one row along the bottom with the photograph clear between; two-column menu and date sheet, Done always in view. The photo viewer keeps its filmstrip at the side: along the bottom it would leave the photo no height. Upright phones keep it along the bottom.
+- **Phones held sideways** (landscape, up to 500px tall, under 64rem): 52px navbar, the search as one row along the bottom with the photograph clear between; two-column menu and date sheet, Done always in view. The photo viewer keeps its filmstrip at the side: along the bottom it would leave the photo no height. Upright phones keep it along the bottom.
 - **Upright large tablets** (from 64rem): the search bar sits at 25% of the hero, above the model's face.
-- **Listing carousel:** never taller than 72% of the screen, so its caption stays in the first view. The centre photo stops at 2400px.
-- **From 2200px:** parts grow through one variable, `--big` (1.2, and 1.5 from 3200px), applied with CSS `zoom`. Apply it only to parts that hold no page margin and are not inside another zoomed part. Content stops widening at 2560px and centres; hero, carousel and photo bands stay full-bleed.
-- **Touch** is detected with `pointer: coarse` and `hover: none`, not width. Listing cards then always show their dots, and the hidden arrows ignore taps so an edge tap opens the space.
+- **Listing carousel:** never taller than 62% of the screen, so its counter stays in the first view.
+- **From 2200px:** parts grow through one variable, `--big` (1.2, and 1.5 from 3200px), applied with CSS `zoom`. Apply it only to parts that hold no page margin and are not inside another zoomed part. Listing pages don't use `zoom`: their own sizes multiply by `--k` (the same 1.2 and 1.5), column included; only the shared calendar popover is zoomed. Content stops widening at 2560px and centres; hero, carousel and photo bands stay full-bleed.
+- **Touch** is detected with `pointer: coarse` and `hover: none`, not width. Listing cards then always show their arrows and dots.
 - Form text is at least 16px below 64rem; smaller text makes iPhones zoom the page.
 - Menus (`details[data-pop]`, the phone menu included) close on an outside tap, Escape or a link.
 
@@ -173,9 +167,32 @@ Fibonacci tokens `--space-1..8` = 5, 8, 13, 21, 34, 55, 89, 144px (in Tailwind c
 - **Search field:** a `<label>` with the label text and a control stretched over the whole field, so the full field is clickable. The form submits GET to `/spaces` (`type`, `district`, `date`, `start`, `end`, plus `guests` if present). All are optional; `/spaces` keeps `date`, `start` and `end` in its URLs and listing links, and the listing booking starts from them. Nothing checks availability yet.
 - **Month calendar (`MonthCalendar`, shared):** used by the hero date panel, the home booking section and listing booking. Monday first, past dates (Asia/Tbilisi) disabled, the title switches to a month-and-year grid. Selected day: muted copper `--color-champagne-deep` with ink text; today: a 1px copper outline; 4px radius. Arrow keys, Home/End and PageUp/PageDown (Shift for a year) move between days. Booking sections open it in `CalendarPopover` (outside click, Escape, 200ms fade).
 - **Hero date panel (`HeroDateTime`):** the Date field is a button, not a native date input. From 64rem the panel hangs from the bar at the same width (calendar 38.2%, times 61.8%), the bar loses its bottom corners and the hero dims. Below 64rem it is a bottom sheet over a backdrop with Clear and Done stuck to its bottom. Whole hours, 24-hour: start 08:00–21:00, end 09:00–22:00; end hours not later than the start are disabled. Picked hours replace the "Date" caption; the value is DD/MM/YYYY. Closes on outside click, Escape and Done, keeping the values; Clear empties them.
-- **Listing carousel caption (`.sd-caption`):** place, counter and "Illustrative" (price and capacity on real listings) sit in one row under the photo, aligned to its edges. No text goes on listing photographs: ivory failed on 14 of the 15 demo listings, and pale ones would need a ground of about 60% black.
-- **Collection cards** (first section below the hero): section title "Collections", then 3:1 photo (3:2 beside the text on phones), serif title link stretched over the whole card, muted one-line body.
-- **Atmosphere tiles:** a 3:2 photo from a listing the filter returns, the name and an arrow. A photo used on a collection card isn't used here: the two sections sit next to each other.
+- **Listing page (compact cinematic editorial, 2026-12-25):** one column, 1360px inside a 1440px container (8.6% side margins below that), carries the title, main photo, text, gallery and booking controls. Sections are 55px apart (34px below 860px, where the two-column parts stack).
+  - **Title** `clamp(34px, 1.6vw + 28px, 60px)` (Georgian pages 30–56px), with the place and "Demo" (or the hourly price) right under it.
+  - **Carousel:** `clamp(300px, 30.5vw, 480px)` high (3:2 on phones). The main photo is exactly the column, so the neighbours fill the page margins. Under it one row: counter left, "View all photos" right. No text goes on listing photographs: ivory failed on 14 of the 15 demo listings.
+  - **About:** text (62 characters wide at most) beside label and value rows. A row appears only when the listing holds that value.
+  - **Gallery:** four 3:4 photos of one size, 13px apart, no captions or badges. On phones one row to swipe, running off the screen edge.
+  - **Crops:** the wide carousel cuts height and the portrait tiles cut width. `focus` on a photo (CSS object-position) says what to keep; set it when the centre crop loses the subject.
+  - **Booking band:** facts on the left (38%), controls on the right (62%). Duration and guests, then total and action, share a row once the controls are wide enough (container queries, 616px and 544px).
+- **Collections (`.cw`, approved prototype, 2026-12-26):** five 5:8 portrait cards on a ring, the chosen one in the middle. Exceptions here only: sans headings, pill link, glass arrow buttons, a soft card shadow and dimmed side photographs. Don't carry them to other sections.
+  - **Depth:** scale 1, .72 and .57; centres at 0, ±.83 and ±1.46 card widths; one shared vertical middle. Card height `clamp(300px, min(54svh, 35vw), 560px)`. On phones one card (59vw) and the edges of its neighbours, without their names.
+  - **Shape:** the recessed top-right corner is the SVG clip `#cw-notch`; the rating sits in it. It stays "☆ —" until real ratings exist.
+  - **Ground:** a tonal gradient from `--bg` to `--bg`, so no edge shows. No photograph, track, counter or description.
+  - **Movement** (`collections-walk.ts`): 600ms cubic ease-out on one continuous position for arrows, keys, drag, swipe and sideways wheel; vertical scrolling stays with the page. The script sets only the distance from the middle; CSS turns it into place, size and light.
+  - **No `backdrop-filter`** on this page: it makes Chrome redraw all of the page's text without subpixel smoothing.
+- **Atmosphere (`.at`, approved prototype, 2026-12-26):** four near-square cards on a ring, three in view, Vintage first. Kept apart from Collections on purpose: a serif heading, turned side cards, no notch, no rating, a quiet copper link.
+  - **Depth:** neighbours at .81 scale, 89% of a card away, 7% lower, turned 8° and tilted 1.65°. The fourth card is hidden behind. Stage `clamp(306px, 30vw, 430px)`, card 32% × 88% of it, 14px corners.
+  - **Ground:** a tonal gradient from `--bg` to `--bg` with a faint radial tint of the chosen atmosphere (gold, earth, green, steel), cross-faded in 650ms; .55 strength in the light theme.
+  - **Movement** (`atmosphere-drift.ts`): 470ms plus 100ms per card, cubic ease-out, at most one card per drag. With a mouse, the middle photograph leans up to 5px towards the pointer; the card never moves.
+  - **Names under 24px** need 4.5:1, so below 79rem the middle card keeps the deeper foot of its neighbours. At 641–800px the side names move in, clear of the stage edge.
+  - It shares two covers with Collections (Casa Loma, Royal Pavilion), as approved.
+- **Explore all spaces (`.fs`, approved prototype V20, 2026-12-26):** four listings as a floating stack, in this order: Villa Ephrussi, Palm House, Battersea, Casa Loma. List on the left, details on the right, one pill above. Its heading is for screen readers only; no instructions, counter or arrows.
+  - **Choice:** pointing at or focusing a card or its row updates both panels and the ambient light together, and stays after the pointer leaves.
+  - **Pull:** the chosen card moves at most 8px across, 18px down and 4px forward in 360ms; the rest dim by 3.5%. Only the surface moves. Its button stays put, so the pointer never loses the card. Touch and reduced motion have no pull.
+  - **Photo preview:** a native dialog with the one main photograph in its own proportions, name, city and "Explore space". It rises from its card in 600ms and closes in 190ms. Not a gallery. On sideways phones the caption stands beside the photo.
+  - **Ambient light:** one faint radial tint per listing on `--bg`, cross-faded in 900ms. The edges are plain `--bg`, so no seam shows.
+- **Listing cards (`.ds-card`, same prototype):** 3:2 photo, three columns above 860px, two above 560px. With a mouse the card rises 4px, the photo grows 3%, border and title turn copper. Arrows and heart are `.glass`: 44px, blurred, the highlight follows the pointer. Dots, never numerals. A photo shows only once it has loaded.
+- **Pill (`.pill`):** the dark button of these two designs. It fills with white from the left in 550ms and its text inverts with the fill.
 - **How it works:** three steps on the same three columns: 28px copper line icon, `.t-item` title, muted body. On phones the icon sits beside the text.
 - **Host band (`.hs-host`):** photograph with the section title, body and primary button on the shared margin.
 
@@ -192,8 +209,8 @@ Fibonacci tokens `--space-1..8` = 5, 8, 13, 21, 34, 55, 89, 144px (in Tailwind c
 - **Do** keep photo-backed bands in `.scheme-dark`.
 - **Do** test every type change in Georgian and English.
 - **Do** label sample photos and listings as illustrative.
-- **Don't** add filters, overlays or tints to photographs.
-- **Don't** add shadows, pills, glass or decorative grids.
+- **Don't** add filters, overlays or tints to photographs (Collections, Atmosphere and the Explore stack are the approved exceptions).
+- **Don't** add shadows, pills, glass or decorative grids (Collections, Atmosphere, the Explore stack and listing cards are the approved exceptions).
 - **Don't** autoplay the hero carousel.
 - **Don't** use synthetic italics for Georgian.
 

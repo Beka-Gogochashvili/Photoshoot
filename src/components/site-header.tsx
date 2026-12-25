@@ -32,8 +32,8 @@ function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
 
 export async function SiteHeader() {
   const [{ locale, copy }, user] = await Promise.all([getI18n(), getUser()]);
-  // Signed in: the sign-in link becomes a sign-out button that names the account.
-  const account = (className: string) =>
+  // Signed in: the sign-in link becomes a sign-out button that names the account. `icon`: the desktop bar shows a profile icon instead of the words.
+  const account = (className: string, icon = false) =>
     user ? (
       <form action={signOut} className="contents">
         <button type="submit" title={user.email} className={className}>
@@ -41,8 +41,12 @@ export async function SiteHeader() {
         </button>
       </form>
     ) : (
-      <Link href="/sign-in" className={className}>
-        {copy.nav.signIn}
+      <Link href="/sign-in" className={className} {...(icon && { "aria-label": copy.nav.signIn, title: copy.nav.signIn })}>
+        {icon ? (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <circle cx="12" cy="8" r="3.75" /><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" />
+          </svg>
+        ) : copy.nav.signIn}
       </Link>
     );
   const links = [
@@ -64,7 +68,7 @@ export async function SiteHeader() {
             {l.label}
           </Link>
         ))}
-        {account("nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent")}
+        {account("nav-link inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent", true)}
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
       </nav>

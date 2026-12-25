@@ -2,71 +2,10 @@ import Image from "next/image";
 import { io } from "next/cache";
 import Link from "next/link";
 import { BookingPlanner } from "@/components/booking-planner";
-import { Go, SpaceCard } from "@/components/space-card";
-import { fmt } from "@/i18n/format";
 import { getI18n, type I18n } from "@/lib/locale";
 import { tbilisiNow } from "@/lib/tbilisi-now";
-import { listFeaturedSpaces, listSpaces } from "@/modules/spaces/repository";
+import { listFeaturedSpaces } from "@/modules/spaces/repository";
 import { term } from "@/modules/taxonomy/data";
-
-/** Style filters over the listings, each with a photo of a listing that filter returns. No photo repeats one of the Collections cards (hero.tsx). */
-const ATMOSPHERES = [
-  { key: "luxury", href: "/spaces?style=luxury", photo: "/images/demo/royal-pavilion/01.webp" },
-  { key: "vintage", href: "/spaces?style=vintage", photo: "/images/demo/casa-loma/01.webp" },
-  { key: "botanical", href: "/spaces?style=botanical", photo: "/images/demo/kew-palm/06.webp" },
-  { key: "industrial", href: "/spaces?style=industrial", photo: "/images/demo/battersea/03.webp" },
-] as const;
-
-export function Atmosphere({ i18n }: { i18n: I18n }) {
-  const l = i18n.copy.landing;
-  return (
-    <section aria-labelledby="atmosphere-title" className="hs">
-      <div className="hs-head">
-        <h2 id="atmosphere-title" className="t-section">{l.atmosphere}</h2>
-      </div>
-      <ul className="hs-tiles">
-        {ATMOSPHERES.map((a) => (
-          <li key={a.key}>
-            <Link href={a.href} className="hs-tile">
-              <span className="hs-tile-photo">
-                <Image src={a.photo} alt="" fill sizes="(min-width: 1024px) 23vw, 46vw" className="hs-tile-img" />
-              </span>
-              <h3 className="hs-tile-title t-item">{l.atmospheres[a.key]}</h3>
-              <Go />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export async function Discover({ i18n }: { i18n: I18n }) {
-  const { copy } = i18n;
-  const l = copy.landing;
-  const [spaces, all] = await Promise.all([listFeaturedSpaces(3), listSpaces()]);
-  const demo = spaces.some((s) => s.demo);
-  if (!spaces.length) return null;
-  return (
-    <section aria-labelledby="discover-title" className="hs">
-      <div className="hs-head">
-        <h2 id="discover-title" className="t-section">{l.discover}</h2>
-        {all.length > spaces.length && (
-          <Link href="/spaces" className="hs-more">{fmt(l.exploreAll, { count: all.length })}<Go /></Link>
-        )}
-        {/* "…in Tbilisi" would mislabel the foreign demo listings, so it shows only with real listings. */}
-        <p className="hs-note">{demo ? copy.demo.notice : `${l.discoverSub} ${copy.home.illustrative}`}</p>
-      </div>
-      <ul className="ds-grid hs-cards">
-        {spaces.map((space) => (
-          <li key={space.id} className="ds-card">
-            <SpaceCard space={space} i18n={i18n} heading="h3" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 export async function PlanSection() {
   const { copy, tx } = await getI18n();
