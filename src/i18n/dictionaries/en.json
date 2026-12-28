@@ -317,6 +317,16 @@
     "done": "Done",
     "endAfterStart": "Choose an end time later than the start."
   },
+  "account": {
+    "profile": "Profile",
+    "favorites": "Favorites",
+    "bookings": "My bookings",
+    "profileNote": "You can't change these details yet.",
+    "favoritesNote": "Saved in this browser only.",
+    "favoritesEmpty": "No favorites yet. Tap the heart on a space to save it here. Favorites stay in this browser only.",
+    "bookingsEmpty": "You have no bookings yet. Booking isn't open yet; once it is, your bookings will appear here.",
+    "explore": "Explore spaces"
+  },
   "auth": {
     "signInTitle": "Sign in",
     "signUpTitle": "Create an account",
@@ -334,7 +344,8 @@
     "haveAccount": "Already have an account?",
     "toSignIn": "Sign in",
     "signOut": "Sign out",
-    "account": "Account",
+    "account": "My account",
+    "signOutFailed": "Couldn't sign you out. Check your connection and try again.",
     "errors": {
       "input": "Enter your name and a valid email address.",
       "weak": "Use a password of 8 to 128 characters.",

@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { setLocale } from "@/app/actions";
 import { locales } from "@/i18n/config";
+import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getUser } from "@/lib/auth";
 import { getI18n } from "@/lib/locale";
-import { signOut } from "@/modules/auth/actions";
 
 const languageNames = { ka: "KA", en: "EN" } as const;
+
+const profileIcon = <><circle cx="12" cy="7.75" r="4" /><path d="M4.25 20.5c.5-4.1 3.7-6.25 7.75-6.25s7.25 2.15 7.75 6.25" /></>;
+const heartIcon = <path d="M12 20.25S3.75 15.4 3.75 9.2A4.45 4.45 0 0 1 12 6.9a4.45 4.45 0 0 1 8.25 2.3c0 6.2-8.25 11.05-8.25 11.05Z" />;
+const calendarIcon = <><rect x="4" y="5.25" width="16" height="15" rx="2" /><path d="M4 10h16M8.25 3v4M15.75 3v4" /></>;
 
 function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
   return (
@@ -32,23 +36,43 @@ function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
 
 export async function SiteHeader() {
   const [{ locale, copy }, user] = await Promise.all([getI18n(), getUser()]);
-  // Signed in: the sign-in link becomes a sign-out button that names the account. `icon`: the desktop bar shows a profile icon instead of the words.
-  const account = (className: string, icon = false) =>
-    user ? (
-      <form action={signOut} className="contents">
-        <button type="submit" title={user.email} className={className}>
-          {copy.auth.signOut} <span className="sr-only">({user.name})</span>
-        </button>
-      </form>
-    ) : (
-      <Link href="/sign-in" className={className} {...(icon && { "aria-label": copy.nav.signIn, title: copy.nav.signIn })}>
-        {icon ? (
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.4">
-            <circle cx="12" cy="8" r="3.75" /><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" />
-          </svg>
-        ) : copy.nav.signIn}
-      </Link>
-    );
+  const { signOut, pending, signOutFailed, account } = copy.auth;
+  const signOutButton = (className: string) => <SignOutButton label={signOut} pendingLabel={pending} failed={signOutFailed} className={className} />;
+  const identity = user && (
+    <div className="min-w-0 leading-snug [overflow-wrap:anywhere]">
+      {user.name && <p className="text-[15px] font-semibold text-fg">{user.name}</p>}
+      <p className="mt-0.5 text-[13px] text-fg-muted">{user.email}</p>
+    </div>
+  );
+  const accountLinks = (
+    <ul className="account-links">
+      {([["/account", copy.account.profile, profileIcon], ["/account/favorites", copy.account.favorites, heartIcon], ["/account/bookings", copy.account.bookings, calendarIcon]] as const).map(([href, label, icon]) => (
+        <li key={href}>
+          <Link href={href} className="account-row">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  // Signed in: a quiet icon that opens the account panel.
+  // `slot`: keeps the width of the "Sign in" link it stands in for, so the links beside it never move.
+  const accountMenu = (className: string, slot?: string) => (
+    <details data-pop className={`account ${className}`}>
+      <summary aria-label={account} title={account} className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center">
+        {slot && <span aria-hidden="true" className="invisible col-start-1 row-start-1">{slot}</span>}
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="col-start-1 row-start-1 size-[21px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          {profileIcon}
+        </svg>
+      </summary>
+      <div className="account-panel">
+        {identity}
+        {accountLinks}
+        {signOutButton("account-row")}
+      </div>
+    </details>
+  );
   const links = [
     { href: "/spaces", label: copy.nav.explore },
     { href: "/#collections", label: copy.nav.collections },
@@ -68,15 +92,19 @@ export async function SiteHeader() {
             {l.label}
           </Link>
         ))}
-        {account("nav-link inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent", true)}
+        {user ? accountMenu("", copy.nav.signIn) : (
+          <Link href="/sign-in" className="nav-link inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent">{copy.nav.signIn}</Link>
+        )}
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
       </nav>
 
-      {/* Phones: language and theme switches stay visible; the rest folds into a disclosure menu (no JS). */}
+      {/* Phones and tablets: language and theme switches stay visible; the rest folds into a disclosure menu (no JS).
+          Signed in, tablets have room for the account icon; on phones the account is the last part of the menu. */}
       <div className="-mr-2 flex items-center lg:hidden">
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
+        {user && accountMenu("hidden md:block")}
         <details data-pop className="nav-menu">
           <summary aria-label={copy.nav.menu} className="flex size-11 cursor-pointer list-none items-center justify-center">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.4">
@@ -89,7 +117,15 @@ export async function SiteHeader() {
                 {l.label}
               </Link>
             ))}
-            {account("flex min-h-12 w-full items-center text-left transition-colors hover:text-accent")}
+            {user ? (
+              <div className="account-rows flex flex-col pt-4 md:hidden">
+                {identity}
+                {accountLinks}
+                {signOutButton("account-row")}
+              </div>
+            ) : (
+              <Link href="/sign-in" className="flex min-h-12 items-center transition-colors hover:text-accent">{copy.nav.signIn}</Link>
+            )}
           </nav>
         </details>
       </div>

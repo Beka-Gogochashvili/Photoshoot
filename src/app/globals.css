@@ -97,7 +97,8 @@
 /* Dark is the default. .scheme-dark keeps photo-backed areas dark in either theme:
    custom properties declared on an element beat inherited ones. */
 :root,
-.scheme-dark {
+.scheme-dark,
+.account-panel {
   --bg: #262826; /* Graphite Sage */
   --bg-alt: #1f211f;
   --surface: #2e302d;
@@ -112,9 +113,9 @@
   --gallery: #151615;
   color-scheme: dark;
 }
-/* Light theme. The booking calendar popover sits inside a dark scope but follows the page theme. */
+/* Light theme. The booking calendar popover and the account panel sit inside a dark scope but follow the page theme. */
 [data-theme="light"],
-[data-theme="light"] .sd-cal {
+[data-theme="light"] :is(.sd-cal, .account-panel) {
   --bg: #f0efeb; /* Gallery White */
   --bg-alt: #e8e7e2;
   --surface: #f7f6f3;
@@ -255,7 +256,7 @@
 }
 
 /* Header and nav (all pages). */
-.site-header { height: var(--nav-h); }
+.site-header { position: relative; height: var(--nav-h); } /* the phone menu hangs from it */
 .site-wordmark { font-size: 26px; letter-spacing: -0.005em; }
 /* A 44px target each without moving the letters apart: the room goes to the outer sides. */
 .lang-btn { min-width: 44px; }
@@ -287,20 +288,82 @@ html:has([data-route-active="home"]) .site-top {
 html:has([data-route-active="home"]) .site-header {
   padding-inline: var(--fh-x);
   border-bottom-width: 0;
-  & :is(.site-wordmark, .site-nav, form, .nav-menu > summary, & > div > .theme-toggle) {
+  & :is(.site-wordmark, .site-nav, form:not(.account-out), summary, & > div > .theme-toggle) {
     --fg: var(--color-ivory);
     --fg-muted: rgb(236 233 226 / 0.88);
     --accent: var(--color-champagne);
   }
-  & :is(.site-wordmark, .site-nav, form, .nav-menu > summary) { color: var(--color-ivory); }
+  & :is(.site-wordmark, .site-nav, form:not(.account-out), summary) { color: var(--color-ivory); }
   & .nav-menu > summary:hover, & .nav-menu[open] > summary { color: var(--accent); }
-  & :focus-visible { outline-color: var(--color-ivory); }
+  & :focus-visible:not(.account-panel *, .nav-menu > nav *) { outline-color: var(--color-ivory); }
 }
 .nav-menu > summary { transition: color var(--t); }
 .nav-menu[open] > summary, .nav-menu > summary:hover { color: var(--accent); }
-.nav-menu > summary::-webkit-details-marker {
+:is(.nav-menu, .account) > summary::-webkit-details-marker {
   display: none;
 }
+
+/* Account menu: a circle appears behind the profile icon on hover and while open; the panel's right edge sits on the circle's. */
+.account {
+  position: relative;
+  & > summary::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 11%, transparent);
+    opacity: 0;
+    transition: opacity var(--t);
+  }
+  &[open] > summary::before, & > summary:hover::before { opacity: 1; }
+  &::details-content { transition: content-visibility 200ms allow-discrete; } /* keeps the panel painted while it fades out */
+  &:not([open]) > .account-panel { opacity: 0; translate: 0 -6px; pointer-events: none; }
+}
+.account-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: calc(50% - 22px);
+  z-index: 30;
+  width: 280px;
+  padding: 18px 16px 6px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.2);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  transition: opacity 200ms ease-out, translate 200ms ease-out;
+  @starting-style { opacity: 0; translate: 0 -6px; }
+}
+.account-links, .account-out {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+}
+.account-links { margin-top: 18px; }
+.account-out > p { padding: 2px 0 6px; }
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 6px;
+  border-radius: var(--radius-photo);
+  font-size: 15px;
+  text-align: left;
+  transition: color var(--t), background-color var(--t);
+  & > svg { color: var(--fg-muted); }
+  &:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+  &:focus-visible { outline-offset: -2px; }
+}
+.account-out .account-row {
+  color: var(--accent);
+  & > svg { color: inherit; }
+  &[aria-disabled] { color: var(--fg-muted); cursor: progress; }
+}
+@media (prefers-reduced-motion: reduce) { .account-panel, .account::details-content, .account > summary::before { transition: none; } }
 
 /* Type roles outside the hero, the listing pages and the booking sections (see DESIGN.md, Typography).
    Section titles, names within a section, and reading text. Georgian is wider and taller: a step smaller, more leading. */

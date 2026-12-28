@@ -75,7 +75,13 @@ export async function signInWithGoogle(form: FormData) {
   redirect(url ?? `${back}&error=failed`);
 }
 
-export async function signOut() {
-  await auth.api.signOut({ headers: await headers() });
+/** Deletes the session in MongoDB and its cookies, then goes home. Returns only when that failed. */
+export async function signOut(): Promise<{ failed: true }> {
+  try {
+    await auth.api.signOut({ headers: await headers() });
+  } catch (error) {
+    console.error("sign-out failed", error);
+    return { failed: true };
+  }
   redirect("/");
 }

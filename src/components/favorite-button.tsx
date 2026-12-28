@@ -16,9 +16,15 @@ const subscribe = (fn: () => void) => {
   };
 };
 
+/** Slugs of the saved spaces, oldest first; null while the server renders. */
+export function useSaved(): string[] | null {
+  const raw = useSyncExternalStore(subscribe, read, () => null);
+  return raw && JSON.parse(raw);
+}
+
 /** `photo`: the glass heart that sits on a listing photograph (discovery grid). */
 export function FavoriteButton({ slug, label, variant }: { slug: string; label: string; variant?: "photo" }) {
-  const saved: string[] = JSON.parse(useSyncExternalStore(subscribe, read, () => "[]"));
+  const saved = useSaved() ?? [];
   const on = saved.includes(slug);
   const toggle = () => {
     localStorage.setItem(KEY, JSON.stringify(on ? saved.filter((s) => s !== slug) : [...saved, slug]));
