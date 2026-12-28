@@ -16,7 +16,7 @@ const Chevron = ({ d }: { d: string }) => (
 );
 
 /** Collections: five portrait cards on a ring, the chosen one in the middle. Movement lives in collections-walk.ts, looks in globals.css (.cw). */
-export function CollectionsCarousel({ items, copy }: { items: { title: string; photo: string; href: string }[]; copy: Copy }) {
+export function CollectionsCarousel({ items, copy }: { items: { title: string; photo: string; href: string; light: string }[]; copy: Copy }) {
   const stage = useRef<HTMLDivElement>(null);
   const walk = useRef<ReturnType<typeof createWalk>>(null);
   const [active, setActive] = useState(0);
@@ -42,6 +42,10 @@ export function CollectionsCarousel({ items, copy }: { items: { title: string; p
           <path d="M .085 0 H .64 C .705 0 .731 .018 .735 .041 C .742 .072 .766 .098 .823 .098 H .922 C .972 .098 1 .12 1 .154 V .947 C 1 .979 .967 1 .915 1 H .085 C .033 1 0 .979 0 .947 V .053 C 0 .021 .033 0 .085 0 Z" />
         </clipPath>
       </svg>
+      {/* The room's light, one tint per collection. */}
+      <div aria-hidden="true" className="cw-light">
+        {items.map((item, i) => <span key={item.href} className="cw-glow" data-light={item.light} data-on={i === active || undefined} />)}
+      </div>
       <div className="cw-head">
         <button type="button" className="cw-arrow cw-prev" aria-label={copy.prev} onClick={() => walk.current?.step(-1)}><Chevron d="m13 3-7 7 7 7" /></button>
         <h2 id="collections-title" className="cw-heading">{copy.label}</h2>

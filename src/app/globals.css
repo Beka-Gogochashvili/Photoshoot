@@ -672,9 +672,10 @@ html:has([data-route-active="home"]) .site-header {
 /* Collections: five portrait cards on a ring over a tonal ground. collections-walk.ts sets each card's distance from the middle
    (--near, --far, --dist); everything visual follows from it here, so the first paint needs no script. */
 .cw {
-  /* Tonal steps between two grounds of the page colour, so no edge shows above or below. */
-  --cw-edge: #1b1e19;
-  --cw-middle: #151713;
+  --cw-side: 12 13 10; /* the far ends of the room */
+  --cw-room: 24 25 21; /* its middle, before any light */
+  --cw-floor: 8 9 6; /* contact shadows */
+  --cw-floor-dark: 0.78;
   --cw-fill: rgb(255 255 255 / 0.04);
   --cw-stroke: rgb(255 255 255 / 0.2);
   --cw-glass: linear-gradient(145deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05));
@@ -700,18 +701,64 @@ html:has([data-route-active="home"]) .site-header {
   margin-block: calc(var(--cw-gap) - var(--cw-pad)) 64px;
   padding-block: var(--cw-pad);
   overflow: clip; /* here and not on the stage, which would cut the cards' shadows */
-  background: linear-gradient(180deg, var(--bg) 0%, var(--cw-edge) 23%, var(--cw-middle) 49%, var(--cw-edge) 79%, var(--bg) 100%);
+  isolation: isolate;
+  /* Every layer of the room fades to nothing inside the section, so its top and bottom are plain page colour. */
+  background:
+    radial-gradient(ellipse 38% 46% at 0% 50%, rgb(var(--cw-side) / 0.6), rgb(var(--cw-side) / 0.552) 15%, rgb(var(--cw-side) / 0.426) 30%, rgb(var(--cw-side) / 0.27) 45%, rgb(var(--cw-side) / 0.138) 60%, rgb(var(--cw-side) / 0.048) 75%, rgb(var(--cw-side) / 0.012) 88%, rgb(var(--cw-side) / 0)),
+    radial-gradient(ellipse 38% 46% at 100% 50%, rgb(var(--cw-side) / 0.6), rgb(var(--cw-side) / 0.552) 15%, rgb(var(--cw-side) / 0.426) 30%, rgb(var(--cw-side) / 0.27) 45%, rgb(var(--cw-side) / 0.138) 60%, rgb(var(--cw-side) / 0.048) 75%, rgb(var(--cw-side) / 0.012) 88%, rgb(var(--cw-side) / 0)),
+    linear-gradient(180deg, rgb(var(--cw-room) / 0) 0%, rgb(var(--cw-room) / 0.05) 8%, rgb(var(--cw-room) / 0.25) 16%, rgb(var(--cw-room) / 0.55) 24%, rgb(var(--cw-room) / 0.85) 34%, rgb(var(--cw-room) / 1) 46%, rgb(var(--cw-room) / 0.96) 58%, rgb(var(--cw-room) / 0.72) 70%, rgb(var(--cw-room) / 0.36) 80%, rgb(var(--cw-room) / 0.08) 90%, rgb(var(--cw-room) / 0) 100%),
+    var(--bg);
   color: var(--fg);
 }
 [data-theme="light"] .cw {
-  --cw-edge: #e7e5df;
-  --cw-middle: #d9d7d0;
+  --cw-side: 207 204 195;
+  --cw-room: 230 228 222;
+  --cw-floor: 74 66 52;
+  --cw-floor-dark: 0.36;
   --cw-fill: rgb(0 0 0 / 0.02);
   --cw-stroke: rgb(0 0 0 / 0.19);
   --cw-glass: linear-gradient(145deg, rgb(255 255 255 / 0.63), rgb(255 255 255 / 0.27));
   --cw-glass-line: rgb(0 0 0 / 0.15);
   --cw-shine: rgb(255 255 255 / 0.6);
   --cw-hover: rgb(255 255 255 / 0.63);
+}
+/* Light on the wall behind the chosen card and on the floor under the row. It is measured in card heights around the row's own
+   middle, so it follows the cards at any screen size. The layers add up (plus-lighter), so a cross-fade never dips. */
+.cw-light {
+  position: absolute;
+  grid-area: 2 / 1;
+  inset-inline: 0;
+  top: 50%;
+  z-index: -1;
+  isolation: isolate;
+  height: calc(var(--cw-h) * 1.76);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.cw-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  transition: opacity 900ms ease-in-out;
+  &[data-on] { opacity: 1; }
+  &[data-light="historic"] { --tint: 174 152 112; }
+  &[data-light="garden"] { --tint: 128 143 112; }
+  &[data-light="industrial"] { --tint: 124 135 143; }
+  &[data-light="vintage"] { --tint: 172 144 96; }
+  &[data-light="ornate"] { --tint: 166 142 80; }
+  /* The floor, the wall behind the chosen card, the wide wash. Bell-shaped falloffs: no ring shows where a light ends. */
+  background:
+    radial-gradient(ellipse calc(var(--cw-h) * 1.6) 14% at 50% 76.5%, rgb(var(--tint) / 0.34), rgb(var(--tint) / 0.313) 15%, rgb(var(--tint) / 0.241) 30%, rgb(var(--tint) / 0.153) 45%, rgb(var(--tint) / 0.078) 60%, rgb(var(--tint) / 0.027) 75%, rgb(var(--tint) / 0.007) 88%, rgb(var(--tint) / 0)),
+    radial-gradient(ellipse calc(var(--cw-h) * 1.25) 38% at 50% 41%, rgb(var(--tint) / 0.44), rgb(var(--tint) / 0.405) 15%, rgb(var(--tint) / 0.312) 30%, rgb(var(--tint) / 0.198) 45%, rgb(var(--tint) / 0.101) 60%, rgb(var(--tint) / 0.035) 75%, rgb(var(--tint) / 0.009) 88%, rgb(var(--tint) / 0)),
+    radial-gradient(ellipse 76% 42% at 50% 50%, rgb(var(--tint) / 0.14), rgb(var(--tint) / 0.129) 15%, rgb(var(--tint) / 0.099) 30%, rgb(var(--tint) / 0.063) 45%, rgb(var(--tint) / 0.032) 60%, rgb(var(--tint) / 0.011) 75%, rgb(var(--tint) / 0.003) 88%, rgb(var(--tint) / 0));
+}
+/* Daylight: a pale wall and floor, the tint only around them. */
+[data-theme="light"] .cw-glow {
+  background:
+    radial-gradient(ellipse calc(var(--cw-h) * 1.5) 14% at 50% 77%, rgb(255 254 250 / 0.62), rgb(255 254 250 / 0.57) 15%, rgb(255 254 250 / 0.44) 30%, rgb(255 254 250 / 0.279) 45%, rgb(255 254 250 / 0.143) 60%, rgb(255 254 250 / 0.05) 75%, rgb(255 254 250 / 0.012) 88%, rgb(255 254 250 / 0)),
+    radial-gradient(ellipse calc(var(--cw-h) * 1) 42% at 50% 45%, rgb(255 254 250 / 0.62), rgb(255 254 250 / 0.57) 15%, rgb(255 254 250 / 0.44) 30%, rgb(255 254 250 / 0.279) 45%, rgb(255 254 250 / 0.143) 60%, rgb(255 254 250 / 0.05) 75%, rgb(255 254 250 / 0.012) 88%, rgb(255 254 250 / 0)),
+    radial-gradient(ellipse 76% 42% at 50% 50%, rgb(var(--tint) / 0.27), rgb(var(--tint) / 0.248) 15%, rgb(var(--tint) / 0.192) 30%, rgb(var(--tint) / 0.122) 45%, rgb(var(--tint) / 0.062) 60%, rgb(var(--tint) / 0.022) 75%, rgb(var(--tint) / 0.005) 88%, rgb(var(--tint) / 0));
 }
 .cw-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; width: min(76%, 1320px * var(--big, 1)); margin-inline: auto; }
 .cw-heading { min-width: 0; font-size: clamp(26px, 2.45vw, 40px * var(--big, 1)); line-height: 1.3; letter-spacing: -0.035em; text-align: center; }
@@ -754,6 +801,18 @@ html:has([data-route-active="home"]) .site-header {
   filter: drop-shadow(0 12px 20px rgb(0 0 0 / 0.13));
   cursor: inherit;
   will-change: transform, opacity;
+  /* Its shadow on the floor: the chosen card hangs a little higher, so its shadow is darker and lies further below. */
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(100% - 1.5%) -9% auto;
+    height: 11%;
+    background: radial-gradient(closest-side, rgb(var(--cw-floor) / 1), rgb(var(--cw-floor) / 0.74) 32%, rgb(var(--cw-floor) / 0.24) 68%, transparent);
+    opacity: calc(var(--cw-floor-dark) * (1 - 0.3 * min(var(--dist), 2)));
+    translate: 0 calc(18% * (1 - min(var(--dist), 1)));
+    pointer-events: none;
+  }
 }
 .cw-photo {
   position: absolute;
@@ -834,7 +893,7 @@ html:has([data-route-active="home"]) .site-header {
   .cw { --cw-h: clamp(210px, 47svh, 360px); --cw-air: 32px; --cw-pad: 20px; --cw-type: clamp(15px, calc(var(--cw-w) * 0.108), 24px); --cw-type-side: var(--cw-type); }
 }
 @media (orientation: landscape) and (max-height: 500px) { .cw { --cw-gap: 52px; } }
-@media (prefers-reduced-motion: reduce) { .cw-arrow { transition: none; } .cw-card { will-change: auto; } }
+@media (prefers-reduced-motion: reduce) { .cw-arrow, .cw-glow { transition: none; } .cw-card { will-change: auto; } }
 
 /* Native date input with our own label: the picker indicator covers the field so a tap anywhere opens it. */
 .date-field {

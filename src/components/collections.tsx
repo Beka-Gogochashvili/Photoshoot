@@ -1,13 +1,13 @@
 import { CollectionsCarousel } from "@/components/collections-carousel";
 import type { I18n } from "@/lib/locale";
 
-/** Search filters over the listings, each with a photo of a listing that filter returns. Names live in landing.collections.items (same order). */
+/** Search filters over the listings, each with a photo of a listing that filter returns and the tint of the light around it (.cw-glow). Names live in landing.collections.items (same order). */
 const COLLECTIONS = [
-  { href: "/spaces?type=historic-building", photo: "/images/demo/garnier/01.webp" },
-  { href: "/spaces?type=garden", photo: "/images/demo/kew-temperate/01.webp" },
-  { href: "/spaces?type=industrial-space", photo: "/images/demo/tate/01.webp" },
-  { href: "/spaces?style=vintage", photo: "/images/demo/casa-loma/01.webp" },
-  { href: "/spaces?style=luxury", photo: "/images/demo/royal-pavilion/01.webp" },
+  { href: "/spaces?type=historic-building", photo: "/images/demo/garnier/01.webp", light: "historic" },
+  { href: "/spaces?type=garden", photo: "/images/demo/kew-temperate/01.webp", light: "garden" },
+  { href: "/spaces?type=industrial-space", photo: "/images/demo/tate/01.webp", light: "industrial" },
+  { href: "/spaces?style=vintage", photo: "/images/demo/casa-loma/01.webp", light: "vintage" },
+  { href: "/spaces?style=luxury", photo: "/images/demo/royal-pavilion/01.webp", light: "ornate" },
 ];
 
 export function Collections({ i18n }: { i18n: I18n }) {
