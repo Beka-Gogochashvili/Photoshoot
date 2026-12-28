@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readSearch } from "@/components/locations";
 import { OpenAtTop } from "@/components/open-at-top";
+import { Reveals } from "@/components/reveals";
 import { RouteScope } from "@/components/route-scope";
 import { SpaceBooking } from "@/components/space-booking";
 import { SpacePhotos } from "@/components/space-photos";
@@ -82,7 +83,7 @@ async function Listing({ space, searchParams }: { space: Space; searchParams: Pa
   const hours = minHours === 1 ? d.hourOne : fmt(d.hourMany, { count: minHours });
 
   const about = (
-    <section aria-labelledby="sd-about-title" className="sd-about">
+    <section aria-labelledby="sd-about-title" className="sd-about" data-reveal="">
       <div>
         <h2 id="sd-about-title" className="sd-h2 sd-h2-text">{l.about}</h2>
         <p className="sd-desc">{summary}</p>
@@ -99,6 +100,7 @@ async function Listing({ space, searchParams }: { space: Space; searchParams: Pa
     <div className="sd">
       <RouteScope name="detail" />
       <OpenAtTop />
+      <Reveals />
       <header className="sd-head">
         <h1 className="sd-title">{title}</h1>
         <p className="sd-meta">{[place, demo ? m.short : space.hourlyRate && perHour].filter(Boolean).join(" · ")}</p>

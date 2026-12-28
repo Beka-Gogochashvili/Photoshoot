@@ -46,12 +46,12 @@ export function CollectionsCarousel({ items, copy }: { items: { title: string; p
       <div aria-hidden="true" className="cw-light">
         {items.map((item, i) => <span key={item.href} className="cw-glow" data-light={item.light} data-on={i === active || undefined} />)}
       </div>
-      <div className="cw-head">
+      <div className="cw-head" data-reveal="">
         <button type="button" className="cw-arrow cw-prev" aria-label={copy.prev} onClick={() => walk.current?.step(-1)}><Chevron d="m13 3-7 7 7 7" /></button>
         <h2 id="collections-title" className="cw-heading">{copy.label}</h2>
         <button type="button" className="cw-arrow cw-next" aria-label={copy.next} onClick={() => walk.current?.step(1)}><Chevron d="m7 3 7 7-7 7" /></button>
       </div>
-      <div ref={stage} className="cw-stage" tabIndex={0} role="group" aria-label={copy.gallery}>
+      <div ref={stage} className="cw-stage" data-reveal="" tabIndex={0} role="group" aria-label={copy.gallery}>
         {items.map((item, i) => {
           const { vars, depth, side } = cardPlace(i, 0, items.length); // first paint; the walk moves the cards from here
           return (
@@ -77,7 +77,9 @@ export function CollectionsCarousel({ items, copy }: { items: { title: string; p
         })}
       </div>
       <p className="sr-only" aria-live="polite">{fmt(copy.position, { n: active + 1, total: items.length, title: current.title })}</p>
-      <Link href={current.href} className="cw-cta">{copy.explore}<span className="sr-only">: {current.title}</span></Link>
+      <div className="grid justify-self-center" data-reveal="">
+        <Link href={current.href} className="cw-cta">{copy.explore}<span className="sr-only">: {current.title}</span></Link>
+      </div>
     </section>
   );
 }

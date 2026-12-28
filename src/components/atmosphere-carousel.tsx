@@ -41,12 +41,12 @@ export function AtmosphereCarousel({ items, copy }: { items: Item[]; copy: Copy 
   return (
     <section id="atmosphere" aria-labelledby="atmosphere-title" className="at">
       <div className="at-inner">
-        <div className="at-head">
+        <div className="at-head" data-reveal="">
           <button type="button" className="at-nav at-prev" aria-label={copy.prev} onClick={() => drift.current?.step(-1)}><Chevron d="M12 3.5 5.5 10l6.5 6.5" /></button>
           <h2 id="atmosphere-title" className="at-heading">{copy.label}</h2>
           <button type="button" className="at-nav at-next" aria-label={copy.next} onClick={() => drift.current?.step(1)}><Chevron d="m8 3.5 6.5 6.5L8 16.5" /></button>
         </div>
-        <div ref={stage} className="at-stage" tabIndex={0} role="group" aria-label={copy.gallery}>
+        <div ref={stage} className="at-stage" data-reveal="" tabIndex={0} role="group" aria-label={copy.gallery}>
           {/* One tint of light per atmosphere; the chosen one fades in. */}
           {items.map((item, i) => <span key={item.key} aria-hidden="true" className="at-halo" data-tint={item.key} data-on={i === active || undefined} />)}
           {items.map((item, i) => {
@@ -70,7 +70,7 @@ export function AtmosphereCarousel({ items, copy }: { items: Item[]; copy: Copy 
           })}
         </div>
         <p className="sr-only" aria-live="polite">{fmt(copy.position, { n: active + 1, total: items.length, title: current.title })}</p>
-        <Link href={current.href} className="at-cta">
+        <Link href={current.href} className="at-cta" data-reveal="">
           {copy.explore}<span className="sr-only">: {current.title}</span>
           <svg aria-hidden="true" viewBox="0 0 10 10" className="at-out" fill="none" stroke="currentColor"><path d="M1 9 9 1M3.2 1H9v5.8" /></svg>
         </Link>

@@ -97,11 +97,11 @@ export function ExploreStack({ items, copy }: { items: Item[]; copy: Copy }) {
         {items.map((item, i) => <i key={item.slug} data-on={i === active || undefined} />)}
       </div>
       <h2 id="explore-title" className="sr-only">{copy.title}</h2>
-      <div className="fs-head">
+      <div className="fs-head" data-reveal="">
         <Link href="/spaces" className="pill fs-all"><span>{copy.all}</span></Link>
       </div>
       <div className="fs-layout">
-        <div role="group" aria-label={copy.list} className="fs-picker">
+        <div role="group" aria-label={copy.list} className="fs-picker" data-reveal="">
           {items.map((item, i) => (
             <button key={item.slug} {...control(i)} className="fs-pick">
               <Image src={item.photo} alt="" width={45} height={36} sizes="45px" draggable={false} />
@@ -109,7 +109,7 @@ export function ExploreStack({ items, copy }: { items: Item[]; copy: Copy }) {
             </button>
           ))}
         </div>
-        <div role="group" aria-label={copy.stack} className="fs-scene">
+        <div role="group" aria-label={copy.stack} className="fs-scene" data-reveal="">
           <div ref={stack} className="fs-stack">
             {items.map((item, i) => (
               <button key={item.slug} {...control(i)} className="fs-plane" style={{ "--layer": i, zIndex: items.length - i } as CSSProperties}>
@@ -121,7 +121,7 @@ export function ExploreStack({ items, copy }: { items: Item[]; copy: Copy }) {
             ))}
           </div>
         </div>
-        <div className="fs-info">
+        <div className="fs-info" data-reveal="">
           <div aria-live="polite" aria-atomic="true">
             {current.type && <p className="fs-type">{current.type}</p>}
             <h3 className="fs-name">{current.title}</h3>

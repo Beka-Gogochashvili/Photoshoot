@@ -238,7 +238,7 @@ export function SpaceShowcase({ name, place, photos, gallery, copy, children }: 
       {children}
 
       {total > 1 && gallery.length > 0 && (
-        <section aria-labelledby="sd-gallery-title" className="sd-gallery">
+        <section aria-labelledby="sd-gallery-title" className="sd-gallery" data-reveal="">
           <h2 id="sd-gallery-title" className="sd-h2">{copy.gallery}</h2>
           <div className="sd-row" data-count={gallery.length}>
             {gallery.map((i) => (

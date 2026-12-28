@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { io } from "next/cache";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { BookingPlanner } from "@/components/booking-planner";
 import { getI18n, type I18n } from "@/lib/locale";
 import { tbilisiNow } from "@/lib/tbilisi-now";
@@ -62,10 +63,10 @@ export function HowItWorks({ i18n }: { i18n: I18n }) {
   const l = i18n.copy.landing;
   return (
     <section aria-labelledby="how-title" className="hs">
-      <h2 id="how-title" className="t-section">{l.how}</h2>
+      <h2 id="how-title" className="t-section" data-reveal="">{l.how}</h2>
       <ol className="hs-steps">
         {l.steps.map((step, i) => (
-          <li key={step.title} className="hs-step">
+          <li key={step.title} className="hs-step" data-reveal="" style={{ "--reveal-order": i } as CSSProperties}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="hs-step-icon" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
               {STEP_ICONS[i]}
             </svg>
@@ -86,7 +87,7 @@ export function HostCta({ i18n }: { i18n: I18n }) {
     <section aria-labelledby="host-title" className="scheme-dark relative overflow-hidden bg-coal text-ivory">
       <Image src="/images/site/courtyard.webp" alt="" fill sizes="100vw" className="object-cover object-[65%_50%]" />
       <div aria-hidden="true" className="host-shade absolute inset-0" />
-      <div className="hs-host">
+      <div className="hs-host" data-reveal="">
         <h2 id="host-title" className="t-section">{l.hostTitle}</h2>
         <p className="t-body mt-3 max-w-[30ch] md:mt-4 md:max-w-[38ch]">{l.hostBody}</p>
         <Link href="/hosts" className="btn mt-(--space-4) md:mt-(--space-5)">

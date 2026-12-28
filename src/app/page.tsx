@@ -5,6 +5,7 @@ import { ExploreSpaces } from "@/components/explore-spaces";
 import { Hero, HeroSearch } from "@/components/hero";
 import { HostCta, HowItWorks, PlanSection } from "@/components/landing";
 import { readSearch } from "@/components/locations";
+import { Reveals } from "@/components/reveals";
 import { getI18n } from "@/lib/locale";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
@@ -26,6 +27,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </Suspense>
       <HowItWorks i18n={i18n} />
       <HostCta i18n={i18n} />
+      <Reveals />
     </>
   );
 }

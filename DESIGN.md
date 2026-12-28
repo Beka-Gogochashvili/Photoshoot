@@ -151,12 +151,14 @@ Fibonacci tokens `--space-1..8` = 5, 8, 13, 21, 34, 55, 89, 144px (in Tailwind c
 ## States and motion
 
 - **Timing:** `--t` (200ms ease) for colour, background, border and small fades. `--t-photo` (400ms) for photographs. The hero crossfade and filmstrip keep their own timing.
+- **Scroll reveal (`data-reveal=""` + `Reveals`):** a block fades up once, 24px (20px on phones), 700ms, `--t-reveal`, as it crosses the lowest tenth of the screen. Mark whole groups (heading row, carousel, panel), never single cards; only the three How it works steps stagger, by 60ms (`--reveal-order`). The Explore stack opens from slightly closed. Ambient lights never reveal (fading the blended Collections light dropped frames). The server sends blocks visible and only those still below the screen are hidden, so nothing flashes and no script means no hiding. It moves with `translate`, because `transform` belongs to the cards; never put it on an element with its own transition. Not in the hero, footer, search results, forms, calendars or booking.
+- **Scrolling:** the browser's own, with `scroll-behavior: smooth` for anchors. No scroll library: Talkify, the motion reference, has none either.
 - **Hover:** links and icons turn copper; filled buttons go one step (`cta-hover`); photographs scale 1.025 inside a still frame; arrows move 2–3px. Cards never lift.
 - **Pressed:** buttons, days and hours darken slightly (`brightness(0.92)`).
 - **Selected:** copper fill in calendars, ivory fill in the booking band, copper text in menus, a copper underline on the current language.
 - **Disabled:** faded, `not-allowed` cursor. Everything else that can be clicked has a pointer.
 - **Focus:** a 2px copper ring. On photographs, an ivory ring with a dark companion, so it shows on any picture in either theme.
-- **Reduced motion:** no photo scaling, no arrow movement, instant slides.
+- **Reduced motion:** no photo scaling, no arrow movement, instant slides. Scroll reveals are off and anchors jump.
 
 ## Components
 
