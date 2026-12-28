@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allowRequest } from "./rate-limit.ts";
+import { allowRequest, UPLOADS } from "./rate-limit.ts";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -24,4 +24,11 @@ test("one visitor's block does not affect another", () => {
   for (let i = 0; i < 6; i++) allowRequest("c", start);
   assert.equal(allowRequest("c", start), false);
   assert.equal(allowRequest("d", start), true);
+});
+
+test("uploads allow 20 in 10 minutes, then block for 15", () => {
+  for (let i = 0; i < 20; i++) assert.equal(allowRequest("e", start + i * 20 * SECOND, UPLOADS), true);
+  const blockedAt = start + 9 * MINUTE;
+  assert.equal(allowRequest("e", blockedAt, UPLOADS), false);
+  assert.equal(allowRequest("e", blockedAt + 15 * MINUTE, UPLOADS), true);
 });

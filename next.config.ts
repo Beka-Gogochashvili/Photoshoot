@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Photos of up to 2 MB are sent through Server Actions (src/lib/image-file.ts); the rest is room for the form around them.
+  experimental: { serverActions: { bodySizeLimit: "2200kb" } },
   images: {
     // AVIF first, WebP for older browsers. Next encodes AVIF at 5/8 of this value (56): lower settings visibly soften fine detail.
     formats: ["image/avif", "image/webp"],

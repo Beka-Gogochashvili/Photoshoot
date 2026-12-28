@@ -33,3 +33,14 @@ export const getUser = cache(async () => {
   await io(); // session expiry checks read the clock: keep them at request time, not in a prerender
   return (await auth.api.getSession({ headers: requestHeaders }))?.user ?? null;
 });
+
+/** Like getUser, but read from the database, not the 5-minute cookie copy: a deleted person or session is out at once. */
+export async function getUserNow() {
+  return (await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } }))?.user ?? null;
+}
+
+/** The signed-in admin, or null. */
+export async function getAdmin() {
+  const user = await getUserNow();
+  return user?.role === "admin" ? user : null;
+}

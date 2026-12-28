@@ -7,6 +7,7 @@ import { readSearch } from "@/components/locations";
 import { OpenAtTop } from "@/components/open-at-top";
 import { RouteScope } from "@/components/route-scope";
 import { SpaceBooking } from "@/components/space-booking";
+import { SpacePhotos } from "@/components/space-photos";
 import { SpaceShowcase } from "@/components/space-showcase";
 import { fmt } from "@/i18n/format";
 import { getI18n } from "@/lib/locale";
@@ -114,6 +115,8 @@ async function Listing({ space, searchParams }: { space: Space; searchParams: Pa
           {about}
         </SpaceShowcase>
       ) : about}
+
+      <Suspense fallback={null}><SpacePhotos slug={space.slug} title={title} /></Suspense>
 
       <section aria-labelledby="sd-plan-title" className="sd-book scheme-dark" data-curated={space.bookingPhoto ? "" : undefined}>
         {backdrop && <Image src={backdrop.url} alt="" fill sizes="100vw" className="sd-book-photo object-cover" />}

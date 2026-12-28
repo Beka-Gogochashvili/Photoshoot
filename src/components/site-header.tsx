@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { setLocale } from "@/app/actions";
 import { locales } from "@/i18n/config";
@@ -10,6 +11,9 @@ const languageNames = { ka: "KA", en: "EN" } as const;
 
 const profileIcon = <><circle cx="12" cy="7.75" r="4" /><path d="M4.25 20.5c.5-4.1 3.7-6.25 7.75-6.25s7.25 2.15 7.75 6.25" /></>;
 const heartIcon = <path d="M12 20.25S3.75 15.4 3.75 9.2A4.45 4.45 0 0 1 12 6.9a4.45 4.45 0 0 1 8.25 2.3c0 6.2-8.25 11.05-8.25 11.05Z" />;
+const photoIcon = <><rect x="3.75" y="4.75" width="16.5" height="14.5" rx="2" /><circle cx="8.75" cy="9.5" r="1.5" /><path d="m4 16.5 4.5-4 3.5 3 3.5-3.5 4.5 4" /></>;
+const panelIcon = <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9.5h16M10 9.5V20" /></>;
+const checkIcon = <path d="m5 12.5 4.5 4.5L19 7.5" />;
 const calendarIcon = <><rect x="4" y="5.25" width="16" height="15" rx="2" /><path d="M4 10h16M8.25 3v4M15.75 3v4" /></>;
 
 function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
@@ -46,7 +50,7 @@ export async function SiteHeader() {
   );
   const accountLinks = (
     <ul className="account-links">
-      {([["/account", copy.account.profile, profileIcon], ["/account/favorites", copy.account.favorites, heartIcon], ["/account/bookings", copy.account.bookings, calendarIcon]] as const).map(([href, label, icon]) => (
+      {([["/account", copy.account.profile, profileIcon], ["/account/favorites", copy.account.favorites, heartIcon], ["/account/bookings", copy.account.bookings, calendarIcon], ["/account/photos", copy.photos.title, photoIcon], ...(user?.role === "admin" ? [["/admin/photos", copy.photos.review, checkIcon], ["/admin", copy.admin.title, panelIcon]] as const : [])] as const).map(([href, label, icon]) => (
         <li key={href}>
           <Link href={href} className="account-row">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
@@ -62,9 +66,11 @@ export async function SiteHeader() {
     <details data-pop className={`account ${className}`}>
       <summary aria-label={account} title={account} className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center">
         {slot && <span aria-hidden="true" className="invisible col-start-1 row-start-1">{slot}</span>}
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="col-start-1 row-start-1 size-[21px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-          {profileIcon}
-        </svg>
+        {user?.image ? <Image src={user.image} alt="" width={30} height={30} unoptimized referrerPolicy="no-referrer" className="z-[1] col-start-1 row-start-1 size-[30px] rounded-full object-cover" /> : (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="col-start-1 row-start-1 size-[21px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            {profileIcon}
+          </svg>
+        )}
       </summary>
       <div className="account-panel">
         {identity}

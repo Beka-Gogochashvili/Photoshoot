@@ -66,6 +66,8 @@ power) is the differentiator versus generic venue platforms.
 | Hero, Option B "functional minimalism" (2026-12-26, in progress, more hero changes to come) | The large serif headline and subtitle are gone. A small replacement headline was tried and then removed at the owner's request, so the hero shows only the photograph, navigation, search and controls. The heading remains for screen readers and search engines. The bar moved from 42% to 48% of the hero; on phones and tablets it stands low, clear of the model's face. The profile icon in its navigation was later replaced by the account menu. |
 | Collections light and depth (2026-12-28, approved) | The flat ground became a softly lit virtual gallery: light behind the chosen card and on an unseen floor, a contact shadow per card, darker far sides. The tint follows the chosen collection in 900ms. Dark and light themes are designed separately. Cards, sizes, movement, photographs and spacing are unchanged. |
 | Account menu (2026-12-28, approved) | Signed out: the words "Sign in". Signed in: a profile icon that opens a panel with name, email, Profile, Favorites, My bookings and Sign out (owner's reference). The owner chose to create the three pages now, without database changes: Profile is read only, Favorites lists the hearts saved in this browser, My bookings says there are none because booking isn't open. Signed-out visitors are sent to sign-in and back. A failed sign-out says so and keeps the person signed in. Also fixed: on phones the menu opened off screen on every page but home. |
+| Photo uploads (2026-12-28) | Cloudinary, sent through our server, so the checks can't be skipped: only JPG, PNG, WebP or HEIC judged by the file's first bytes, at most 2 MB (larger photos are refused), and 20 uploads per person in 10 minutes, then a 15-minute block. Photos are stored as WebP (quality 85), at most 2560 px, without camera metadata. Every signed-in user can change their profile photo (no separate couple role). Anyone signed in can share photos of a shoot, because bookings aren't stored yet; require a completed booking once they are. Shared photos (collection `shootPhotos`, 40 per person) are public on the space page only after an admin approves them at `/admin/photos`. Rejecting or taking down a photo deletes the image. Admins are users whose `role` is `admin` in MongoDB. Without the three `CLOUDINARY_*` keys the upload forms are hidden. |
+| Admin panel (2026-12-28) | `/admin` shows statistics for each MongoDB collection; each has a table with filters and view, create, edit and delete. All of it is generated from one definition, `src/modules/admin/collections.ts`: add new collections there. Every page, read and write checks the role in the database. Session tokens, password hashes, OAuth tokens and verification values are never sent to the browser. Google accounts and rejected photos can't be edited. Admins can't delete themselves or drop their own role. Deleting a user also deletes their sessions, accounts and photos. No audit log yet. |
 
 ## 3. MVP scope
 
@@ -114,7 +116,7 @@ Browser ──► Next.js (App Router) on Vercel
              │     └─ PaymentProvider interface ─► MockProvider (MVP) │ TbcSplitProvider (later)
              └─ Vercel Cron: expire unpaid holds / unanswered requests, mark bookings completed
           ──► MongoDB Atlas (Mongoose; Better Auth shares the same client)
-          ──► Cloudinary (uploads via signed requests, delivery via CDN transforms)
+          ──► Cloudinary (uploads through our server, delivery via CDN transforms)
           ──► Resend (transactional email)
           ──► MapTiler/OSM tiles (Leaflet)
 ```
@@ -157,7 +159,7 @@ route handlers, so they are testable and reusable from server actions, webhooks 
 - **Payment abstraction:** `createCheckout`, `getStatus`, `refund(amount)`, `handleWebhook`. The mock provider shows a
   fake checkout page and fires the same webhook flow, so switching to TBC is an adapter swap.
 - **Security:** role checks in services (not only middleware), Zod on all inputs, rate limiting on auth and booking
-  endpoints, signed Cloudinary uploads, webhook signature verification, exact address hidden until confirmed,
+  endpoints, checked photo uploads, webhook signature verification, exact address hidden until confirmed,
   audit log for admin actions.
 
 ## 5. Roadmap
