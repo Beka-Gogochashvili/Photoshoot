@@ -6,7 +6,7 @@ All photos are **illustrative stock images**, used under the [Unsplash License](
 
 Under the [Pexels License](https://www.pexels.com/license/), shown until the cinematic hero replaced the slideshow. Illustrative: the people and places shown don't endorse FrameSpot and can't be booked through it. The hero notice says "Preview · illustrative photos", and the credit line under it names the photographer (linked to the photo's Pexels page) and the license of the photo on screen.
 
-The unmodified originals and their credits file are in `assets/hero-originals/` (not served). `node scripts/hero-images.mjs` cuts and resizes them into `public/images/hero/v5/`; no retouching, sharpening or enlarging.
+The unmodified originals and their credits file are in `assets/hero-originals/` (not served). The resized copies and the script that made them were removed on 2026-12-29 (still in git history, commit `3d44c86`).
 
 | Slide | Original | Size | Photographer | Source |
 |---|---|---|---|---|
