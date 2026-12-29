@@ -62,7 +62,7 @@ const STEP_ICONS = [
 export function HowItWorks({ i18n }: { i18n: I18n }) {
   const l = i18n.copy.landing;
   return (
-    <section aria-labelledby="how-title" className="hs">
+    <section id="how" aria-labelledby="how-title" className="hs">
       <h2 id="how-title" className="t-section" data-reveal="">{l.how}</h2>
       <ol className="hs-steps">
         {l.steps.map((step, i) => (

@@ -3,7 +3,7 @@ import { ringIndex, ringOffset } from "@/lib/ring";
 const DURATION = 600;
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
 
-/** Where a card stands for its distance from the middle. globals.css (.cw-card) turns these into position, size and light. */
+/** Where a card stands for its distance from the middle. collections.css (.cw-card) turns these into position, size and light. */
 export function cardPlace(i: number, position: number, count: number) {
   const d = ringOffset(i, position, count);
   const a = Math.abs(d);
@@ -18,6 +18,7 @@ export function cardPlace(i: number, position: number, count: number) {
 /**
  * Movement of the Collections cards: buttons, keys, drag, swipe and sideways wheel share one continuous position.
  * It writes to the card elements directly, so React only renders when another collection reaches the middle.
+ * It starts from the chosen card: Next keeps a page that was left, and starts its scripts again on return.
  */
 export function createWalk(stage: HTMLElement, onActive: (i: number) => void) {
   const cards = [...stage.querySelectorAll<HTMLElement>(".cw-card")];
@@ -25,9 +26,9 @@ export function createWalk(stage: HTMLElement, onActive: (i: number) => void) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const listeners = new AbortController();
   const { signal } = listeners;
-  let position = 0;
-  let target = 0;
-  let active = 0;
+  let position = cards.findIndex((card) => card.getAttribute("aria-pressed") === "true");
+  let target = position;
+  let active = position;
   let frame = 0;
   let ignoreClickUntil = 0;
   let wheelTimer = 0;
@@ -177,10 +178,26 @@ export function createWalk(stage: HTMLElement, onActive: (i: number) => void) {
     render();
   }, { signal });
 
+  // The chosen card leans towards a mouse. collections.css decides when that shows.
+  stage.addEventListener("pointermove", (e) => {
+    const card = cards[active];
+    if (e.pointerType !== "mouse" || e.buttons || !card.contains(e.target as Node)) return;
+    const box = card.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width;
+    const y = (e.clientY - box.top) / box.height;
+    card.style.setProperty("--rx", `${(0.5 - y) * 5}deg`);
+    card.style.setProperty("--ry", `${(x - 0.5) * 7}deg`);
+    card.style.setProperty("--lx", `${x * 100}%`);
+  }, { signal });
+
+  render(); // a move cut short by leaving the page settles here
+
   return {
     step,
     select,
     destroy() {
+      if (stage.dataset.reveal === "in") stage.dataset.entered = ""; // the entrance must not play again on return
+      stage.classList.remove("is-dragging");
       listeners.abort();
       cancelAnimationFrame(frame);
       stopWheel();

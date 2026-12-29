@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { setLocale } from "@/app/actions";
 import { locales } from "@/i18n/config";
+import { NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getUser } from "@/lib/auth";
@@ -82,24 +83,25 @@ export async function SiteHeader() {
   const links = [
     { href: "/spaces", label: copy.nav.explore },
     { href: "/#collections", label: copy.nav.collections },
+    { href: "/#how", label: copy.nav.how },
     { href: "/hosts", label: copy.nav.hosts },
   ];
 
   return (
     <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:text-[16px]">
-      <Link href="/" className="site-wordmark inline-flex min-h-11 items-center font-hero leading-none">
+      <NavLink href="/" className="site-wordmark inline-flex min-h-11 items-center font-hero leading-none">
         FrameSpot
-      </Link>
+      </NavLink>
 
-      {/* Spacing in .site-nav (globals.css). The theme switch sits after KA/EN; on phones it is in the menu. */}
+      {/* Spacing in .site-nav (globals.css; the home page's header: nav.css). The theme switch sits after KA/EN; on phones it is in the menu. */}
       <nav aria-label={copy.nav.main} className="site-nav -mr-[11px] hidden items-center lg:flex">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
-            {l.label}
-          </Link>
+          <NavLink key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
+            <span>{l.label}</span>
+          </NavLink>
         ))}
         {user ? accountMenu("", copy.nav.signIn) : (
-          <Link href="/sign-in" className="nav-link inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent">{copy.nav.signIn}</Link>
+          <NavLink href="/sign-in" className="nav-link inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent"><span>{copy.nav.signIn}</span></NavLink>
         )}
         <LanguageSwitch label={copy.nav.language} locale={locale} />
         <ThemeToggle label={copy.nav.theme} />
@@ -119,9 +121,9 @@ export async function SiteHeader() {
           </summary>
           <nav aria-label={copy.nav.main} className="absolute inset-x-0 top-full z-30 flex flex-col border-y border-line bg-bg px-pad py-2 text-base">
             {[...links, { href: "/#search", label: copy.nav.search }].map((l) => (
-              <Link key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line transition-colors hover:text-accent">
+              <NavLink key={l.href} href={l.href} className="flex min-h-12 items-center border-b border-line transition-colors hover:text-accent">
                 {l.label}
-              </Link>
+              </NavLink>
             ))}
             {user ? (
               <div className="account-rows flex flex-col pt-4 md:hidden">
@@ -130,7 +132,7 @@ export async function SiteHeader() {
                 {signOutButton("account-row")}
               </div>
             ) : (
-              <Link href="/sign-in" className="flex min-h-12 items-center transition-colors hover:text-accent">{copy.nav.signIn}</Link>
+              <NavLink href="/sign-in" className="flex min-h-12 items-center transition-colors hover:text-accent">{copy.nav.signIn}</NavLink>
             )}
           </nav>
         </details>

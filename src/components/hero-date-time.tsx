@@ -1,8 +1,7 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { HeroHold } from "@/components/hero-slides";
 import { DAY, MonthCalendar, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
 import { tbilisiNow } from "@/lib/tbilisi-now";
 
@@ -16,18 +15,20 @@ const STARTS = Array.from({ length: 14 }, (_, i) => `${String(i + 8).padStart(2,
 const ENDS = Array.from({ length: 14 }, (_, i) => `${String(i + 9).padStart(2, "0")}:00`);
 const AHEAD_DAYS = 365;
 const CLOSE_MS = 200;
+/** Where the panel fits on the bar (the same query as in hero.css). Elsewhere, touch screens included, it is a sheet. */
+const ON_BAR = "(width >= 64rem) and (height >= 700px) and (pointer: fine)";
 const hourOf = (t: string) => Number(t.slice(0, 2));
 const ddmmyyyy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 const CalendarIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 22 22" className="fh-icon fh-icon-cal" fill="none" stroke="currentColor" strokeWidth="1.3">
-    <rect x="1.5" y="3.5" width="19" height="17" rx="2" />
-    <path d="M1.5 8.5h19M6.5 1v4.5M15.5 1v4.5" />
+  <svg aria-hidden="true" viewBox="0 0 24 24" className="ch-calendar" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="4" width="18" height="18" rx="1" />
+    <path d="M3 6h18M7 1v3M17 1v3" strokeWidth="4" />
   </svg>
 );
 
 /**
- * Hero Date field: a button that opens one panel under the whole search bar (a bottom sheet on phones) with the
+ * Hero Date field: a button that opens one panel on top of the whole search bar (a bottom sheet on touch screens and in small windows) with the
  * month calendar (38.2%) and start/end times (61.8%). Values go to /spaces as date=YYYY-MM-DD, start=HH:00, end=HH:00;
  * all are optional and nothing checks availability yet.
  */
@@ -36,41 +37,45 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
   const [start, setStart] = useState(initialStart ?? null);
   const [end, setEnd] = useState(initialEnd ?? null);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState<null | { target: HTMLElement; now: { today: string; hour: number } }>(null);
+  const [open, setOpen] = useState<null | { target: HTMLElement; y: number; now: { today: string; hour: number } }>(null);
   const [closing, setClosing] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const hold = useContext(HeroHold);
-
   const show = () => {
     clearTimeout(timer.current);
     setClosing(false);
-    // Desktop: inside the search bar's box so it hangs from the bar's edges. Phones: a sheet on <body>.
-    const desktop = matchMedia("(width >= 64rem)").matches;
-    const target = desktop ? trigger.current?.closest<HTMLElement>(".fh-form") : document.body;
+    // Large screens: inside the search bar, so it stands on the bar's edges. Elsewhere: a sheet on <body>.
+    const target = matchMedia(ON_BAR).matches ? trigger.current?.closest("form") : document.body;
     if (!target) return;
-    setOpen({ target, now: tbilisiNow() });
-    hold(true);
+    setOpen({ target, y: scrollY, now: tbilisiNow() });
   };
   const hide = (refocus = true) => {
     if (!open || closing) return;
     setClosing(true);
-    hold(false);
     timer.current = setTimeout(() => { setOpen(null); setClosing(false); }, CLOSE_MS);
     if (refocus) trigger.current?.focus();
   };
 
-  // Outside click closes and keeps the values.
+  // An outside click, scrolling on into the hero, or a window that asks for the other layout closes and keeps the values.
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
       const t = e.target as Node;
       if (!panel.current?.contains(t) && !trigger.current?.contains(t)) hide(false);
     };
+    const layout = matchMedia(ON_BAR);
+    const changed = () => hide(false);
+    const scrolled = () => { if (Math.abs(scrollY - open.y) > 40) hide(false); };
     document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
+    addEventListener("scroll", scrolled, { passive: true });
+    layout.addEventListener("change", changed);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      removeEventListener("scroll", scrolled);
+      layout.removeEventListener("change", changed);
+    };
   });
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -97,8 +102,8 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
   const times = start ? `${start}${end ? `–${end}` : ""}` : end ? `–${end}` : "";
 
   return (
-    <div className="fh-field group">
-      <span aria-hidden="true" className="fh-label fh-date-label">{times || copy.label}</span>
+    <div className="ch-field ch-date">
+      <span aria-hidden="true" className="ch-label ch-date-label">{times || copy.label}</span>
       <button
         ref={trigger}
         type="button"
@@ -107,7 +112,7 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
         aria-label={`${copy.label}: ${date ? ddmmyyyy(date) : copy.anyDate}${times ? `, ${times}` : ""}`}
         aria-describedby="date-note"
         onClick={() => (open && !closing ? hide() : show())}
-        className="fh-control fh-date-btn"
+        className="ch-control ch-date-btn"
       >
         {date ? ddmmyyyy(date) : copy.anyDate}
       </button>
@@ -118,45 +123,45 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
       {end && <input type="hidden" name="end" value={end} />}
       {open && createPortal(
         <>
-          {/* Phones only; on desktop the hero dims through CSS (.fh-stage:has(.fh-dt)). */}
-          {open.target === document.body && <div aria-hidden="true" className="fh-dt-backdrop" data-closing={closing || undefined} />}
+          {/* The sheet only; on desktop the hero dims through CSS (.ch-finder::before). */}
+          {open.target === document.body && <div aria-hidden="true" className="ch-dt-backdrop" data-closing={closing || undefined} />}
           <div
             ref={panel}
             role="dialog"
             aria-modal={open.target === document.body || undefined}
             aria-label={copy.dialog}
             tabIndex={-1}
-            className="fh-dt"
+            className="ch-dt"
             data-closing={closing || undefined}
             onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); hide(); } }}
           >
-            <div className="fh-dt-cal">
+            <div className="ch-dt-cal">
               <MonthCalendar value={date} today={today} min={today} max={toISO(toUTC(today) + AHEAD_DAYS * DAY)} copy={copy} onSelect={pickDate} autoFocus />
             </div>
-            <div className="fh-dt-side">
-              <div className="fh-dt-times">
-                <fieldset className="fh-dt-set">
-                  <legend className="fh-dt-legend">{copy.startTime}</legend>
-                  <div className="fh-dt-grid">
+            <div className="ch-dt-side">
+              <div className="ch-dt-times">
+                <fieldset className="ch-dt-set">
+                  <legend className="ch-dt-legend">{copy.startTime}</legend>
+                  <div className="ch-dt-grid">
                     {STARTS.map((t) => (
-                      <button key={t} type="button" disabled={startPast(t)} aria-pressed={t === start} onClick={() => pickStart(t)} className="fh-dt-time">{t}</button>
+                      <button key={t} type="button" disabled={startPast(t)} aria-pressed={t === start} onClick={() => pickStart(t)} className="ch-dt-time">{t}</button>
                     ))}
                   </div>
                 </fieldset>
-                <fieldset className="fh-dt-set">
-                  <legend className="fh-dt-legend">{copy.endTime}</legend>
-                  <div className="fh-dt-grid">
+                <fieldset className="ch-dt-set">
+                  <legend className="ch-dt-legend">{copy.endTime}</legend>
+                  <div className="ch-dt-grid">
                     {ENDS.map((t) => (
-                      <button key={t} type="button" disabled={(!!start && hourOf(t) <= hourOf(start)) || (!start && startPast(t))} aria-pressed={t === end} onClick={() => pickEnd(t)} className="fh-dt-time">{t}</button>
+                      <button key={t} type="button" disabled={(!!start && hourOf(t) <= hourOf(start)) || (!start && startPast(t))} aria-pressed={t === end} onClick={() => pickEnd(t)} className="ch-dt-time">{t}</button>
                     ))}
                   </div>
                 </fieldset>
               </div>
-              <p role="alert" className="fh-dt-error">{error}</p>
-              <div className="fh-dt-foot">
-                <p className="fh-dt-note">{copy.note}</p>
-                <button type="button" onClick={clear} className="fh-dt-clear">{copy.clear}</button>
-                <button type="button" onClick={() => hide()} className="fh-dt-done">{copy.done}</button>
+              <p role="alert" className="ch-dt-error">{error}</p>
+              <div className="ch-dt-foot">
+                <p className="ch-dt-note">{copy.note}</p>
+                <button type="button" onClick={clear} className="ch-dt-clear">{copy.clear}</button>
+                <button type="button" onClick={() => hide()} className="ch-dt-done">{copy.done}</button>
               </div>
             </div>
           </div>

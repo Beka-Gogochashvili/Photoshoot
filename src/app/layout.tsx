@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Suspense, type ReactNode } from "react";
 import { preload } from "react-dom";
 import { SiteFooter } from "@/components/site-footer";
+import { SmoothScroll } from "@/components/cinema/smooth-scroll";
 import { PopoverDismiss } from "@/components/discovery-search";
 import { HtmlLang } from "@/components/html-lang";
 import { LinkNavigationTracker } from "@/components/open-at-top";
@@ -12,6 +13,11 @@ import { themeScript } from "@/components/theme-toggle";
 import { defaultLocale } from "@/i18n/config";
 import { getI18n } from "@/lib/locale";
 import "./globals.css";
+import "./styles/hero.css";
+import "./styles/film.css";
+import "./styles/capture.css";
+import "./styles/collections.css";
+import "./styles/nav.css";
 
 /** Latin headings and interface text. Georgian comes from the self-hosted faces in globals.css, preloaded below only on Georgian pages.
  *  `subsets` only picks what is preloaded: the other ranges still load when a page uses them. */
@@ -66,8 +72,9 @@ async function Frame({ children }: { children: ReactNode }) {
       <HtmlLang locale={locale} />
       <LinkNavigationTracker />
       <PopoverDismiss />
+      <SmoothScroll />
       <a href="#main" className="skip-link">{copy.nav.skip}</a>
-      {/* On the home page this block floats over the hero photo (see .site-top in globals.css). */}
+      {/* On the home page this block floats over the hero photo (see styles/nav.css). */}
       <div className="site-top bg-bg text-fg">
         <p className="flex min-h-7 items-center justify-center px-pad py-1 text-center text-xs text-fg-muted">{copy.preview}</p>
         <SiteHeader />

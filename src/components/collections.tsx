@@ -1,7 +1,7 @@
 import { CollectionsCarousel } from "@/components/collections-carousel";
 import type { I18n } from "@/lib/locale";
 
-/** Search filters over the listings, each with a photo of a listing that filter returns and the tint of the light around it (.cw-glow). Names live in landing.collections.items (same order). */
+/** Search filters over the listings, each with a photo of a listing that filter returns and the studio light it hangs in (.cw[data-light]). Names live in landing.collections.items (same order). */
 const COLLECTIONS = [
   { href: "/spaces?type=historic-building", photo: "/images/demo/garnier/01.webp", light: "historic" },
   { href: "/spaces?type=garden", photo: "/images/demo/kew-temperate/01.webp", light: "garden" },

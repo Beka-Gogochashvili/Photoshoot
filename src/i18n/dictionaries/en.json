@@ -6,6 +6,7 @@
   "nav": {
     "skip": "Skip to content",
     "collections": "Collections",
+    "how": "How it works",
     "host": "Become a host",
     "signIn": "Sign in",
     "language": "Language",
@@ -76,6 +77,20 @@
   },
   "landing": {
     "heroTitle": "Find a space for your photoshoot",
+    "film": {
+      "open": "Open the film",
+      "region": "Locations",
+      "prev": "Previous location",
+      "next": "Next location",
+      "position": "{n} / {total}: {title}",
+      "strip": "Film",
+      "view": "View ↗",
+      "mono": "Black and white photographs",
+      "down": "Collections",
+      "preview": "Location",
+      "close": "Close",
+      "visit": "View space"
+    },
     "search": {
       "label": "Search spaces",
       "location": "Location",
@@ -169,22 +184,6 @@
     "hostTitle": "Own a remarkable space?",
     "hostBody": "Rent it by the hour for photo and film shoots. Listing isn't open yet.",
     "hostCta": "For hosts",
-    "slides": {
-      "label": "Featured photographs",
-      "prev": "Previous photograph",
-      "next": "Next photograph",
-      "slide": "Photograph {n} of {total}",
-      "pause": "Pause slideshow",
-      "play": "Play slideshow",
-      "note": "Preview · illustrative photos",
-      "alts": [
-        "A fashion shoot in a studio: a photographer aims at a model in a long silver dress in front of a white backdrop",
-        "An empty photo studio with a brown paper backdrop between two glowing softboxes",
-        "A palace room at Queluz: sunlight through tall French windows falls on a chequered marble floor, beside a crystal chandelier",
-        "A loft living room with large grid windows, white brick walls, plants and a brown leather sofa"
-      ],
-      "photoBy": "Photo:"
-    },
     "collections": {
       "label": "Collections",
       "gallery": "Collections. Use the left and right arrow keys.",
