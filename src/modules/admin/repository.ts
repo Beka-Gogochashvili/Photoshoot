@@ -1,17 +1,14 @@
 import "server-only";
 import { ObjectId, type Document } from "mongodb";
-import { notFound } from "next/navigation";
-import { getAdmin } from "@/lib/auth";
+import { imageUrl } from "@/lib/cloudinary";
 import { db } from "@/lib/db";
+import { shootPhotos, WITH_IMAGE } from "@/modules/photos/repository";
+import { onlyAdmin } from "./access";
+import { maskIdentifier } from "./people-rules";
 import { COLLECTIONS, collectionNames, fieldsOf, PAGE_SIZE, type Collection, type CollectionName, type CollectionStats, type Field, type ListQuery, type Row, type RowPage } from "./collections";
 import { buildFilter, toId } from "./query";
 
 const WEEK = 7 * 24 * 3_600_000;
-
-/** Every read checks the role itself: a page that forgets to can't leak data. */
-async function onlyAdmin() {
-  if (!(await getAdmin())) notFound();
-}
 
 /** What a row may show. Secrets are left out here, and asked for by name nowhere, so the database never sends them. */
 const readable = (name: CollectionName) => fieldsOf(name).filter((f) => f.kind !== "secret" && f.kind !== "image");
@@ -25,8 +22,10 @@ function cell({ kind }: Field, value: unknown): Row[string] {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? value : String(value); // an ObjectId
 }
 
-const toRow = (fields: readonly Field[], document: Document): Row => ({
+const toRow = (name: CollectionName, fields: readonly Field[], document: Document): Row => ({
   ...Object.fromEntries(fields.map((f) => [f.name, cell(f, document[f.name])])),
+  ...(name === "verification" && { identifier: maskIdentifier(String(document.identifier)) }),
+  ...(name === "spaces" && !document.status && { status: "published" }), // how it was before there were statuses
   id: String(document._id),
 });
 
@@ -73,7 +72,7 @@ export async function listRows(name: CollectionName, query: ListQuery): Promise<
     .skip((page - 1) * PAGE_SIZE)
     .limit(PAGE_SIZE)
     .toArray();
-  return { rows: documents.map((d) => toRow(fields, d)), total, page, pages };
+  return { rows: documents.map((d) => toRow(name, fields, d)), total, page, pages };
 }
 
 export async function getRow(name: CollectionName, id: string): Promise<Row | null> {
@@ -81,5 +80,37 @@ export async function getRow(name: CollectionName, id: string): Promise<Row | nu
   const _id = toId(id);
   const fields = readable(name);
   const document = _id && (await db.collection(name).findOne({ _id }, { projection: projection(fields) }));
-  return document ? toRow(fields, document) : null;
+  return document ? toRow(name, fields, document) : null;
+}
+
+/** How many photos wait for a decision: the number in the navigation. */
+export async function waitingPhotos() {
+  await onlyAdmin();
+  return shootPhotos().countDocuments({ status: "pending" });
+}
+
+/** The email behind each `userId` in these rows, by id. A deleted user is missing. */
+export async function userEmails(rows: readonly Record<string, unknown>[]): Promise<Record<string, string>> {
+  await onlyAdmin();
+  const ids = [...new Set(rows.map((r) => r.userId))].flatMap((id) => toId(id) ?? []);
+  if (!ids.length) return {};
+  const users = await db.collection("user").find({ _id: { $in: ids } }, { projection: { email: 1 } }).toArray();
+  return Object.fromEntries(users.map((u) => [String(u._id), String(u.email)]));
+}
+
+/** Image addresses of shoot photos, by id. One whose image is gone is missing. */
+export async function photoAddresses(ids: string[], transform: string): Promise<Record<string, string>> {
+  await onlyAdmin();
+  const photos = await shootPhotos().find({ _id: { $in: ids.flatMap((id) => toId(id) ?? []) }, ...WITH_IMAGE }).toArray();
+  return Object.fromEntries(photos.map((p) => [p._id.toHexString(), imageUrl(p.publicId, p.version, transform)]));
+}
+
+/** How much belongs to one person, per collection. */
+export async function recordsOfUser(id: string) {
+  await onlyAdmin();
+  const _id = toId(id);
+  return Promise.all((["session", "account", "shootPhotos"] as const).map(async (name) => ({
+    name,
+    count: await db.collection(name).countDocuments({ userId: name === "shootPhotos" ? id : _id }), // a string there, an ObjectId elsewhere
+  })));
 }

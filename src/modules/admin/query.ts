@@ -58,7 +58,8 @@ export function parseListQuery(name: CollectionName, searchParams: Record<string
   };
 }
 
-const contains = (text: string) => ({ $regex: text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" });
+/** Finds the text anywhere, whatever the case. The text is never read as a pattern. */
+export const contains = (text: string) => ({ $regex: text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" });
 
 function condition({ name, kind, objectId }: Field, value: string): Filter<Document> {
   if (objectId) {
@@ -157,7 +158,7 @@ function parseJson(field: string, typed: string) {
 }
 
 // Better Auth's own rule for sign-in: a looser one would let an admin make a user who can't sign in.
-const EMAIL = /^(?!\.)(?!.*\.\.)([a-z0-9_'+\-.]*)[a-z0-9_+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/;
+export const EMAIL = /^(?!\.)(?!.*\.\.)([a-z0-9_'+\-.]*)[a-z0-9_+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/;
 
 /** The typed value to store, or undefined when it is not valid. */
 function parseValue(name: CollectionName, field: Field, typed: string): unknown {
@@ -173,7 +174,6 @@ function parseValue(name: CollectionName, field: Field, typed: string): unknown 
       const number = toNumber(typed) ?? undefined;
       return field.name === "minHours" || field.name === "capacity" ? size(number) : number; // whole hours and people, at least 1
     }
-    case "date": return tbilisiTime(typed) ?? undefined;
     case "tags": {
       const tags = toTags(typed);
       return tags.length <= MAX.tags && tags.every((tag) => tag.length <= MAX.tag) ? tags : undefined;

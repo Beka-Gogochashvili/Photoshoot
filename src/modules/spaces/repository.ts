@@ -12,7 +12,9 @@ import type { Space, SpaceFilters } from "./types";
  * Otherwise MongoDB collection "spaces", cached under the "spaces" tag: call updateTag("spaces") after writing a listing.
  */
 const spaces = () => db.collection<Space>("spaces");
-const PUBLIC = { projection: { _id: 0 } } as const; // ObjectId can't be serialized into the cache
+const PUBLIC = { projection: { _id: 0, hostId: 0, status: 0 } } as const; // ObjectId can't be serialized into the cache; the partner and the status are the admin's
+/** Visitors see published spaces only. One without a status is published: that is how every listing was before there were statuses. */
+const PUBLISHED = { status: { $in: [null, "published"] } } as unknown as Filter<Space>;
 
 function cached() {
   cacheTag("spaces");
@@ -38,7 +40,7 @@ export async function listSpaces(filters: SpaceFilters = {}): Promise<Space[]> {
 async function listStoredSpaces(filters: SpaceFilters): Promise<Space[]> {
   "use cache";
   cached();
-  const query: Filter<Space> = {};
+  const query: Filter<Space> = { ...PUBLISHED };
   if (filters.style) query.styles = filters.style;
   if (filters.district) query.district = filters.district;
   if (filters.type) query.type = filters.type;
@@ -56,7 +58,7 @@ export async function listFeaturedSpaces(limit = 4): Promise<Space[]> {
 async function listStoredFeatured(limit: number): Promise<Space[]> {
   "use cache";
   cached();
-  return spaces().find({ featured: true }, PUBLIC).limit(limit).toArray();
+  return spaces().find({ featured: true, ...PUBLISHED }, PUBLIC).limit(limit).toArray();
 }
 
 export async function getSpaceBySlug(slug: string): Promise<Space | null> {
@@ -66,7 +68,7 @@ export async function getSpaceBySlug(slug: string): Promise<Space | null> {
 async function getStoredSpace(slug: string): Promise<Space | null> {
   "use cache";
   cached();
-  return spaces().findOne({ slug }, PUBLIC);
+  return spaces().findOne({ slug, ...PUBLISHED }, PUBLIC);
 }
 
 export async function listSpaceSlugs(): Promise<string[]> {
@@ -76,7 +78,7 @@ export async function listSpaceSlugs(): Promise<string[]> {
 async function listStoredSlugs(): Promise<string[]> {
   "use cache";
   cached();
-  return spaces().distinct("slug");
+  return spaces().distinct("slug", PUBLISHED);
 }
 
 /**

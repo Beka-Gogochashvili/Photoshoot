@@ -133,16 +133,18 @@ route handlers, so they are testable and reusable from server actions, webhooks 
 
 ### Core data model (collections)
 - `users` (Better Auth) — role: `guest | host | admin`, locale
-- `hostProfiles` — userId, businessType (`llc | ie`), legalName, taxId, payout details, `commissionRate?`, verification status
-- `spaces` — hostId, status (`draft | pending_review | published | rejected | archived`), bilingual title/description/rules,
+- `hostProfiles` ("partners" in the admin panel) — name, contactName, email, phone, userId? (unique; a partner can exist before its login), businessType (`llc | ie`), legalName, taxId, payout details, `commissionRate?`, status (`active | pending | suspended | archived`), notes
+- `spaces` — hostId, status (`draft | pending_review | published | suspended | archived`; missing means published), bilingual title/description/rules,
   type, styles[], amenities[], district, location (GeoJSON, 2dsphere index) + public approximate point, capacity,
   photos[] (Cloudinary IDs, order, alt text), hourlyRate, minHours, packages[], bufferMinutes, weeklyHours,
   bookingMode, cancellationPolicy, rating aggregate
 - `blockedPeriods` — spaceId, start, end, reason
-- `bookings` — spaceId, guestId, hostId, start, end, package?, price snapshot (subtotal, commissionRate, commission,
+- `bookings` — reference, spaceId, guestId, hostId (hostProfiles), copies of the names (spaceTitle, hostName, guestName), start, end, package?, price snapshot (subtotal, commissionRate, commission,
   hostNet), status, cancellation policy snapshot, timeline of status changes
 - `bookingSlots` — spaceId, slotStart (30-min), bookingId, expiresAt? — **unique index on (spaceId, slotStart)**
-- `payments` — bookingId, provider, providerRef, amount, split {platform, host}, status, refunds[]
+- `payments` — bookingId, provider, providerRef, amount, split {platform, host}, status, refunds[] {amount, at, split}, payout {status, dueAt, transferredAt}
+- `disputes` — bookingId, openedBy, reason, status (`open | in_review | resolved`), history[]
+- All money is a whole number of tetri. The contracts are typed in `src/modules/admin/records.ts`
 - `conversations` / `messages` — participants, spaceId, bookingId?, read state
 - `reviews` — bookingId (unique per direction), author, target, rating, text
 - `favorites` — userId, spaceId

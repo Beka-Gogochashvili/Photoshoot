@@ -2,6 +2,7 @@
  * Every MongoDB collection the admin panel manages, and what may be seen, filtered and written in each.
  * Plain data without imports, so the server code, the pages and the tests share it.
  */
+
 export type FieldKind =
   | "text"
   | "email"
@@ -33,6 +34,10 @@ export interface Collection {
   created?: string; // the date field for "new this week"; without it that figure is not shown
 }
 
+/** Only published spaces are public. A stored space without a status is published: that is how every listing was before there were statuses. */
+export const SPACE_STATUSES = ["draft", "pending_review", "published", "suspended", "archived"] as const;
+export type SpaceStatus = (typeof SPACE_STATUSES)[number];
+
 const created: Field = { name: "createdAt", kind: "date", list: true, filter: true };
 const updated: Field = { name: "updatedAt", kind: "date" };
 const both = { create: true, edit: true } as const;
@@ -55,11 +60,11 @@ export const COLLECTIONS = {
   session: {
     created: "createdAt",
     fields: [
-      // The token is a login key, so it is not a field here.
-      { name: "userId", kind: "text", objectId: true, list: true, filter: true, create: true, required: true },
+      // The token is a login key, so it is not a field here. Only signing in makes a session.
+      { name: "userId", kind: "text", objectId: true, list: true, filter: true },
       { name: "ipAddress", kind: "text", list: true, filter: true },
       { name: "userAgent", kind: "text", list: true, filter: true },
-      { name: "expiresAt", kind: "date", list: true, filter: true, required: true, ...both },
+      { name: "expiresAt", kind: "date", list: true, filter: true },
       created,
       updated,
     ],
@@ -82,10 +87,10 @@ export const COLLECTIONS = {
   verification: {
     created: "createdAt",
     fields: [
-      // Shown as stored. Better Auth's password reset would put a working link token here: set its verification.storeIdentifier to "hashed" before turning that on.
-      { name: "identifier", kind: "text", list: true, filter: true, required: true, ...both },
-      { name: "value", kind: "secret", required: true, ...both },
-      { name: "expiresAt", kind: "date", list: true, filter: true, required: true, ...both },
+      // Only the sign-in system makes these. The identifier can hold a working token, so it is masked (maskIdentifier).
+      { name: "identifier", kind: "text", list: true, filter: true },
+      { name: "value", kind: "secret" },
+      { name: "expiresAt", kind: "date", list: true, filter: true },
       created,
       updated,
     ],
@@ -100,12 +105,16 @@ export const COLLECTIONS = {
       { name: "status", kind: "select", options: ["pending", "approved", "rejected"], list: true, filter: true, required: true, edit: true },
       { name: "publicId", kind: "text" },
       { name: "version", kind: "number" },
+      { name: "decidedAt", kind: "date" },
+      { name: "reason", kind: "text" },
       created,
     ],
   },
   spaces: {
-    breakdown: "type",
+    breakdown: "status",
     fields: [
+      { name: "status", kind: "select", options: SPACE_STATUSES, list: true, filter: true, required: true, ...both },
+      { name: "hostId", kind: "text", objectId: true, list: true, filter: true, ...both }, // hostProfiles
       { name: "slug", kind: "text", list: true, filter: true, required: true, ...both },
       { name: "title", kind: "json", list: true, filter: true, required: true, ...both }, // LocalizedText, as are summary, description and light; the filter looks in both languages
       { name: "summary", kind: "json", required: true, ...both },
@@ -147,13 +156,15 @@ export type AdminError =
   | "exists" // a unique value is taken (email, slug, or a second password account)
   | "noUser" // userId names nobody
   | "noSpace"
+  | "noPartner" // hostId names no partner
+  | "hasBookings" // a space with bookings is archived, not deleted
   | "self" // an admin can't delete their own user or drop their own admin role
   | "weak" // password not 8 to 128 characters
-  | "readOnly" // Google accounts; photos already rejected
+  | "readOnly" // Google accounts; photos whose image is gone
   | "size"
   | "type";
-/** Returned to the form. `field` is where the error belongs; `values` is what was typed, without secrets and files. */
-export type SaveState = { error: AdminError; field?: string; values: Record<string, string> } | undefined;
+/** Returned to the form. `field` is where the error belongs; `values` is what was typed, without secrets and files. `missing`: what a space needs before it can be published. */
+export type SaveState = { error: AdminError | "incomplete"; field?: string; missing?: string[]; values: Record<string, string> } | undefined;
 
 /** URL parameters of a table: a filter uses its field's name; ranges use `<name>_from` / `<name>_to` (both days included). Plus sort, dir and page. */
 export interface ListQuery {
