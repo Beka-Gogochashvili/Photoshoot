@@ -34,13 +34,16 @@ export const getUser = cache(async () => {
   return (await auth.api.getSession({ headers: requestHeaders }))?.user ?? null;
 });
 
-/** Like getUser, but read from the database, not the 5-minute cookie copy: a deleted person or session is out at once. */
-export async function getUserNow() {
-  return (await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } }))?.user ?? null;
+/**
+ * Like getUser, but read from the database, not the 5-minute cookie copy: a deleted person or session is out at once.
+ * `renew: false` leaves the session cookie alone: setting it in a Server Action makes Next load the whole page again.
+ */
+export async function getUserNow(renew = true) {
+  return (await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true, disableRefresh: !renew } }))?.user ?? null;
 }
 
 /** The signed-in admin, or null. */
-export async function getAdmin() {
-  const user = await getUserNow();
+export async function getAdmin(renew = true) {
+  const user = await getUserNow(renew);
   return user?.role === "admin" ? user : null;
 }

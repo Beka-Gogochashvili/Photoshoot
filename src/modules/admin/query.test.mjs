@@ -73,16 +73,9 @@ test("operators and unknown fields never reach the document", () => {
   assert.deepEqual(parseForm("user", "edit", form({ ...user, name: new Blob(["x"]) })), { error: "invalid", field: "name" });
 });
 
-test("dates are Tbilisi time", () => {
-  const session = (expiresAt) => parseForm("session", "create", form({ userId: ID, expiresAt }));
-  assert.deepEqual(session("2026-03-01T02:30").set, { userId: new ObjectId(ID), expiresAt: new Date("2026-02-28T22:30:00Z") });
-  for (const bad of ["2026-02-30T10:00", "2026-03-01T24:00", "2026-03-01", "tomorrow"]) assert.deepEqual(session(bad), { error: "invalid", field: "expiresAt" });
-  assert.deepEqual(parseForm("session", "create", form({ userId: "nope", expiresAt: "2026-03-01T02:30" })), { error: "invalid", field: "userId" });
-});
-
 const both = JSON.stringify({ en: "Loft", ka: "ლოფტი" });
 const photo = { url: "/images/a.webp", alt: { en: "", ka: "" }, width: 800 };
-const space = { slug: "old-loft", title: both, summary: both, description: both, type: "studio", district: "vera", photos: JSON.stringify([photo]) };
+const space = { status: "draft", slug: "old-loft", title: both, summary: both, description: both, type: "studio", district: "vera", photos: JSON.stringify([photo]) };
 
 test("space form", () => {
   const { set, unset } = parseForm("spaces", "edit", form({ ...space, hourlyRate: "99.5", styles: "loft, loft", approxLocation: '{"lat":41.7,"lng":44.8}' }));

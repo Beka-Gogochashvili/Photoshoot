@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { AdminDelete } from "@/components/admin-delete";
-import { AdminFilters } from "@/components/admin-filters";
-import { AdminPage, adminMetadata, requireAdmin } from "@/components/admin-page";
-import { AdminValue } from "@/components/admin-value";
-import { linkClass, readOnlyReason, rowName, tableHref } from "@/app/admin/format";
+import { Suspense, type ReactNode } from "react";
+import { AdminAction } from "@/components/admin/action";
+import { AdminFilters, type AccessName } from "@/components/admin/filters";
+import { AdminIcon } from "@/components/admin/icon";
+import { AdminPage, AdminSkeleton, adminMetadata, requireAdmin } from "@/components/admin/page";
+import { RecordActions } from "@/components/admin/record";
+import { Avatar, DataTable, Empty, Pager, RecordLink, type Column } from "@/components/admin/ui";
+import { browserName, formatDate, formatDayMonth, isPast, tableHref } from "@/app/admin/format";
+import { adminCopy } from "@/i18n/admin/common";
+import { peopleCopy } from "@/i18n/admin/people";
 import { fmt } from "@/i18n/format";
-import { fieldsOf, isCollection, type Field } from "@/modules/admin/collections";
+import { deleteRow } from "@/modules/admin/actions";
+import { isCollection, type Row } from "@/modules/admin/collections";
+import { accountChanges, currentSessionId, partnersOf, peopleById } from "@/modules/admin/people";
+import { endOwnSession } from "@/modules/admin/people-actions";
+import { purposeOf } from "@/modules/admin/people-rules";
 import { parseListQuery } from "@/modules/admin/query";
 import { listRows } from "@/modules/admin/repository";
-import { DEMO_LISTINGS } from "@/modules/demo/mode";
+
+const ICON = { user: "users", session: "sessions", account: "accounts", verification: "verification" } as const;
 
 type Props = PageProps<"/admin/[collection]">;
 
@@ -21,88 +30,131 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function Page(props: Props) {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] bg-bg" />}>
+    <Suspense fallback={<AdminSkeleton />}>
       <Table {...props} />
     </Suspense>
   );
 }
 
+/** Users, sessions, accounts and verifications. */
 async function Table({ params, searchParams }: Props) {
   const { collection: name } = await params;
   const i18n = await requireAdmin(`/admin/${name}`);
-  if (!isCollection(name)) notFound();
+  if (!isCollection(name) || name === "spaces" || name === "shootPhotos") notFound(); // those two have pages of their own
   const query = parseListQuery(name, await searchParams);
+  const { filters, sort, dir } = query;
   const { rows, total, page, pages } = await listRows(name, query);
+  const ids = rows.map((r) => r.id);
+  const [people, partners, changes, current] = await Promise.all([
+    peopleById(name === "user" ? ids : [...rows.map((r) => r.userId), filters.userId]),
+    name === "user" ? partnersOf(ids) : null,
+    name === "account" ? accountChanges(ids) : null,
+    name === "session" ? currentSessionId() : null,
+  ]);
   const { locale, copy: { admin: copy } } = i18n;
-  const title = copy.collections[name];
-  const columns: Field[] = [{ name: "id", kind: "text" }, ...fieldsOf(name).filter((f) => f.list)];
-  const filtered = Object.keys(query.filters).length > 0;
-  const { sort, dir } = query;
+  const [shared, texts] = [adminCopy[locale], peopleCopy[locale]];
+  const { col } = shared;
+  const { fields } = copy;
+
+  const sortable = (label: string, key: string): Column => {
+    const sorted = sort === key || (sort === "id" && key === "createdAt"); // IDs run in the order of creation
+    return { label, sort: { href: tableHref(name, { filters, sort: key, dir: sorted && dir === "asc" ? "desc" : "asc" }), dir: sorted ? dir : undefined } };
+  };
+  const day = (iso: Row[string] | undefined) => (iso ? <time dateTime={String(iso)} title={formatDate(String(iso), locale)} className="whitespace-nowrap">{formatDayMonth(String(iso), locale, true)}</time> : "—");
+  const state = (good: boolean, yes: string, no: string) => <span className="adm-status" data-tone={good ? "ok" : undefined}>{good ? yes : no}</span>;
+  const until = (row: Row) => <span className="grid justify-items-start gap-1">{day(row.expiresAt)}{state(!isPast(String(row.expiresAt)), shared.partner.active, shared.booking.expired)}</span>;
+  const calledOwner = (row: Row) => people.get(String(row.userId))?.name ?? shared.unknown;
+  const owner = (row: Row) => {
+    const person = people.get(String(row.userId));
+    return person ? <><RecordLink kind="user" id={person.id}>{person.name}</RecordLink><span className="adm-sub">{person.email}</span></> : <span className="adm-muted">{shared.unknown}</span>;
+  };
+  const record = (row: Row, text: ReactNode) => <Link href={`/admin/${name}/${row.id}`} className="adm-jump">{text}</Link>;
+  const actions: Column = { label: col.actions, end: true };
+
+  const tables: Record<AccessName, { columns: Column[]; cells: (row: Row) => ReactNode[] }> = {
+    user: {
+      columns: [sortable(fields.name, "name"), sortable(col.email, "email"), sortable(fields.role, "role"), sortable(texts.registered, "createdAt"), actions],
+      cells: (row) => {
+        const partner = partners?.get(row.id);
+        const called = String(row.name || row.email);
+        return [
+          <span key="name" className="adm-lead"><Avatar name={called} image={people.get(row.id)?.image} /><span className="min-w-24!"><RecordLink kind="user" id={row.id}>{called}</RecordLink></span></span>,
+          <span key="email" className="grid justify-items-start gap-1">{row.email}{state(row.emailVerified === true, texts.verified, texts.unverified)}</span>,
+          <span key="role">{(copy.values as Record<string, string>)[String(row.role)] ?? "—"}{partner && <span className="adm-sub"><RecordLink kind="partner" id={partner.id}>{partner.name}</RecordLink></span>}</span>,
+          day(row.createdAt),
+          <RecordActions key="actions" name={name} row={row} i18n={i18n} compact />,
+        ];
+      },
+    },
+    session: {
+      columns: [{ label: copy.values.user }, sortable(texts.device, "userAgent"), sortable(col.created, "createdAt"), sortable(fields.expiresAt, "expiresAt"), actions],
+      cells: (row) => {
+        const own = row.id === current;
+        const ip = /[1-9a-f]/i.test(String(row.ipAddress ?? "")) && row.ipAddress; // Better Auth writes zeros when it doesn't know
+        return [
+          owner(row),
+          <span key="device" title={String(row.userAgent ?? "")}>{record(row, row.userAgent ? browserName(String(row.userAgent)).slice(0, 60) : shared.unknown)}<span className="adm-sub">{[own && texts.thisDevice, ip].filter(Boolean).join(" · ")}</span></span>,
+          day(row.createdAt),
+          until(row),
+          <AdminAction
+            key="revoke"
+            action={own ? endOwnSession : deleteRow.bind(null, "session", row.id, false)}
+            label={texts.revoke}
+            about={calledOwner(row)}
+            question={own ? texts.revokeSelf : fmt(texts.revokeConfirm, { name: calledOwner(row) })}
+            cancel={copy.cancel}
+            pendingLabel={copy.working}
+            done={texts.revoked}
+            errors={copy.errors}
+          />,
+        ];
+      },
+    },
+    account: {
+      columns: [{ label: copy.values.user }, sortable(fields.providerId, "providerId"), sortable(texts.linked, "createdAt"), { label: texts.changed }, actions],
+      cells: (row) => [
+        owner(row),
+        record(row, (copy.values as Record<string, string>)[String(row.providerId)] ?? String(row.providerId)),
+        day(row.createdAt),
+        day(changes?.get(row.id)),
+        <RecordActions key="actions" name={name} row={{ ...row, email: calledOwner(row) }} i18n={i18n} compact />, // named after the person, not after an ID
+      ],
+    },
+    verification: {
+      columns: [{ label: texts.purpose }, sortable(col.created, "createdAt"), sortable(fields.expiresAt, "expiresAt"), actions],
+      cells: (row) => {
+        const { purpose, email } = purposeOf(String(row.identifier));
+        const called = texts.purposes[purpose];
+        return [
+          <span key="purpose">{record(row, called)}{email && <span className="adm-sub">{email}</span>}</span>,
+          day(row.createdAt),
+          until(row),
+          <AdminAction
+            key="delete"
+            action={deleteRow.bind(null, "verification", row.id, false)}
+            label={copy.delete}
+            about={email ?? called}
+            icon="delete"
+            question={copy.deleteConfirm.verification}
+            cancel={copy.cancel}
+            pendingLabel={copy.working}
+            done={copy.deleted}
+            errors={copy.errors}
+          />,
+        ];
+      },
+    },
+  };
+  const { columns, cells } = tables[name];
+  const filtered = Object.keys(filters).length > 0;
 
   return (
-    <AdminPage i18n={i18n} current={name} exact title={title}>
-      {name === "spaces" && DEMO_LISTINGS && <p className="t-body mt-4 max-w-[62ch] border-l-2 border-accent pl-3">{copy.demoNote}</p>}
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Link href={`/admin/${name}/new`} className="btn">{copy.create}</Link>
-        {name === "shootPhotos" && <Link href="/admin/photos" className={linkClass}>{i18n.copy.photos.review}</Link>}
-      </div>
-      <AdminFilters name={name} query={query} copy={copy} />
-      <p id="admin-count" tabIndex={-1} className="mt-5 text-[15px] text-fg-muted tabular-nums outline-none">{fmt(filtered ? copy.found : copy.total, { count: total.toLocaleString(locale) })}</p>
-      {rows.length === 0 ? (
-        <p className="t-body mt-3">{filtered ? copy.noMatch : copy.empty}</p>
-      ) : (
-        <div role="region" aria-label={title} tabIndex={0} className="mt-3 overflow-x-auto focus-visible:outline-offset-[-2px]">
-          <table className="w-full border-collapse text-left text-[15px] whitespace-nowrap tabular-nums">
-            <thead>
-              <tr className="border-b border-line-strong text-sm text-fg-muted">
-                {columns.map((f) => {
-                  const label = f.name === "id" ? copy.id : (copy.fields as Record<string, string>)[f.name];
-                  const sorted = sort === f.name;
-                  return (
-                    <th key={f.name} scope="col" aria-sort={sorted ? (dir === "asc" ? "ascending" : "descending") : undefined} className="pr-6 font-medium">
-                      {f.kind === "json" ? label : (
-                        <Link href={tableHref(name, { filters: query.filters, sort: f.name, dir: sorted && dir === "asc" ? "desc" : "asc" })} className={`inline-flex min-h-11 items-center gap-1 transition-colors hover:text-accent ${sorted ? "text-fg" : ""}`}>
-                          {label}
-                          <span aria-hidden="true">{sorted ? (dir === "asc" ? "↑" : "↓") : "↕"}</span>
-                        </Link>
-                      )}
-                    </th>
-                  );
-                })}
-                <th scope="col" className="font-medium">{copy.actions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const about = rowName(row, locale);
-                return (
-                  <tr key={row.id} className="border-b border-line">
-                    {columns.map((f) => (
-                      <td key={f.name} className="pr-6">
-                        {f.name === "id" ? <span title={row.id} className="text-fg-muted">…{row.id.slice(-6)}</span> : <AdminValue field={f} value={row[f.name]} i18n={i18n} />}
-                      </td>
-                    ))}
-                    <td>
-                      <div className="flex gap-x-5">
-                        <Link href={`/admin/${name}/${row.id}`} aria-label={`${copy.view}: ${about}`} className={linkClass}>{copy.view}</Link>
-                        {!readOnlyReason(name, row) && <Link href={`/admin/${name}/${row.id}/edit`} aria-label={`${copy.edit}: ${about}`} className={linkClass}>{copy.edit}</Link>}
-                        <AdminDelete name={name} id={row.id} label={copy.delete} about={about} pendingLabel={copy.working} confirmText={fmt(copy.deleteConfirm[name], { name: about })} errors={copy.errors} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {pages > 1 && (
-        <nav aria-label={copy.pages} className="mt-5 flex flex-wrap items-center gap-x-6 text-[15px] tabular-nums">
-          {page > 1 && <Link href={tableHref(name, { ...query, page: page - 1 })} className={linkClass}>{copy.prev}</Link>}
-          <span>{fmt(copy.pageOf, { page, pages })}</span>
-          {page < pages && <Link href={tableHref(name, { ...query, page: page + 1 })} className={linkClass}>{copy.next}</Link>}
-        </nav>
-      )}
+    <AdminPage title={shared.nav[name]} actions={(name === "user" || name === "account") && <Link href={`/admin/${name}/new`} className="adm-btn" data-kind="main"><AdminIcon name="add" size={16} />{copy.create}</Link>}>
+      <AdminFilters name={name} query={query} copy={copy} verification={texts.verification} people={Object.fromEntries([...people].map(([id, p]) => [id, p.name]))} />
+      {rows.length > 0 ? <DataTable label={shared.nav[name]} columns={columns} rows={rows.map((row) => ({ id: row.id, cells: cells(row) }))} />
+        : filtered ? <Empty icon="search" title={shared.noResults}><p>{shared.noResultsHint}</p></Empty>
+        : <Empty icon={ICON[name]} title={copy.empty}><p>{texts.empty[name]}</p></Empty>}
+      <Pager total={total} page={page} pages={pages} href={(to) => tableHref(name, { ...query, page: to })} copy={shared} />
     </AdminPage>
   );
 }
