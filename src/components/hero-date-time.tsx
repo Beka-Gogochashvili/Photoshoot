@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { InlineScript } from "@/components/inline-script";
 import { DAY, MonthCalendar, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
 import { tbilisiNow } from "@/lib/tbilisi-now";
 
@@ -17,6 +18,11 @@ const AHEAD_DAYS = 365;
 const CLOSE_MS = 200;
 /** Where the panel fits on the bar (the same query as in hero.css). Elsewhere, touch screens included, it is a sheet. */
 const ON_BAR = "(width >= 64rem) and (height >= 700px) and (pointer: fine)";
+/** Remembers a click on the date button from before React runs the page: where the page stood, or null after a click elsewhere. */
+const EARLY_CLICK = `window.dateClick||addEventListener("click",window.dateClick=e=>{dateClick.at=e.target.closest(".ch-date-btn")?scrollY:null},true)`;
+declare global {
+  interface Window { dateClick?: ((e: Event) => void) & { at?: number | null } }
+}
 const hourOf = (t: string) => Number(t.slice(0, 2));
 const ddmmyyyy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
@@ -79,6 +85,18 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
   });
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // A click that came too early for React opens the panel now, unless the visitor has moved on.
+  useEffect(() => {
+    const early = window.dateClick;
+    if (!early) return;
+    removeEventListener("click", early, true);
+    delete window.dateClick;
+    // Afterwards: React may still be delivering that same click.
+    setTimeout(() => {
+      if (early.at != null && Math.abs(scrollY - early.at) <= 40 && trigger.current?.ariaExpanded === "false") trigger.current.click();
+    });
+  }, []);
+
   const today = open?.now.today ?? "";
   const nowHour = open?.now.hour ?? -1;
   const startPast = (t: string) => date === today && hourOf(t) <= nowHour;
@@ -103,6 +121,7 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
 
   return (
     <div className="ch-field ch-date">
+      <InlineScript html={EARLY_CLICK} />
       <span aria-hidden="true" className="ch-label ch-date-label">{times || copy.label}</span>
       <button
         ref={trigger}

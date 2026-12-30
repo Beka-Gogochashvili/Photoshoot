@@ -12,6 +12,7 @@ export function Reveals() {
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting, boundingClientRect } of entries) {
         const block = target as HTMLElement;
+        if (block.closest("[data-warm]")) continue; // not really on screen (hero-blend.tsx)
         if (isIntersecting) {
           block.dataset.reveal = "in";
           observer.unobserve(block);

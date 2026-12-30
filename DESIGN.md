@@ -76,7 +76,7 @@ The hero and the Collections come from an approved prototype (2026-12-29). Their
 - **Film sleeves (`film-carousel.tsx`, `film-reel.ts`, `styles/film.css`):** every listing with a photo, on a ring. Place names, photos and links come from the listings; the printed title, its colour and the order are in `film-items.ts`. A listing that has no entry there prints its own name. The page scroll, arrows, keys, drag, swipe and sideways wheel share one position. The middle sleeve leans towards the mouse. A sleeve is drawn once: shade, gloss and thickness are layers of their own (`.fr-shade`, `.fr-gleam`, `.fr-base`, `.fr-flank`) that only move or fade. Never animate a shadow, mask, filter or CSS variable on a sleeve; it would be drawn again on every frame. The fade into the Collections is a gradient that rises over the picture (`.fr-veil`).
 - **Selecting:** the first click brings a sleeve to the middle and slides three negatives out of it, the second opens the photo preview. The preview is a native dialog, dark in both themes.
 - **Shutter (`shutter.ts`, `styles/capture.css`):** curtain, focus brackets, a torn picture and warm light, about half a second. For the preview, the links of the home navigation and the ↓ arrow only. Reduced motion skips it.
-- **Handover (`hero-blend.tsx`):** the picture steps back 5% and fades into the first colour of the Collections (`--bridge`), so no line shows.
+- **Handover (`hero-blend.tsx`):** the picture steps back 5% and fades into the first colour of the Collections (`--bridge`), so no line shows. Shortly after the page has loaded, the Collections and the fade are drawn once, invisibly, while the lens is closed: otherwise their first appearance on a new visit freezes. Any input or scroll ends that.
 
 ## Colours
 

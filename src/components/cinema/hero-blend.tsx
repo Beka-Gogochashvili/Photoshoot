@@ -4,6 +4,45 @@ import { useEffect, useRef } from "react";
 import { clamp, smooth } from "./math";
 import { joinScene } from "./scene";
 
+const WARM_AFTER = 600;
+const WARM_FOR = 1200;
+
+/**
+ * On a first visit the graphics card prepares every kind of drawing when it first comes on screen, which froze the way into the Collections.
+ * So the Collections and the veil are drawn once ahead, on screen but too faint to see, while the lens is closed. The first input or scroll ends it.
+ */
+function warmUp(veil: HTMLElement) {
+  const next = document.getElementById("collections");
+  const row = next?.querySelector<HTMLElement>(".cw-stage");
+  const input = new AbortController();
+  let timer = 0;
+  const stop = () => {
+    input.abort();
+    clearTimeout(timer);
+    if (!next?.hasAttribute("data-warm")) return;
+    next.removeAttribute("data-warm");
+    for (const name of ["opacity", "translate", "pointer-events"]) next.style.removeProperty(name);
+    delete row!.dataset.entered;
+    veil.style.transform = "scaleY(0)";
+    veil.style.opacity = "0";
+  };
+  const start = () => {
+    if (!next || !row || scrollY > 0 || row.dataset.reveal === "in") return stop();
+    next.dataset.warm = "";
+    row.dataset.entered = ""; // shown without its entrance, which is still to come
+    next.style.translate = `0 ${-next.getBoundingClientRect().top}px`;
+    veil.style.transform = "scaleY(.5)";
+    next.style.opacity = veil.style.opacity = "0.001";
+    next.style.pointerEvents = "none";
+    timer = window.setTimeout(stop, WARM_FOR);
+  };
+  const wait = () => { timer = window.setTimeout(start, WARM_AFTER); };
+  for (const type of ["scroll", "pointerdown", "keydown", "click", "resize"]) addEventListener(type, stop, { capture: true, passive: true, signal: input.signal });
+  if (document.readyState === "complete") wait();
+  else addEventListener("load", wait, { signal: input.signal });
+  return stop;
+}
+
 /**
  * Hands the hero over to Collections: the picture steps back and fades into the next section's ground.
  * It also tells the header, which floats over the whole page, how far the hero has gone (nav.css).
@@ -40,7 +79,9 @@ export function HeroBlend() {
     };
     const stops = [watch("80px", "float"), watch("28%", "ink")];
 
-    return () => { stops.forEach((stop) => stop()); scene.leave(); };
+    const stopWarmUp = warmUp(veil);
+
+    return () => { stopWarmUp(); stops.forEach((stop) => stop()); scene.leave(); };
   }, []);
 
   return <span ref={inside} hidden />;

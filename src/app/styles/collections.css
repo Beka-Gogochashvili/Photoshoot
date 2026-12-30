@@ -178,6 +178,11 @@
   &::after { z-index: 2; background: radial-gradient(ellipse 75% 50% at var(--lx, 50%) 0%, rgb(255 255 255 / 0.2), transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.145); opacity: 0; transition: opacity 300ms; }
 }
 .cw-img { object-fit: cover; pointer-events: none; filter: brightness(calc(1 - 0.17 * min(var(--dist), 2))) saturate(calc(1 - 0.06 * min(var(--dist), 2))); }
+/* The warm-up of hero-blend.tsx: no photo loads before it is needed; the grain, already loaded, is drawn in its place. */
+.cw[data-warm] {
+  .cw-img { display: none; }
+  .cw-photo::after { background: url("/images/grain.png") center / cover; filter: brightness(0.9) saturate(0.95); opacity: 1; transition: none; }
+}
 .cw-title {
   position: absolute;
   z-index: 3;

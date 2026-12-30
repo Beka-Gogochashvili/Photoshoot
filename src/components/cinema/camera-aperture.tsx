@@ -119,6 +119,8 @@ export function CameraAperture({ label }: { label: string }) {
       // The film never shows outside the glass.
       if (fan) fan.style.clipPath = s === 1 ? "none" : `circle(${Math.round((width * zoom * Math.max(GLASS, holeRadius(open))) / LENS.width)}px at 50% ${Math.round(top + y - fanTop)}px)`;
       finder.style.opacity = String(1 - smooth(s * 4));
+      // Skipped once faded out: while its <select>s are painted, Chrome draws the whole picture again on every scrolled frame.
+      finder.style.contentVisibility = s < 0.25 ? "" : "hidden";
       lens.inert = finder.inert = s > 0.24;
     });
     return () => {
