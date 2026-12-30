@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { memo, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { joinOpacity, ringPlace } from "@/components/cinema/film-place";
 import { createReel, sleevePose } from "@/components/cinema/film-reel";
@@ -32,7 +32,7 @@ const SLEEVE_SIZES = "(max-width: 800px) min(53svh, 99vw), min(60svh, 33vw)";
 /** One printed sleeve. The first paint has the lens closed; from then on film-reel.ts moves it. */
 const Sleeve = memo(function Sleeve({ item, i, count, strip }: { item: FilmItem; i: number; count: number; strip: boolean }) {
   const place = ringPlace(i, 0, count);
-  const { transform, zIndex, side, dim } = sleevePose(place, 0);
+  const { transform, zIndex, dim, base, flank } = sleevePose(place, 0);
   const { lines, ink, size } = item.cover;
   return (
     <button
@@ -43,9 +43,8 @@ const Sleeve = memo(function Sleeve({ item, i, count, strip }: { item: FilmItem;
       aria-pressed={false}
       data-cover={i % 3}
       className="fr-film"
-      style={{ transform, zIndex, opacity: joinOpacity(place, count), "--dim": dim, "--ink": ink, "--size": size } as CSSProperties}
+      style={{ transform, zIndex, opacity: joinOpacity(place, count), "--ink": ink, "--size": size } as CSSProperties}
     >
-      <span className="fr-edge" style={{ "--side": side } as CSSProperties} />
       <Image src={item.photos[0].src} alt="" width={600} height={400} sizes={SLEEVE_SIZES} draggable={false} className="fr-photo" />
       <small>FS / {frameNumber(i)} <i>FRAME SPOT</i></small>
       <strong>{lines.join("\n")}</strong>
@@ -59,6 +58,10 @@ const Sleeve = memo(function Sleeve({ item, i, count, strip }: { item: FilmItem;
           </span>
         </span>
       )}
+      <span className="fr-shade" style={{ opacity: dim }} />
+      <span className="fr-gleam" style={{ opacity: 0 }} />
+      <span className="fr-base" style={{ transform: base }} />
+      <span className="fr-flank" style={{ transform: flank }} />
     </button>
   );
 });
@@ -70,6 +73,7 @@ const Sleeve = memo(function Sleeve({ item, i, count, strip }: { item: FilmItem;
 export function FilmCarousel({ items, copy, children }: { items: FilmItem[]; copy: FilmCopy; children: ReactNode }) {
   const tube = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const name = useRef<HTMLSpanElement>(null);
   const reel = useRef<ReturnType<typeof createReel>>(null);
   const turn = useRef(0);
   const [index, setIndex] = useState(0);
@@ -94,6 +98,11 @@ export function FilmCarousel({ items, copy, children }: { items: FilmItem[]; cop
     return () => { turn.current = r.destroy(); };
   }, [items]);
 
+  // Played from here: a new element for every name would make the browser check the styles of the whole hero again.
+  useLayoutEffect(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) name.current?.animate([{ opacity: 0, translate: "0 9px", offset: 0 }], { duration: 270, easing: "ease" });
+  }, [index]);
+
   // The shutter hides the jump, instead of a long scroll past everything in between.
   const toCollections = (e: MouseEvent) => {
     const section = document.getElementById("collections");
@@ -117,13 +126,14 @@ export function FilmCarousel({ items, copy, children }: { items: FilmItem[]; cop
         {children}
         {item && (
           <button type="button" aria-haspopup="dialog" inert onClick={() => reel.current?.openPreview()} className="fr-control fr-place" style={{ opacity: 0 }}>
-            <span key={index} className="fr-name">
+            <span ref={name} className="fr-name">
               {item.title}
               <span className="fr-city">{item.place}</span>
             </span>
           </button>
         )}
       </div>
+      <div data-veil="" className="fr-veil" />
       {item && (
         <>
           <button type="button" aria-pressed={mono} title={copy.mono} onClick={() => setMono(!mono)} className="fr-control fr-mono">B&amp;W [{mono ? "ON" : "OFF"}]</button>

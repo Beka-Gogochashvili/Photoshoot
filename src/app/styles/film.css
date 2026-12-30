@@ -1,33 +1,62 @@
 /* The picture tube and the film sleeves standing in it.
    hero-blend.tsx scales and fades them while the hero gives way to the Collections. */
 
-/* Typed, so each is worked out once per sleeve. Untyped, the browser expands the whole sum again for every layer of the shadow, on every frame. */
 @property --fr-width { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --thickness { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --shift { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* Not inherited: a new colour in the middle must not restyle every sleeve. */
+@property --glow { syntax: "<color>"; inherits: false; initial-value: #ffd49b; }
+@property --spill { syntax: "<color>"; inherits: false; initial-value: #ffe1a3; } /* the same colour, on the Collections (collections.css) */
 
 .fr-tube {
-  --glow: #ffd49b;
   position: absolute;
   inset: 0 -3%; /* wider than the screen, so its sleeves still reach the edges while it steps back */
   overflow: hidden;
   overflow: clip; /* focusing a sleeve that sticks out must not scroll the picture */
-  background: radial-gradient(ellipse 55% 80% at 53.8% 40%, #161b23, #11161c 52%, var(--ch-ground)); /* a dark studio wall, the light falling off to its edges */
+  /* A dark studio wall, painted once: grain, a soft lamp on it behind the lens, then the light falling off to the edges. */
+  --lamp: 27%;
+  background:
+    url("/images/hero/grain.webp") 0 0 / 256px,
+    radial-gradient(ellipse 31% 50% at 48.6% var(--lamp), rgb(152 166 182 / 0.105), rgb(152 166 182 / 0.072) 32%, rgb(152 166 182 / 0.027) 66%, transparent),
+    radial-gradient(ellipse 60% 88% at 49% 34%, #171c24, #141920 28%, #0f1319 58%, #0a0d13 84%, var(--ch-ground));
   transform-origin: 50% 83.53%;
 }
-.fr-tube::before { content: ""; position: absolute; z-index: 0; inset: 0; background: url("/images/grain.png"); opacity: 0.025; pointer-events: none; } /* keeps the gradient from showing bands */
+@media (max-width: 800px) { .fr-tube { --lamp: 23%; } }
+/* The grain keeps its size on the screen's own pixels. */
+@media (min-resolution: 1.5dppx) { .fr-tube { background-size: 128px, auto, auto; } }
+@media (min-resolution: 2.5dppx) { .fr-tube { background-size: 85.33px, auto, auto; } }
 /* The light of the middle sleeve comes and goes with the sleeves. */
 .fr-fan { position: absolute; z-index: 1; inset: 15.512% 4.34% 20.302%; background: radial-gradient(ellipse 50% 58% at 50% 50%, color-mix(in srgb, var(--glow) 7%, transparent), transparent); }
-/* Layers of their own on big screens: drawn once, not again at every size while the hero steps back. A phone keeps up without. */
-@media (min-width: 801px) {
-  .fr-tube { will-change: scale; }
-  .fr-tube::before { will-change: transform; }
-}
+/* A layer of its own on big screens: drawn once, not again at every size while the hero steps back. A phone keeps up without. */
+@media (min-width: 801px) { .fr-tube { will-change: scale; } }
+.fr-fan { will-change: scale; } /* or its glow is drawn again at every size */
 
-/* The sleeves. film-reel.ts writes each one's place on the arc, --side (which edge faces us) on its .fr-edge, --dim, and --rush (speed) on the fan. */
+/* The hero's own ground over the foot of the picture, while it gives way to the Collections: the last part of the gradient on .ch (hero.css),
+   from nothing to solid. hero-blend.tsx raises it. */
+.fr-veil {
+  --from: color-mix(in srgb, var(--ch-ground), var(--bridge) 46%);
+  position: absolute;
+  z-index: 1; /* over the picture, under the controls */
+  inset: 44% 0 0;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, color-mix(in srgb, var(--from), var(--bridge) 20%) 20%, transparent) 20%,
+    color-mix(in srgb, color-mix(in srgb, var(--from), var(--bridge) 40%) 40%, transparent) 40%,
+    color-mix(in srgb, color-mix(in srgb, var(--from), var(--bridge) 60%) 60%, transparent) 60%,
+    color-mix(in srgb, color-mix(in srgb, var(--from), var(--bridge) 80%) 80%, transparent) 80%,
+    var(--bridge)
+  );
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+[data-theme="light"] .fr-veil { --from: color-mix(in srgb, #191a1d, var(--bg) 9%); }
+
+/* The sleeves. film-reel.ts writes each one's place on the arc, and moves or fades the layers over it: .fr-shade, .fr-gleam, .fr-base and .fr-flank.
+   Nothing here may repaint a sleeve while it moves: that costs thirty times as much as moving it. */
 .fr-tube, .fr-preview { --fr-serif: "Noto Serif Georgian", Georgia, serif; }
 .fr-tube[data-mono] { filter: grayscale(1); }
-.fr-fan { --fr-width: min(33svh, 17.9vw); --rush: 0; touch-action: pan-y pinch-zoom; user-select: none; }
+.fr-fan { --fr-width: min(33svh, 17.9vw); touch-action: pan-y pinch-zoom; user-select: none; }
 .fr-film {
   position: absolute;
   top: 49%;
@@ -36,8 +65,9 @@
   aspect-ratio: 0.663;
   container-type: inline-size;
   border: 1px solid #aaa39480;
-  border-radius: 1% / 0.7%;
+  border-radius: 1% / 0.7%; /* repeated below: with "inherit", every move of a sleeve restyles everything in it */
   background: linear-gradient(125deg, #242325, #111112 55%, #1e1d1d);
+  box-shadow: 0 1px 0 #b4a996, 0 calc(var(--fr-width) * 0.026 + 9px) 16px -7px #000b; /* the lit bottom edge, and the shadow under the sleeve */
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -53,20 +83,19 @@
     z-index: 1;
     inset: 0;
     border: 1px solid #fff2;
-    border-radius: inherit;
+    border-radius: 1% / 0.7%;
     background: linear-gradient(#151413 9%, #161516aa 27%, transparent 58%, #17161630 81%, #171616 92%);
     pointer-events: none;
   }
-  /* Light on the plastic and its edges; the further from the middle, the darker. */
+  /* Light on the plastic and its edges. */
   &::after {
     content: "";
     position: absolute;
     z-index: 3;
     inset: 0;
-    border-radius: inherit;
+    border-radius: 1% / 0.7%;
     background:
-      linear-gradient(rgb(4 4 7 / var(--dim)), rgb(4 4 7 / var(--dim))),
-      linear-gradient(108deg, rgb(255 248 228 / calc(0.03 + var(--rush) * 0.11)), transparent 58%),
+      linear-gradient(108deg, rgb(255 248 228 / 0.03), transparent 58%),
       linear-gradient(90deg, #fff3, transparent 1.1%, #0006 1.8%, transparent 2.7%, transparent 98%, #fff2);
     box-shadow: inset 0 1px 0 #fff6, inset 0 -1px 0 #fff3, inset 0 0 0 2px #100f0d55;
     pointer-events: none;
@@ -115,26 +144,20 @@
 .fr-photo { position: absolute; inset: 10% 3% 9%; width: 94%; height: 81%; border-radius: 1px; object-fit: cover; pointer-events: none; transition: transform 0.45s ease; }
 .fr-film:hover .fr-photo { transform: scale(1.018); }
 
-/* The thickness of the sleeve. An element of its own, so moving the sleeve does not work out these shadows again. */
-.fr-edge {
-  --thickness: calc(var(--fr-width) * (0.026 + var(--rush) * 0.041));
-  --shift: calc(var(--side) * var(--thickness) * -0.58);
-  position: absolute;
-  z-index: -1;
-  inset: -1px; /* over the sleeve's border */
-  border-radius: inherit;
-  /* The bottom edge catches the light; the layers below it make the thickness, towards the side we see. */
-  box-shadow:
-    0 1px 0 #b4a996,
-    calc(var(--shift) * 0.17) calc(var(--thickness) * 0.17) #433f39,
-    calc(var(--shift) * 0.32) calc(var(--thickness) * 0.32) #262522,
-    calc(var(--shift) * 0.48) calc(var(--thickness) * 0.48) #1b1a19,
-    calc(var(--shift) * 0.66) calc(var(--thickness) * 0.66) #121212,
-    calc(var(--shift) * 0.83) calc(var(--thickness) * 0.83) #0d0d0d,
-    var(--shift) var(--thickness) #060606,
-    var(--shift) calc(var(--thickness) + 2px) #030303,
-    0 calc(var(--thickness) + 9px) 16px -7px #000b;
+.fr-shade, .fr-gleam, .fr-base, .fr-flank { position: absolute; z-index: 4; pointer-events: none; }
+.fr-film:not([hidden]) > :is(.fr-shade, .fr-gleam) { will-change: opacity; }
+.fr-film:not([hidden]) > :is(.fr-base, .fr-flank) { will-change: transform; }
+.fr-shade { inset: 0; background: rgb(4 4 7); }
+.fr-gleam { inset: 0; background: linear-gradient(108deg, rgb(255 248 228 / 0.113), transparent 58%); }
+/* The thickness of the sleeve, as seen at rest: below it, and on the side that faces us. Darker with depth. */
+.fr-base, .fr-flank {
+  --thickness: calc(var(--fr-width) * 0.026);
+  --depth: #433f39 0 17%, #262522 17% 32%, #1b1a19 32% 48%, #121212 48% 66%, #0d0d0d 66% 83%, #060606 83%;
+  left: -1px; /* over the sleeve's border */
+  transform-origin: 0 0;
 }
+.fr-base { top: 100%; width: calc(100% + 2px); height: calc(var(--thickness) + 2px); margin-top: 1px; border-radius: 0 0 1% 1% / 0 0 35% 35%; background: linear-gradient(#b4a996 1px, transparent 1px), linear-gradient(var(--depth)) 0 0 / 100% var(--thickness) no-repeat #030303; }
+.fr-flank { top: -1px; width: calc(var(--thickness) * 0.58); height: calc(100% + 2px); border-radius: 0 60% 60% 0 / 0 0.7% 0.7% 0; background: linear-gradient(90deg, var(--depth)); }
 
 /* Negatives: they rise from behind the sleeve's top edge, which hides the part still inside. */
 .fr-slot { position: absolute; z-index: 0; bottom: calc(100% - 1px); left: 8%; width: 84%; height: 27cqw; overflow: hidden; pointer-events: none; }
@@ -172,8 +195,7 @@
   cursor: pointer;
   &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 }
-.fr-name { display: block; animation: fr-name 270ms ease; }
-@keyframes fr-name { from { opacity: 0; translate: 0 9px; } }
+.fr-name { display: block; }
 .fr-city { display: block; margin-top: 10px; color: #ccc6bb; font: 11px / 1.45 monospace; letter-spacing: 0.08em; text-transform: uppercase; }
 .fr-mono, .fr-down {
   position: absolute;
@@ -268,4 +290,4 @@ html:has(.fr-preview[open]) { overflow: hidden; scrollbar-gutter: stable; backgr
   .fr-city { margin-top: 4px; }
   .fr-down { left: calc(6% + 125px); }
 }
-@media (prefers-reduced-motion: reduce) { .fr-film, .fr-photo, .fr-strip, .fr-strip[data-out], .fr-name { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fr-film, .fr-photo, .fr-strip, .fr-strip[data-out] { transition: none; } }

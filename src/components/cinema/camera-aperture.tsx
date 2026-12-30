@@ -11,7 +11,7 @@ const SIZES = "(max-width: 800px) 40vh, 43vh";
 const TEXTURE = 650;
 
 /** Draws the blades, `open` 0–1, in the photograph's own pixels. Each blade carries its piece of the photograph along. */
-function drawIris(ctx: CanvasRenderingContext2D, photo: CanvasPattern, open: number) {
+function drawIris(ctx: CanvasRenderingContext2D, photo: CanvasPattern, metal: CanvasGradient, open: number) {
   const { edge, path, matrix } = blade(open);
   const seen = smooth(open * 3);
   ctx.setTransform(1, 0, 0, 1, TEXTURE / 2, TEXTURE / 2);
@@ -21,19 +21,14 @@ function drawIris(ctx: CanvasRenderingContext2D, photo: CanvasPattern, open: num
   ctx.beginPath();
   ctx.arc(0, 0, GLASS, 0, 7);
   ctx.fill();
-  // Metal for the parts of a blade that the photograph hides under the next one.
-  const metal = ctx.createRadialGradient(170, 110, 0, 170, 110, 420);
-  metal.addColorStop(0, "#505c5e");
-  metal.addColorStop(0.45, "#21292d");
-  metal.addColorStop(1, "#10171a");
-  const cells = Array.from({ length: BLADES }, (_, i) => path(i));
-  cells.forEach((cell, i) => {
+  for (let i = 0; i < BLADES; i++) {
+    const cell = path(i);
     ctx.fillStyle = metal;
     ctx.fill(cell);
     photo.setTransform(matrix(i).translate(-TEXTURE / 2, -TEXTURE / 2));
     ctx.fillStyle = photo;
     ctx.fill(cell);
-  });
+  }
   // Every edge throws a thin shadow on the blade beneath and catches a little light.
   for (const [inset, width, color] of [[-1.6, 3.4, `rgb(2 4 6 / ${0.6 * seen})`], [0.4, 0.9, `rgb(178 194 194 / ${0.3 * seen})`]] as const) {
     ctx.lineWidth = width;
@@ -65,6 +60,11 @@ export function CameraAperture({ label }: { label: string }) {
     // Kept here: a last frame can still run after React has let go of the refs.
     const blades = canvas.current!;
     const ctx = blades.getContext("2d")!;
+    // Metal for the parts of a blade that the photograph hides under the next one.
+    const metal = ctx.createRadialGradient(170, 110, 0, 170, 110, 420);
+    metal.addColorStop(0, "#505c5e");
+    metal.addColorStop(0.45, "#21292d");
+    metal.addColorStop(1, "#10171a");
     const fan = scene.root.querySelector<HTMLElement>("[data-fan]");
     const finder = scene.root.querySelector<HTMLElement>(".ch-finder")!;
     let pattern: CanvasPattern | null = null;
@@ -93,6 +93,8 @@ export function CameraAperture({ label }: { label: string }) {
       copy.width = copy.height = TEXTURE;
       copy.getContext("2d")!.drawImage(photo, 0, 0, TEXTURE, TEXTURE);
       pattern = ctx.createPattern(copy, "no-repeat");
+      // Drawn once behind the closed photograph: the first drawing prepares the graphics card, which would hold up the opening.
+      if (opened <= 0) drawIris(ctx, pattern!, metal, 0.5);
       drawn = opened = -1;
       scene.request();
     });
@@ -106,8 +108,7 @@ export function CameraAperture({ label }: { label: string }) {
       if (pattern && open !== opened && s < 1) {
         opened = open;
         // Closed, the photograph itself is on show.
-        if (open > 0) drawIris(ctx, pattern, open);
-        blades.style.visibility = open > 0 ? "inherit" : "hidden";
+        if (open > 0) drawIris(ctx, pattern, metal, open);
         photo.style.visibility = open > 0 ? "hidden" : "inherit";
       }
       const zoom = 1 + 1.6 * s + (s ** 4 * diagonal * 2.6) / Math.max(1, width);
@@ -131,8 +132,8 @@ export function CameraAperture({ label }: { label: string }) {
   return (
     <button ref={button} type="button" aria-label={label} onClick={() => enter.current?.()} className="ch-camera">
       <span className="ch-optics">
+        <canvas ref={canvas} width={TEXTURE} height={TEXTURE} aria-hidden="true" className="ch-iris" />
         <Image ref={closed} src="/images/hero/lens-iris.webp" alt="" width={650} height={650} sizes="(max-width: 800px) 25vh, 27vh" quality={90} preload className="ch-iris" />
-        <canvas ref={canvas} width={TEXTURE} height={TEXTURE} aria-hidden="true" className="ch-iris" style={{ visibility: "hidden" }} />
         <Image src="/images/hero/lens-barrel.webp" alt="" width={LENS.width} height={LENS.height} sizes={SIZES} quality={90} preload className="ch-barrel" />
       </span>
     </button>

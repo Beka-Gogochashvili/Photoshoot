@@ -15,7 +15,8 @@ export function HeroBlend() {
     const scene = joinScene(inside.current!);
     const tube = scene.root.querySelector<HTMLElement>(".fr-tube")!;
     const fan = tube.querySelector<HTMLElement>("[data-fan]")!;
-    const controls = scene.root.querySelectorAll<HTMLElement>(".fr-control");
+    const veil = scene.root.querySelector<HTMLElement>("[data-veil]")!;
+    const controls = [...scene.root.querySelectorAll<HTMLElement>(".fr-control")].filter((control) => !tube.contains(control));
     let last = -1;
     scene.onFrame(({ past, reduce }) => {
       const x = reduce ? 0 : smooth(past * 1.55);
@@ -24,11 +25,10 @@ export function HeroBlend() {
       // Written on the elements themselves: variables on the stage would restyle everything in the hero on every frame.
       const shown = 1 - clamp(x * 4);
       tube.style.scale = fan.style.scale = String(1 - 0.052 * x);
-      tube.style.maskImage = x ? `linear-gradient(black ${100 - 56 * clamp(x * 3)}%, rgb(0 0 0 / ${shown}) 100%)` : "";
-      for (const control of controls) {
-        if (tube.contains(control)) control.style.filter = `opacity(${shown})`; // the name: the carousel sets its opacity
-        else control.style.opacity = String(shown);
-      }
+      // The hero's own ground rises over the picture. It looks the same as fading the picture out with a mask, which has to be drawn again on every frame.
+      veil.style.transform = `scaleY(${clamp(x * 3)})`;
+      veil.style.opacity = String(1 - shown);
+      for (const control of controls) control.style.opacity = String(shown);
     });
 
     // The hero is the first thing on the page, so once it no longer meets the screen below this line, it is above it.

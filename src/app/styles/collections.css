@@ -50,7 +50,7 @@
   color: var(--cw-ink);
   /* A trace of the hero's colour (--spill comes from the hero's script), then film grain. Both are gone at the section's edges. */
   &::before, &::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  &::before { background: radial-gradient(ellipse 49% 29% at 50% 4%, var(--spill, #ffe1a3), transparent); opacity: 0.043; mask-image: linear-gradient(transparent, #000 19%); }
+  &::before { --spill: inherit; background: radial-gradient(ellipse 49% 29% at 50% 4%, var(--spill), transparent); opacity: 0.043; mask-image: linear-gradient(transparent, #000 19%); }
   &::after { background: url("/images/grain.png"); opacity: 0.031; mask-image: linear-gradient(transparent, #000 20% 75%, transparent); }
 }
 [data-theme="light"] .cw {

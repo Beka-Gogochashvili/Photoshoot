@@ -13,13 +13,21 @@ export function sleevePose(d: number, spread: number, speed = 0, mx = 0, my = 0)
   const theta = (angle * Math.PI) / 180;
   const lean = 2.8 * Math.min(2, a) * Math.sign(d) + speed * 10;
   const size = (0.74 + 0.26 * spread) * (1 - 0.038 * smooth(a) - 0.035 * smooth(a - 1) + 0.025 * energy);
+  const side = clamp(d + speed * 0.82 + mx * 0.85 * front, -1, 1); // which edge faces us
+  const thick = 1 + 1.577 * energy;
   return {
     transform: `translate(-50%, -50%) translate(${412 * Math.sin(theta)}%, ${66.3 * 4.12 * (1 - Math.cos(theta)) + 10 * (1 - spread)}%) rotate(${angle}deg) perspective(1100px) rotateY(${lean}deg) rotateX(${energy * 7}deg) rotateZ(${mx * 2.6 * front}deg) rotateY(${mx * 10 * front}deg) rotateX(${-my * 8 * front}deg) scale(${size})`,
     zIndex: Math.round(100 - 10 * a),
-    side: clamp(d + speed * 0.82 + mx * 0.85 * front, -1, 1).toFixed(3),
+    // The further from the middle, the darker.
     dim: (0.23 * smooth(a) + 0.15 * smooth(a - 1)).toFixed(3),
+    /** The thickness, drawn once at rest (film.css) and slanted and stretched from there. */
+    base: `matrix(1, 0, ${(-0.58 * side * thick).toFixed(4)}, ${thick.toFixed(4)}, 0, 0)`,
+    flank: `translateX(${side < 0 ? "calc(100cqw + 2px)" : "0px"}) matrix(${(-side * thick).toFixed(4)}, ${(thick / 0.58).toFixed(4)}, 0, 1, 0, 0)`,
   };
 }
+
+/** Writing the same value again would still make the browser check the styles. */
+const setInert = (el: HTMLElement, inert: boolean) => { if (el.inert !== inert) el.inert = inert; };
 
 type Options = {
   /** Turn left over from an earlier visit to the page. */
@@ -44,7 +52,9 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
   const stage = tube.closest<HTMLElement>("[data-hero-stage]")!;
   const fan = tube.querySelector<HTMLElement>("[data-fan]")!;
   const films = [...fan.querySelectorAll<HTMLElement>(".fr-film")];
-  const edges = films.map((film) => film.querySelector<HTMLElement>(".fr-edge")!);
+  // Layers of a sleeve that change while it moves. They only move or fade, so its picture is never drawn again.
+  const layer = (name: string) => films.map((film) => film.querySelector<HTMLElement>(name)!);
+  const [shades, gleams, bases, flanks] = [".fr-shade", ".fr-gleam", ".fr-base", ".fr-flank"].map(layer);
   const name = tube.querySelector<HTMLElement>(".fr-place")!;
   const controls = stage.querySelectorAll<HTMLElement>(".fr-control");
   const tag = stage.querySelector<HTMLElement>(".fr-tag")!;
@@ -69,6 +79,9 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
   let width = 1;
   // Where the pointer is on the screen (-1 to 1), and how far the middle sleeve has followed it.
   let tx = 0, ty = 0, mx = 0, my = 0;
+  // Once the page has loaded, the sleeves stand unseen behind the closed lens, so their first drawing does not hold up its opening.
+  let ready = false;
+  let posed = "";
   let restTimer = 0;
   let printTimer = 0;
   let opener: HTMLElement | null = null;
@@ -106,36 +119,42 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
     my += (ty * gain - my) * ease(f.dt, 115);
     const following = Math.abs(tx * gain - mx) + Math.abs(ty * gain - my) > 0.002;
 
-    fan.style.setProperty("--rush", energy.toFixed(3));
-    fan.style.opacity = String(smooth((spread - 0.18) / 0.36));
-    fan.inert = spread < 0.8;
+    fan.style.opacity = String(Math.max(ready ? 0.01 : 0, smooth((spread - 0.18) / 0.36)));
+    setInert(fan, spread < 0.8);
     if (fan.inert) tag.hidden = true;
     // The point where the controls are gone (hero-blend.tsx).
-    const faded = !reduce && smooth(past * 1.55) >= 0.25;
-    for (const control of controls) control.inert = faded || (control === name && spread < 0.8);
-    name.style.opacity = String(smooth((spread - 0.78) / 0.22));
+    const shown = reduce ? 1 : 1 - clamp(smooth(past * 1.55) * 4);
+    const faded = shown === 0;
+    for (const control of controls) setInert(control, faded || (control === name && spread < 0.8));
+    name.style.opacity = String(smooth((spread - 0.78) / 0.22) * shown);
 
     const middle = ringIndex(at, count);
     const changed = middle !== index;
     if (changed) {
       index = middle;
-      tube.style.setProperty("--glow", inks[index]);
+      fan.style.setProperty("--glow", inks[index]);
       document.getElementById("collections")?.style.setProperty("--spill", inks[index]);
       onIndex(index);
     }
-    films.forEach((film, i) => {
+    // While the hero scrolls away nothing turns, so there is nothing to write.
+    const pose = [at, spread, speed, mx, my].join();
+    if (pose !== posed) films.forEach((film, i) => {
       const d = ringPlace(i, at, count);
-      film.hidden = Math.abs(d) > 3.5;
+      const away = Math.abs(d) > 3.5;
+      if (film.hidden !== away) film.hidden = away;
       const tab = i === index && spread > 0.98 ? 0 : -1;
       if (film.tabIndex !== tab) film.tabIndex = tab;
       if (film.hidden) return;
-      const { transform, zIndex, side, dim } = sleevePose(d, spread, speed, mx, my);
+      const { transform, zIndex, dim, base, flank } = sleevePose(d, spread, speed, mx, my);
       film.style.transform = transform;
       film.style.zIndex = String(zIndex);
       film.style.opacity = String(joinOpacity(d, count));
-      edges[i].style.setProperty("--side", side);
-      film.style.setProperty("--dim", dim);
+      shades[i].style.opacity = dim;
+      gleams[i].style.opacity = energy.toFixed(3);
+      bases[i].style.transform = base;
+      flanks[i].style.transform = flank;
     });
+    posed = pose;
     // Keyboard focus travels with the middle.
     if (changed && films.includes(document.activeElement as HTMLElement)) films[index].focus({ preventScroll: true });
 
@@ -308,6 +327,9 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
 
   const observer = new ResizeObserver(() => { width = films[Math.max(0, index)].offsetWidth || width; });
   observer.observe(fan);
+  const prepare = () => { ready = true; scene.request(); };
+  if (document.readyState === "complete") prepare();
+  else addEventListener("load", prepare, { once: true, signal });
   scene.onFrame(draw);
 
   return {
