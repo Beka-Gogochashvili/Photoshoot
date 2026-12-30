@@ -9,61 +9,49 @@ html:has([data-route-active="home"]) {
     --nav-ink: #fff;
     --nav-warm: #e6c5aa;
     --nav-mark: #d3b194;
-    --nav-logo-warm: #ffbd8b;
     --nav-halo: 0 0 7px rgb(0 0 0 / 0.6); /* only shows while bright sleeves pass behind the links */
     position: fixed;
     z-index: 50;
-    top: calc(9svh - var(--nav-row) / 2); /* the middle of the row, as measured in the approved design */
+    top: max(6px, 4svh - var(--nav-row) / 2); /* the middle of the row, as measured in the approved design */
     inset-inline: 0;
     background: none;
     pointer-events: none;
     & > p { display: none; }
     @media (scripting: none) { position: absolute; }
-    @media (max-height: 670px) { top: max(3px, 7svh - var(--nav-row) / 2); }
   }
   & .site-header {
     height: var(--nav-row);
-    padding-inline: 6%;
+    padding-inline: 4.4% 3.2%;
     border: 0;
     font-size: 14px;
     pointer-events: auto;
     &::before { content: none; position: absolute; z-index: -1; inset: 0; border: 1px solid #fff3; border-radius: 60px; background: #161714bd; backdrop-filter: blur(24px); }
   }
   /* Everything that stands on the photograph or the capsule. The open panels keep the page's own colours. */
-  & .site-header :where(.site-wordmark, .nav-link, form:not(.account-out), summary, .theme-toggle) {
+  & .site-header :where(.site-wordmark, .nav-link, .sign-in, form:not(.account-out), summary, .theme-toggle) {
     --fg: var(--nav-ink);
     --fg-muted: color-mix(in srgb, var(--nav-ink) 80%, transparent);
     --accent: var(--nav-warm);
     color: var(--nav-ink);
     text-shadow: var(--nav-halo);
     transition: color 0.24s;
-    &:is(summary, .theme-toggle):hover { color: var(--nav-warm); }
+    &:is(summary, .theme-toggle, .sign-in):hover { color: var(--nav-warm); }
     &:focus-visible, & :focus-visible { outline-color: var(--nav-ink); }
   }
   & .nav-menu[open] > summary { color: var(--nav-warm); }
   & .nav-menu > summary { border-radius: 50%; }
 
   & .site-header .site-wordmark {
-    flex: none;
-    font: 34px/1 Georgia, var(--font-hero);
-    letter-spacing: -1.6px;
-    transition: color 0.3s, transform 0.3s;
-    &::before {
-      content: "";
-      flex: none;
-      width: 28px;
-      height: 20px;
-      margin-right: 11px;
-      transform: skew(-18deg);
-      background: linear-gradient(90deg, #76a69a 25%, #e4c572 25% 50%, #e38a4e 50% 75%, #cd543b 75%);
-    }
-    &:hover { color: var(--nav-logo-warm); transform: translateY(-3px); }
-    @media (width <= 800px) { font-size: 24px; &::before { width: 18px; height: 15px; } }
-    @media (width < 22rem) { &::before { content: none; } } /* also a laptop at 400% zoom */
+    gap: 0.42em;
+    font-size: clamp(24px, 1.86vw, 31px * var(--big, 1));
+    & > .site-mark { width: 1.04em; }
+    @media (width <= 800px) { font-size: 21px; }
+    @media (width < 22rem) { & > .site-mark { display: none; } } /* also a laptop at 400% zoom */
   }
 
   /* The gaps give way first, so the whole row still fits at 1024px in Georgian. */
-  & .site-nav { margin-right: 0; column-gap: min(2vw, 14.6vw - 134px); font-family: var(--font-sans); font-size: 14px; }
+  & .site-nav { column-gap: min(3vw, 14.6vw - 134px); font-family: var(--font-sans); font-size: clamp(14px, 1.02vw, 17px * var(--big, 1)); }
+  & .site-tools { font-size: clamp(14px, 0.96vw, 16px * var(--big, 1)); & .theme-toggle svg { width: clamp(22px, 1.7vw, 28px * var(--big, 1)); height: auto; } }
   /* Autofocus corners close in on the link under the pointer. */
   & .nav-link {
     &:is(:hover, :focus-visible) { color: var(--nav-warm); }
@@ -90,7 +78,7 @@ html:has([data-route-active="home"]) {
   & .nav-menu > nav {
     inset-inline: 6%;
     top: calc(100% + 8px);
-    max-height: calc(100dvh - 9svh - var(--nav-row) / 2 - 24px);
+    max-height: calc(100dvh - 4svh - var(--nav-row) - 24px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 5px 18px;
@@ -104,7 +92,7 @@ html:has([data-route-active="home"]) {
   & [data-float] {
     &.site-top { top: 16px; --nav-halo: none; }
     & .site-header {
-      width: min(94%, 1040px * var(--big, 1));
+      width: min(94%, 1120px * var(--big, 1));
       height: calc(66px * var(--big, 1));
       margin-inline: auto;
       padding-inline: 26px;
@@ -112,7 +100,9 @@ html:has([data-route-active="home"]) {
       &::before { content: ""; }
       @media (prefers-reduced-motion: no-preference) { &::before, & > * { animation: nav-appear 0.35s; } }
     }
-    & .site-nav { column-gap: min(24px, 15.6vw - 143px); }
+    & .site-nav { column-gap: min(24px, 15.6vw - 143px); font-size: 14px; }
+    & .site-tools { --tools-gap: 6px; font-size: 14px; & .theme-toggle svg { width: 21px; } }
+    & .site-wordmark { font-size: 22px; }
     & .theme-toggle { border: 1px solid color-mix(in srgb, var(--nav-ink) 33%, transparent); border-radius: 50%; }
     & .account-panel { top: calc(100% + 19px); } /* clear of the capsule's edge */
     & .nav-menu > nav { inset-inline: 0; max-height: calc(100dvh - 106px); }
@@ -125,7 +115,6 @@ html[data-theme="light"]:has([data-route-active="home"]) .site-top:is([data-ink]
   --nav-ink: #262b27;
   --nav-warm: #934c36;
   --nav-mark: #934c36;
-  --nav-logo-warm: #934c36;
   &:not([data-float]) { --nav-halo: 0 0 7px rgb(240 239 235 / 0.9); }
   & .site-header::before { border-color: rgb(38 43 39 / 0.16); background: rgb(250 247 240 / 0.86); }
 }
@@ -137,5 +126,5 @@ html:has([data-route-active="home"]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has([data-route-active="home"]) .site-header { & .site-wordmark, & .nav-link > span::before, & .nav-link > span::after { transition: none; } }
+  html:has([data-route-active="home"]) .site-header { & .nav-link > span::before, & .nav-link > span::after { transition: none; } }
 }

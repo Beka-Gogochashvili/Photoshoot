@@ -44,6 +44,7 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
   const stage = tube.closest<HTMLElement>("[data-hero-stage]")!;
   const fan = tube.querySelector<HTMLElement>("[data-fan]")!;
   const films = [...fan.querySelectorAll<HTMLElement>(".fr-film")];
+  const edges = films.map((film) => film.querySelector<HTMLElement>(".fr-edge")!);
   const name = tube.querySelector<HTMLElement>(".fr-place")!;
   const controls = stage.querySelectorAll<HTMLElement>(".fr-control");
   const tag = stage.querySelector<HTMLElement>(".fr-tag")!;
@@ -109,7 +110,7 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
     fan.style.opacity = String(smooth((spread - 0.18) / 0.36));
     fan.inert = spread < 0.8;
     if (fan.inert) tag.hidden = true;
-    // The point where --controls reaches 0 (hero-blend.tsx).
+    // The point where the controls are gone (hero-blend.tsx).
     const faded = !reduce && smooth(past * 1.55) >= 0.25;
     for (const control of controls) control.inert = faded || (control === name && spread < 0.8);
     name.style.opacity = String(smooth((spread - 0.78) / 0.22));
@@ -132,7 +133,7 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
       film.style.transform = transform;
       film.style.zIndex = String(zIndex);
       film.style.opacity = String(joinOpacity(d, count));
-      film.style.setProperty("--side", side);
+      edges[i].style.setProperty("--side", side);
       film.style.setProperty("--dim", dim);
     });
     // Keyboard focus travels with the middle.
@@ -248,7 +249,8 @@ export function createReel(tube: HTMLElement, dialog: HTMLDialogElement, { offse
     const onMiddle = !drag && e.pointerType === "mouse" && (e.target as Element).closest(".fr-film") === films[index];
     tag.hidden = !onMiddle;
     if (!onMiddle) return;
-    tag.textContent = (strip(index)?.hasAttribute("data-out") ? tag.dataset.view : tag.dataset.strip)!;
+    const text = (strip(index)?.hasAttribute("data-out") ? tag.dataset.view : tag.dataset.strip)!;
+    if (tag.textContent !== text) tag.textContent = text;
     tag.style.translate = `${e.clientX + 12}px ${e.clientY + 12}px`;
   }, { signal });
   fan.addEventListener("pointerleave", () => { tag.hidden = true; }, { signal });

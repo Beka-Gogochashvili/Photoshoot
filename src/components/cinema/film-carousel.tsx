@@ -25,8 +25,9 @@ export type FilmCopy = {
 
 export const frameNumber = (i: number) => String(i + 1).padStart(2, "0");
 
-/** Width a landscape photo is drawn at to fill the upright window of a sleeve, so it stays sharp under the crop. */
-const SLEEVE_SIZES = "(max-width: 800px) min(53svh, 103vw), min(60svh, 33vw)";
+/** Width a landscape photo is drawn at to fill the upright window of a sleeve, so it stays sharp under the crop.
+    On phones it is really 102vw: 99vw keeps the usual 3x phones on the 1200px file instead of the 1920px one. */
+const SLEEVE_SIZES = "(max-width: 800px) min(53svh, 99vw), min(60svh, 33vw)";
 
 /** One printed sleeve. The first paint has the lens closed; from then on film-reel.ts moves it. */
 const Sleeve = memo(function Sleeve({ item, i, count, strip }: { item: FilmItem; i: number; count: number; strip: boolean }) {
@@ -42,8 +43,9 @@ const Sleeve = memo(function Sleeve({ item, i, count, strip }: { item: FilmItem;
       aria-pressed={false}
       data-cover={i % 3}
       className="fr-film"
-      style={{ transform, zIndex, opacity: joinOpacity(place, count), "--side": side, "--dim": dim, "--ink": ink, "--size": size } as CSSProperties}
+      style={{ transform, zIndex, opacity: joinOpacity(place, count), "--dim": dim, "--ink": ink, "--size": size } as CSSProperties}
     >
+      <span className="fr-edge" style={{ "--side": side } as CSSProperties} />
       <Image src={item.photos[0].src} alt="" width={600} height={400} sizes={SLEEVE_SIZES} draggable={false} className="fr-photo" />
       <small>FS / {frameNumber(i)} <i>FRAME SPOT</i></small>
       <strong>{lines.join("\n")}</strong>

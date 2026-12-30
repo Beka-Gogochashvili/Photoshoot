@@ -1,62 +1,43 @@
 /* The picture tube and the film sleeves standing in it.
-   The stage sets --pull, --fade and --controls while the hero gives way to the Collections. */
+   hero-blend.tsx scales and fades them while the hero gives way to the Collections. */
+
+/* Typed, so each is worked out once per sleeve. Untyped, the browser expands the whole sum again for every layer of the shadow, on every frame. */
+@property --fr-width { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --thickness { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --shift { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 .fr-tube {
   --glow: #ffd49b;
   position: absolute;
-  inset: 2.1% 1.6%;
-  width: 96.8%;
-  border-radius: 6% / 10%;
+  inset: 0 -3%; /* wider than the screen, so its sleeves still reach the edges while it steps back */
   overflow: hidden;
   overflow: clip; /* focusing a sleeve that sticks out must not scroll the picture */
-  background:
-    radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--glow) 9%, transparent), transparent 72%),
-    linear-gradient(#292829, #1c1b1c 60%, #100f10);
-  box-shadow: inset 0 0 12px 3px #070708, inset 0 0 7vw 1vw #000b, 0 0 8px #ffffff16;
-  transform-origin: 50% 85%;
-  scale: var(--pull, 1);
-  mask-image: linear-gradient(black var(--fade, 100%), rgb(0 0 0 / var(--controls, 1)) 100%);
+  background: radial-gradient(ellipse 55% 80% at 53.8% 40%, #161b23, #11161c 52%, var(--ch-ground)); /* a dark studio wall, the light falling off to its edges */
+  transform-origin: 50% 83.53%;
 }
-.fr-tube::before, .fr-tube::after { content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none; }
-.fr-tube::before { background: url("/images/grain.png"); opacity: 0.075; mix-blend-mode: screen; }
-.fr-tube::after {
-  border-radius: inherit;
-  background:
-    repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse 65% 5% at 48% 3%, #ffffff14, transparent),
-    linear-gradient(113deg, transparent 62%, #ffffff06 67%, transparent 70%, #ffffff05 71%, transparent 76%),
-    radial-gradient(ellipse at center, transparent 60%, #0006);
-  box-shadow: inset 0 0 48px #0008;
+.fr-tube::before { content: ""; position: absolute; z-index: 0; inset: 0; background: url("/images/grain.png"); opacity: 0.025; pointer-events: none; } /* keeps the gradient from showing bands */
+/* The light of the middle sleeve comes and goes with the sleeves. */
+.fr-fan { position: absolute; z-index: 1; inset: 15.512% 4.34% 20.302%; background: radial-gradient(ellipse 50% 58% at 50% 50%, color-mix(in srgb, var(--glow) 7%, transparent), transparent); }
+/* Layers of their own on big screens: drawn once, not again at every size while the hero steps back. A phone keeps up without. */
+@media (min-width: 801px) {
+  .fr-tube { will-change: scale; }
+  .fr-tube::before { will-change: transform; }
 }
-.fr-fan { position: absolute; z-index: 1; inset: 14% 0 19%; scale: var(--pull, 1); }
-@media (max-width: 800px) { .fr-tube { border-radius: 30px; } }
 
-/* The sleeves. film-reel.ts writes each one's place on the arc, --side (which edge faces us), --dim, and --rush (speed) on the fan. */
+/* The sleeves. film-reel.ts writes each one's place on the arc, --side (which edge faces us) on its .fr-edge, --dim, and --rush (speed) on the fan. */
 .fr-tube, .fr-preview { --fr-serif: "Noto Serif Georgian", Georgia, serif; }
 .fr-tube[data-mono] { filter: grayscale(1); }
-.fr-fan { --width: min(33svh, 17.9vw); --rush: 0; touch-action: pan-y pinch-zoom; user-select: none; }
+.fr-fan { --fr-width: min(33svh, 17.9vw); --rush: 0; touch-action: pan-y pinch-zoom; user-select: none; }
 .fr-film {
-  --thickness: calc(var(--width) * (0.026 + var(--rush) * 0.041));
-  --shift: calc(var(--side) * var(--thickness) * -0.58);
   position: absolute;
   top: 49%;
   left: 50%;
-  width: var(--width);
+  width: var(--fr-width);
   aspect-ratio: 0.663;
   container-type: inline-size;
   border: 1px solid #aaa39480;
   border-radius: 1% / 0.7%;
   background: linear-gradient(125deg, #242325, #111112 55%, #1e1d1d);
-  /* The bottom edge catches the light; the layers below it make the thickness, towards the side we see. */
-  box-shadow:
-    0 1px 0 #b4a996,
-    calc(var(--shift) * 0.17) calc(var(--thickness) * 0.17) #433f39,
-    calc(var(--shift) * 0.32) calc(var(--thickness) * 0.32) #262522,
-    calc(var(--shift) * 0.48) calc(var(--thickness) * 0.48) #1b1a19,
-    calc(var(--shift) * 0.66) calc(var(--thickness) * 0.66) #121212,
-    calc(var(--shift) * 0.83) calc(var(--thickness) * 0.83) #0d0d0d,
-    var(--shift) var(--thickness) #060606,
-    var(--shift) calc(var(--thickness) + 2px) #030303,
-    0 calc(var(--thickness) + 9px) 16px -7px #000b;
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -134,6 +115,27 @@
 .fr-photo { position: absolute; inset: 10% 3% 9%; width: 94%; height: 81%; border-radius: 1px; object-fit: cover; pointer-events: none; transition: transform 0.45s ease; }
 .fr-film:hover .fr-photo { transform: scale(1.018); }
 
+/* The thickness of the sleeve. An element of its own, so moving the sleeve does not work out these shadows again. */
+.fr-edge {
+  --thickness: calc(var(--fr-width) * (0.026 + var(--rush) * 0.041));
+  --shift: calc(var(--side) * var(--thickness) * -0.58);
+  position: absolute;
+  z-index: -1;
+  inset: -1px; /* over the sleeve's border */
+  border-radius: inherit;
+  /* The bottom edge catches the light; the layers below it make the thickness, towards the side we see. */
+  box-shadow:
+    0 1px 0 #b4a996,
+    calc(var(--shift) * 0.17) calc(var(--thickness) * 0.17) #433f39,
+    calc(var(--shift) * 0.32) calc(var(--thickness) * 0.32) #262522,
+    calc(var(--shift) * 0.48) calc(var(--thickness) * 0.48) #1b1a19,
+    calc(var(--shift) * 0.66) calc(var(--thickness) * 0.66) #121212,
+    calc(var(--shift) * 0.83) calc(var(--thickness) * 0.83) #0d0d0d,
+    var(--shift) var(--thickness) #060606,
+    var(--shift) calc(var(--thickness) + 2px) #030303,
+    0 calc(var(--thickness) + 9px) 16px -7px #000b;
+}
+
 /* Negatives: they rise from behind the sleeve's top edge, which hides the part still inside. */
 .fr-slot { position: absolute; z-index: 0; bottom: calc(100% - 1px); left: 8%; width: 84%; height: 27cqw; overflow: hidden; pointer-events: none; }
 .fr-strip {
@@ -161,11 +163,10 @@
 .fr-place {
   position: absolute;
   z-index: 2;
-  bottom: 9%;
+  bottom: 10.722%;
   left: 50%;
-  width: 33%;
+  width: 30.136%;
   transform: translateX(-50%);
-  filter: opacity(var(--controls, 1));
   color: #f8f3e7;
   font: clamp(19px, 1.6vw, 33px) / 1.05 var(--fr-serif);
   cursor: pointer;
@@ -181,7 +182,6 @@
   display: flex;
   align-items: center;
   height: 50px;
-  opacity: var(--controls, 1);
   color: #ede8dd;
   font: 14px monospace;
   letter-spacing: 0.07em;
@@ -201,7 +201,6 @@
   z-index: 6;
   right: 6%;
   bottom: 6.5%;
-  opacity: var(--controls, 1);
   color: #f8f3e7;
   font: 14px monospace;
   white-space: pre;
@@ -252,9 +251,9 @@ html:has(.fr-preview[open]) { overflow: hidden; scrollbar-gutter: stable; backgr
 .fr-visit { display: inline-block; padding: 16px 0 8px; border-bottom: 1px solid #d9ab88; font: 16px "Noto Sans Georgian", Arial, sans-serif; &:hover { color: #ffc598; } }
 
 @media (max-width: 800px) {
-  .fr-fan { --width: min(29svh, 56vw); }
+  .fr-fan { --fr-width: min(29svh, 56vw); }
   .fr-fan[data-printing] .fr-film { top: 51%; }
-  .fr-place { bottom: 17%; width: 80%; }
+  .fr-place { bottom: 18.386%; width: 73.057%; }
   .fr-mono, .fr-count { bottom: 4%; font-size: 12px; }
   .fr-count { & span { display: none; } & button { margin: 1px; } }
   .fr-sheet { grid-template-columns: 1fr; align-content: center; gap: 24px; padding: 80px 7% 45px; }
@@ -264,8 +263,8 @@ html:has(.fr-preview[open]) { overflow: hidden; scrollbar-gutter: stable; backgr
 @media (min-width: 801px) and (500px < height <= 800px) { .fr-down { margin-bottom: -11px; } }
 /* A phone on its side: smaller sleeves leave room for the name, and the arrow moves out from under it. */
 @media (max-height: 500px) {
-  .fr-fan { --width: min(27svh, 17.9vw); inset: 12% 0 24%; }
-  .fr-place { bottom: 5%; font-size: 17px; }
+  .fr-fan { --fr-width: min(27svh, 17.9vw); inset: 13.596% 4.34% 25.092%; }
+  .fr-place { bottom: 6.89%; font-size: 17px; }
   .fr-city { margin-top: 4px; }
   .fr-down { left: calc(6% + 125px); }
 }

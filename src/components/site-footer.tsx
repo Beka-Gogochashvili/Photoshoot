@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { getI18n } from "@/lib/locale";
 
 export async function SiteFooter() {
@@ -13,8 +14,8 @@ export async function SiteFooter() {
   return (
     <footer className="site-footer border-t border-line bg-bg px-pad py-7 text-fg md:py-9">
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-        <Link href="/" className="site-wordmark inline-flex min-h-11 items-center font-hero leading-none">
-          FrameSpot
+        <Link href="/" className="site-wordmark inline-flex min-h-11 items-center leading-none">
+          <Logo />
         </Link>
         <nav aria-label={copy.footer.nav} className="site-footer-nav flex flex-wrap text-[15px] md:-mx-5">
           {links.map((l) => (

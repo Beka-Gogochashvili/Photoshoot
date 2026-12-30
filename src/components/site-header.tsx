@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { setLocale } from "@/app/actions";
 import { locales } from "@/i18n/config";
+import { Logo } from "@/components/logo";
 import { NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -62,11 +63,9 @@ export async function SiteHeader() {
     </ul>
   );
   // Signed in: a quiet icon that opens the account panel.
-  // `slot`: keeps the width of the "Sign in" link it stands in for, so the links beside it never move.
-  const accountMenu = (className: string, slot?: string) => (
+  const accountMenu = (className: string) => (
     <details data-pop className={`account ${className}`}>
       <summary aria-label={account} title={account} className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center">
-        {slot && <span aria-hidden="true" className="invisible col-start-1 row-start-1">{slot}</span>}
         {user?.image ? <Image src={user.image} alt="" width={30} height={30} unoptimized referrerPolicy="no-referrer" className="z-[1] col-start-1 row-start-1 size-[30px] rounded-full object-cover" /> : (
           <svg aria-hidden="true" viewBox="0 0 24 24" className="col-start-1 row-start-1 size-[21px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
             {profileIcon}
@@ -88,24 +87,29 @@ export async function SiteHeader() {
   ];
 
   return (
-    <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:text-[16px]">
-      <NavLink href="/" className="site-wordmark inline-flex min-h-11 items-center font-hero leading-none">
-        FrameSpot
+    <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:grid lg:text-[16px]">
+      <NavLink href="/" className="site-wordmark inline-flex min-h-11 items-center justify-self-start leading-none">
+        <Logo />
       </NavLink>
 
-      {/* Spacing in .site-nav (globals.css; the home page's header: nav.css). The theme switch sits after KA/EN; on phones it is in the menu. */}
-      <nav aria-label={copy.nav.main} className="site-nav -mr-[11px] hidden items-center lg:flex">
+      {/* Logo, links in the middle, controls: columns and spacing in globals.css (the home page's header: nav.css). */}
+      <nav aria-label={copy.nav.main} className="site-nav hidden items-center lg:flex">
         {links.map((l) => (
           <NavLink key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
             <span>{l.label}</span>
           </NavLink>
         ))}
-        {user ? accountMenu("", copy.nav.signIn) : (
-          <NavLink href="/sign-in" className="nav-link inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent"><span>{copy.nav.signIn}</span></NavLink>
-        )}
-        <LanguageSwitch label={copy.nav.language} locale={locale} />
-        <ThemeToggle label={copy.nav.theme} />
       </nav>
+      <div className="site-tools hidden items-center justify-self-end lg:flex">
+        <ThemeToggle label={copy.nav.theme} />
+        <LanguageSwitch label={copy.nav.language} locale={locale} />
+        {user ? accountMenu("") : (
+          <NavLink href="/sign-in" className="sign-in inline-flex min-h-11 items-center">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">{profileIcon}</svg>
+            <span>{copy.nav.signIn}</span>
+          </NavLink>
+        )}
+      </div>
 
       {/* Phones and tablets: language and theme switches stay visible; the rest folds into a disclosure menu (no JS).
           Signed in, tablets have room for the account icon; on phones the account is the last part of the menu. */}

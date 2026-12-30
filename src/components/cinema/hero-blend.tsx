@@ -5,23 +5,30 @@ import { clamp, smooth } from "./math";
 import { joinScene } from "./scene";
 
 /**
- * Hands the hero over to Collections: the picture steps back and fades into the next section's ground (film.css reads the
- * variables). It also tells the header, which floats over the whole page, how far the hero has gone (nav.css).
+ * Hands the hero over to Collections: the picture steps back and fades into the next section's ground.
+ * It also tells the header, which floats over the whole page, how far the hero has gone (nav.css).
  */
 export function HeroBlend() {
   const inside = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const scene = joinScene(inside.current!);
-    const { style } = scene.root.querySelector<HTMLElement>("[data-hero-stage]")!;
+    const tube = scene.root.querySelector<HTMLElement>(".fr-tube")!;
+    const fan = tube.querySelector<HTMLElement>("[data-fan]")!;
+    const controls = scene.root.querySelectorAll<HTMLElement>(".fr-control");
     let last = -1;
     scene.onFrame(({ past, reduce }) => {
       const x = reduce ? 0 : smooth(past * 1.55);
       if (x === last) return;
       last = x;
-      style.setProperty("--pull", `${1 - 0.052 * x}`);
-      style.setProperty("--fade", `${100 - 56 * clamp(x * 3)}%`);
-      style.setProperty("--controls", `${1 - clamp(x * 4)}`);
+      // Written on the elements themselves: variables on the stage would restyle everything in the hero on every frame.
+      const shown = 1 - clamp(x * 4);
+      tube.style.scale = fan.style.scale = String(1 - 0.052 * x);
+      tube.style.maskImage = x ? `linear-gradient(black ${100 - 56 * clamp(x * 3)}%, rgb(0 0 0 / ${shown}) 100%)` : "";
+      for (const control of controls) {
+        if (tube.contains(control)) control.style.filter = `opacity(${shown})`; // the name: the carousel sets its opacity
+        else control.style.opacity = String(shown);
+      }
     });
 
     // The hero is the first thing on the page, so once it no longer meets the screen below this line, it is above it.
