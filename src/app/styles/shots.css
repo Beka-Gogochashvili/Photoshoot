@@ -1,0 +1,138 @@
+/* Shot at FrameSpot on the home page: a heading and a pager beside pages of photographs (shot-section.tsx, shot-rail.tsx). */
+.st {
+  --st-gap: clamp(12px, 0.95vw, 20px * var(--big, 1));
+  --st-cols: 3; /* photographs across a page */
+  --st-tall: 1.125; /* height of a card for its width */
+  display: grid;
+  grid-template: 1.75fr auto 1fr / 30% minmax(0, 1fr);
+  column-gap: 5%;
+  width: min(87.5%, 1776px * var(--big, 1));
+  margin-inline: auto;
+  padding-block: clamp(60px, 6vw, 106px * var(--big, 1));
+  border-block: 1px solid rgb(136 136 136 / 0.267);
+  scroll-margin-top: 82px;
+  color: var(--fg);
+}
+.st-copy { align-self: end; }
+.st-title {
+  font-family: var(--font-hero);
+  font-size: min(5.95vw, 120px * var(--big, 1));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.064em;
+  white-space: nowrap;
+  & i { display: block; margin-bottom: 0.1em; color: var(--accent); font-family: var(--font-hero-italic); font-size: 0.73em; letter-spacing: -0.05em; }
+}
+.st-label { margin-top: 20px; color: var(--fg-muted); font-size: calc(14px * var(--big, 1)); }
+.st-intro { margin-top: 26px; color: var(--fg-muted); font-size: clamp(14px, 1.14vw, 17px * var(--big, 1)); line-height: 1.65; text-wrap: pretty; }
+
+.st-cta {
+  grid-area: 2 / 1;
+  justify-self: start;
+  margin-top: 32px;
+  padding: 16px 21px;
+  border: 1px solid rgb(119 119 119 / 0.533);
+  border-radius: 5px;
+  background: #101111;
+  color: #fff;
+  font-size: calc(15px * var(--big, 1));
+  transition: background-color 0.36s, color 0.36s;
+  &:is(:hover, :focus-visible, :active) { background: #faf9f6; color: #161716; }
+  & span { display: flex; align-items: center; gap: 32px; }
+  & svg { width: calc(16px * var(--big, 1)); height: auto; transition: translate 0.36s; }
+  &:is(:hover, :focus-visible) svg { translate: 2px -2px; }
+}
+
+.st-pager { grid-area: 3 / 1; align-self: end; display: flex; align-items: center; gap: 0; max-width: calc(330px * var(--big, 1)); }
+.st-range { font-size: calc(15px * var(--big, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; & small { margin-left: 3px; color: var(--fg-muted); font-size: 0.867em; } }
+/* The copper part is as long as a page; the line cuts it where the last page is not full. */
+.st-line {
+  flex: 1;
+  height: 2px;
+  margin-inline: 22px 14px;
+  overflow: clip;
+  background: linear-gradient(rgb(136 136 136 / 0.4) 50%, transparent 50%);
+  & i { display: block; height: 100%; background: var(--accent); transition: translate var(--t-photo); }
+}
+.st-arrows {
+  display: flex;
+  & button { display: grid; place-items: center; width: calc(46px * var(--big, 1)); height: calc(46px * var(--big, 1)); transition: color var(--t); }
+  & svg { width: calc(24px * var(--big, 1)); fill: none; stroke: currentColor; stroke-width: 1.35; transition: translate var(--t); }
+  & button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  & button:hover { color: var(--accent); & svg { translate: 3px 0; } &:first-child svg { translate: -3px 0; } }
+}
+
+.st-photos { grid-area: 1 / 2 / -1; container-type: inline-size; }
+.st-rail {
+  --w: calc((100cqi - (var(--st-cols) - 1) * var(--st-gap)) / var(--st-cols));
+  position: relative;
+  display: grid;
+  grid-template: repeat(2, calc(var(--w) * var(--st-tall))) / repeat(var(--six), var(--w));
+  grid-auto-flow: column dense; /* with the rows set below: left to right, then down, then the next page */
+  gap: var(--st-gap);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  /* Holds the last page open when it is not full, so that it too can reach the left edge. */
+  &::after { content: ""; position: absolute; inset: 0; grid-column: -2 / -1; pointer-events: none; }
+  & li { grid-row: 2; content-visibility: auto; } /* the grid sets the size; cards off the screen cost no styling or layout */
+}
+@media (width > 970px) { .st-rail li { &:nth-child(6n + 1) { scroll-snap-align: start; } &:is(:nth-child(6n + 1), :nth-child(6n + 2), :nth-child(6n + 3)) { grid-row: 1; } } }
+.st-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1px;
+  background: var(--color-film);
+  color: #fffaf4;
+  text-align: left;
+  /* The photograph would cover the outline of its own button. The dark line inside keeps it visible on a bright one. */
+  &:focus-visible { outline: 0; &::after { content: ""; position: absolute; inset: 1px; border: 2px solid var(--color-champagne); box-shadow: inset 0 0 0 1px #0009; } }
+}
+.st-img { object-fit: cover; object-position: 50% 36%; }
+.st-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24% 5.6% 6%;
+  background: linear-gradient(transparent, rgb(8 7 4 / 0.54) 53%, rgb(9 8 5 / 0.875));
+  font-family: var(--font-serif);
+  font-size: clamp(16px, 1.19vw, 24px * var(--big, 1));
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 4px #0006;
+  & small { display: block; margin-top: 6px; font-family: var(--font-sans); font-size: clamp(12px, 0.85vw, 17px * var(--big, 1)); line-height: 1.3; letter-spacing: 0; opacity: 0.88; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .st-img { transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1); .st-card:hover & { transform: scale(1.03); } }
+}
+@media (width <= 1150px) { .st { width: 92%; column-gap: 4%; } .st-intro { margin-top: 15px; } .st-cta { margin-top: 22px; } }
+@media (width <= 970px) {
+  .st { --st-cols: 2; }
+  .st-rail { grid-template-columns: repeat(var(--four), var(--w)); & li { &:nth-child(4n + 1) { scroll-snap-align: start; } &:is(:nth-child(4n + 1), :nth-child(4n + 2)) { grid-row: 1; } } }
+  .st-cta { font-size: 14px; & span { gap: 16px; } }
+  .st-line { margin-inline: 12px 6px; }
+}
+/* Phones held sideways keep the two columns, with lower photographs. */
+@media (orientation: landscape) and (height <= 500px) {
+  .st { --st-tall: 0.9; padding-block: 32px; }
+  @media (width <= 719px) { .st { grid-template-columns: 36% minmax(0, 1fr); } .st-name { padding-top: 14%; font-size: 14px; } }
+}
+@media (width <= 719px) and ((height > 500px) or (width < 560px)) {
+  .st { --st-gap: 10px; --st-tall: 1.282; display: flex; flex-direction: column; gap: 16px; padding-block: 30px; }
+  .st-copy, .st-pager { align-self: stretch; }
+  .st-title { font-size: clamp(35px, 9vw, 58px); & i { display: inline; font-size: 0.85em; } }
+  .st-label { margin-top: 9px; font-size: 12px; }
+  .st-intro { margin-top: 10px; font-size: 13px; line-height: 1.45; }
+  .st-name { padding: 28% 6% 7%; font-size: clamp(15px, 3.9vw, 19px); & small { margin-top: 4px; } }
+  .st-pager { max-width: none; }
+  .st-cta { align-self: center; min-width: 205px; margin-top: 0; padding: 14px 17px; & span { justify-content: center; gap: 32px; } }
+}
+@media (prefers-reduced-motion: reduce) { .st-cta svg, .st-line i, .st-arrows :is(button, svg) { transition: none; } }

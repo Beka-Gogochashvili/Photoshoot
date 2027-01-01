@@ -15,6 +15,23 @@ The unmodified originals and their credits file are in `assets/hero-originals/` 
 | 3 | `03-A2-Queluz-Palace.jpg` | 6240 × 4160 | Chirill Ceban | https://www.pexels.com/photo/a-palace-interior-27043591/ |
 | 4 | `04-F06-Vintage-Loft.jpg` | 6240 × 4160 | Wendy Wei | https://www.pexels.com/photo/view-of-a-loft-style-living-room-with-a-brown-leather-sofa-20337840/ |
 
+## Demo frames of "Shot at FrameSpot" (local and preview builds only)
+
+`public/images/demo/shots/`, listed in `src/modules/demo/frames.json`. Not taken at FrameSpot spaces; the people shown don't endorse FrameSpot. Before showing them on the live site, check releases for people and the perfume brand.
+
+| File | Photographer | License | Source |
+|---|---|---|---|
+| `shadow-face.webp` | Kenzie Kraft | Unsplash License | https://unsplash.com/photos/portrait-photograph-of-woman-dwefObwSENE |
+| `white-studio.webp` | Vladimir Fedotov | Unsplash License | https://unsplash.com/photos/woman-in-white-long-sleeve-shirt-and-blue-pants-NJAFmCuIx1s |
+| `colonnade.webp` | Christian Agbede | Unsplash License | https://unsplash.com/photos/woman-in-a-red-dress-stands-between-large-stone-columns-KMfrW_BPJDs |
+| `bride-groom.webp` | Jose Nicdao | Unsplash License | https://unsplash.com/photos/a-happy-bride-and-groom-embrace-outdoors-wH1WQpiqxng |
+| `glasshouse.webp` | Alex Shaw | Unsplash License | https://unsplash.com/photos/woman-in-white-tank-top-and-blue-and-white-floral-skirt-standing-on-brown-wooden-bridge-KAtL0vY2xV8 |
+| `orange-portrait.webp` | gaf clickz | Unsplash License | https://unsplash.com/photos/a-man-with-a-beard-and-glasses-standing-with-his-arms-crossed-n1NBkUC450s |
+| `fashion-shoot.webp` | Ron Lach | Pexels License | https://www.pexels.com/photo/a-model-posing-for-a-photoshoot-7778897/ |
+| `wedding-garden.webp` | Luwadlin Bosman | Unsplash License | https://unsplash.com/photos/a-bride-and-groom-pose-for-a-wedding-photo-T0tXColfFy4 |
+| `window-smile.webp` | Tanya Trofymchuk | Unsplash License | https://unsplash.com/photos/woman-in-black-crew-neck-shirt-549IthC1AAU |
+| `green-bottle.webp` | Lal MAHAMMAD | Unsplash License | https://unsplash.com/photos/awQpYB7fARA |
+
 ## Earlier hero slideshow (demo dataset, Wikimedia Commons, no longer in the hero)
 
 These photos still appear in their listings (see "Demo locations" below and `docs/demo-photo-credits.csv`).

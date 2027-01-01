@@ -103,7 +103,9 @@
       "anyType": "Any space",
       "guestOne": "1 guest",
       "guestMany": "{count} guests",
-      "submit": "Find spaces"
+      "submit": "Find spaces",
+      "open": "Where do you want to shoot?",
+      "back": "Back to the search"
     },
     "atmosphere": {
       "label": "Explore by atmosphere",
@@ -120,10 +122,11 @@
       "industrial": "Industrial"
     },
     "explore": {
-      "title": "Featured spaces",
+      "title": "Discover spaces",
       "all": "Explore all spaces",
-      "stack": "Featured spaces. Focus a card for its details, activate it to see its main photo.",
-      "list": "Choose a space",
+      "allShort": "View all",
+      "prev": "Previous space",
+      "next": "Next space",
       "preview": "Preview photo: {name}",
       "space": "Explore space"
     },
@@ -193,7 +196,6 @@
       "next": "Next collection",
       "position": "{n} / {total}: {title}",
       "explore": "Explore collection",
-      "unrated": "Not rated yet",
       "items": [
         "Historic interiors",
         "Glasshouses & gardens",
@@ -387,9 +389,53 @@
     "rate": "Demo rate",
     "bookingPreview": "Demo only: the price, times and guest limit are examples. Nothing is reserved or charged."
   },
+  "shots": {
+    "lead": "Shot at",
+    "label": "Inspiration gallery",
+    "demo": "Demo",
+    "intro": "A visual anthology of creators, spaces and stories.",
+    "cta": "Behind the Frame",
+    "rail": "Photographs. Use the left and right arrow keys.",
+    "prev": "Previous photographs",
+    "next": "Next photographs",
+    "range": "Photographs {from} to {to} of {total}",
+    "open": "Open photograph: {name}, {city}",
+    "openSimilar": "Open photograph. Similar space: {name}, {city}",
+    "back": "Back to the homepage",
+    "galleryText": "Photographs for the next idea, each with the space behind it.",
+    "filters": "Filter by kind",
+    "all": "All",
+    "categories": {
+      "portrait": "Portrait",
+      "wedding": "Wedding",
+      "fashion": "Fashion",
+      "commercial": "Commercial",
+      "video": "Video",
+      "architecture": "Architecture"
+    },
+    "count": "{count} photographs",
+    "empty": "There are no photographs here yet. They appear once customers share photos from their shoots.",
+    "browse": "Discover spaces",
+    "viewer": {
+      "shot": "Shot",
+      "space": "Space",
+      "similar": "Similar space",
+      "compare": "Compare the photograph and the space",
+      "takenAt": "Photographed here",
+      "inspiration": "Similar space · Inspiration",
+      "by": "Photo: {author}",
+      "source": "Photo source (opens in a new tab)",
+      "viewSpace": "View space",
+      "related": "More photographs",
+      "prev": "Previous photograph",
+      "next": "Next photograph",
+      "close": "Close",
+      "position": "{n} / {total}"
+    }
+  },
   "photos": {
     "title": "My photos",
-    "intro": "Share photos from your shoot. Once we approve them, everyone can see them on the page of the space.",
+    "intro": "Share photos from your shoot. Once we approve them, everyone can see them on the page of the space and in the Shot at FrameSpot gallery.",
     "space": "Where was your shoot?",
     "chooseSpace": "Choose a space",
     "files": "Photos",

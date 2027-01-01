@@ -7,6 +7,7 @@ import { HeroSearch } from "@/components/cinema/hero-search";
 import { HostCta, HowItWorks, PlanSection } from "@/components/landing";
 import { readSearch } from "@/components/locations";
 import { Reveals } from "@/components/reveals";
+import { ShotSection } from "@/components/shots/shot-section";
 import { getI18n } from "@/lib/locale";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
@@ -23,6 +24,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <Collections i18n={i18n} />
       <Atmosphere i18n={i18n} />
       <ExploreSpaces i18n={i18n} />
+      <ShotSection i18n={i18n} />
       <Suspense fallback={<div className="min-h-[54rem] bg-coal" />}>
         <PlanSection />
       </Suspense>

@@ -13,7 +13,7 @@ html:has([data-route-active="home"]) {
     top: calc((clamp(78px, 10svh, 110px * var(--big, 1)) - var(--nav-row)) / 2); /* the middle of the hero's --head */
     @media (orientation: landscape) and (max-height: 500px) { top: 6px; }
     inset-inline: 0;
-    html:has(.drawer[open]) & { right: var(--bar, 0px); }
+    html:has(:is(.drawer, .sx)[open]) & { right: var(--bar, 0px); }
     background: none;
     pointer-events: none;
     & > p { display: none; }
@@ -25,7 +25,13 @@ html:has([data-route-active="home"]) {
     border: 0;
     font-size: 14px;
     pointer-events: auto;
-    &::before { content: none; position: absolute; z-index: -1; inset: 0; border: 1px solid #fff3; border-radius: 60px; background: rgb(21 21 20 / 0.97); }
+    &::before { content: none; position: absolute; z-index: -1; inset: 0; border: 1px solid rgb(255 255 255 / 0.13); border-top-color: rgb(255 255 255 / 0.28); border-radius: 34px;
+      /* Clear enough to show what passes under it; the soft shadow of its text (--nav-halo) holds over a white photo. */
+      background: linear-gradient(175deg, rgb(255 255 255 / 0.055), transparent 44%), rgb(46 48 48 / 0.52);
+      backdrop-filter: blur(20px) saturate(1.25);
+      box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.07), inset 0 -1px 1px rgb(255 255 255 / 0.03), 0 6px 20px rgb(0 0 0 / 0.13);
+      @media (prefers-reduced-transparency: reduce) { background: #242626; backdrop-filter: none; }
+    }
   }
   /* Everything that stands on the photograph or the capsule. The open panels keep the page's own colours. */
   & .site-header :where(.site-wordmark, .nav-link, .sign-in, .avatar-btn, form, summary, .theme-toggle) {
@@ -42,17 +48,39 @@ html:has([data-route-active="home"]) {
   & .nav-menu > summary { border-radius: 50%; }
 
   & .site-header .site-wordmark {
-    gap: 0.42em;
-    font-size: clamp(24px, 1.86vw, 31px * var(--big, 1));
-    & > .site-mark { width: 1.04em; }
-    @media (width <= 800px) { font-size: 21px; }
+    gap: 11px;
+    font-size: calc(28px * var(--big, 1));
+    letter-spacing: -0.043em;
+    & > .site-mark { width: 1.18em; }
+    @media (width <= 1240px) { font-size: 24px; }
+    @media (width <= 760px) { gap: 7px; font-size: 21px; }
     @media (width < 24rem) { font-size: 19px; }
     @media (width < 22rem) { font-size: 18px; } /* also a laptop at 400% zoom */
   }
 
   /* The gaps give way first, so the whole row still fits at 1024px in Georgian. */
-  & .site-nav { column-gap: min(3vw, 14.6vw - 134px); font-family: var(--font-sans); font-size: clamp(14px, 1.02vw, 17px * var(--big, 1)); }
-  & .site-tools { font-size: clamp(14px, 0.96vw, 16px * var(--big, 1)); & .theme-toggle svg { width: clamp(22px, 1.7vw, 28px * var(--big, 1)); height: auto; } }
+  & .site-nav { column-gap: min(2.75vw, 14.6vw - 134px, 56px * var(--big, 1)); font-family: var(--font-sans); font-size: calc(15px * var(--big, 1)); @media (width <= 1240px) { font-size: 14px; } @media (width <= 1100px) { font-size: 13px; } }
+  & .site-tools { font-size: calc(14px * var(--big, 1)); }
+  & .lang-btn { text-decoration-color: currentColor; text-underline-offset: 5px; }
+  /* A white switch: dark knob at the right in the dark theme, the other way round in the light one. */
+  & .theme-toggle {
+    & > svg { display: none; }
+    & > .theme-switch {
+      --w: calc(42px * var(--big, 1));
+      display: block;
+      width: var(--w);
+      height: calc(22px * var(--big, 1));
+      padding: 2px;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 1px 5px rgb(0 0 0 / 0.13);
+      transition: background-color 0.24s;
+      &::before { content: ""; display: block; height: 100%; aspect-ratio: 1; border-radius: 50%; background: #0b0c0c; translate: calc(var(--w) - 100% - 4px); transition: translate 0.26s cubic-bezier(0.18, 0.8, 0.24, 1); }
+      @media (width <= 760px) { --w: 36px; height: 20px; }
+      @media (prefers-reduced-motion: reduce) { &, &::before { transition: none; } }
+      html[data-theme="light"] & { background: #222424; outline: 1px solid rgb(255 255 255 / 0.376); &::before { background: #fff; translate: none; } }
+    }
+  }
   /* Autofocus corners close in on the link under the pointer. */
   & .nav-link {
     &:is(:hover, :focus-visible) { color: var(--nav-warm); }
@@ -90,21 +118,25 @@ html:has([data-route-active="home"]) {
   }
   & .nav-menu > nav > a:last-child { border-bottom: 0; }
 
+  /* In pixels: with a doubled browser font, buttons in rem would push the menu off a phone screen. */
+  & .site-tools-small { & .size-11 { width: 44px; height: 44px; } & .sign-in { min-height: 44px; } & .size-6 { width: 24px; height: 24px; } }
+
   & [data-float] {
-    &.site-top { top: 16px; --nav-halo: none; }
+    &.site-top { top: max(16px, env(safe-area-inset-top)); --nav-halo: 0 0 4px rgb(0 0 0 / 0.35); --nav-warm: #d9d2c5; --nav-mark: #d9d2c5; @media (width <= 760px) { top: max(12px, env(safe-area-inset-top)); } }
     & .site-header {
-      width: min(94%, 1120px * var(--big, 1));
-      height: calc(66px * var(--big, 1));
+      width: min(92%, 1330px * var(--big, 1));
+      height: calc(68px * var(--big, 1));
       margin-inline: auto;
-      padding-inline: 26px;
-      @media (width < 27rem) { gap: 0; padding-inline: 18px 12px; & .site-tools-small > :first-child { display: none; } } /* the languages stay in the account drawer */
+      padding-inline: 25px;
+      @media (width <= 760px) { width: calc(100% - 28px); height: 56px; padding-inline: 17px 13px; }
+      @media (width < 27rem) { gap: 0; & .site-tools-small > :first-child { display: none; } } /* the languages stay in the account drawer */
       &::before { content: ""; }
       @media (prefers-reduced-motion: no-preference) { &::before, & > * { animation: nav-appear 0.35s; } }
     }
-    & .site-nav { column-gap: min(24px, 15.6vw - 143px); font-size: 14px; }
-    & .site-tools { --tools-gap: 6px; font-size: 14px; & .theme-toggle svg { width: 21px; } }
-    & .site-wordmark { font-size: 22px; @media (width < 24rem) { font-size: 20px; } }
-    & .theme-toggle { border: 1px solid color-mix(in srgb, var(--nav-ink) 33%, transparent); border-radius: 50%; }
+    & .site-nav { column-gap: min(2.75vw, 15.6vw - 143px, 56px * var(--big, 1)); }
+    & .site-tools { --tools-gap: clamp(5px, 2.6vw - 21px, 10px); & > * + *::after { content: none; } }
+    & .site-wordmark { font-size: calc(23px * var(--big, 1)); @media (width <= 760px) { font-size: 20px; } }
+    & .sign-in::before { inset-block: 2px; border-color: color-mix(in srgb, var(--nav-ink) 25%, transparent); }
     & .nav-menu > nav { inset-inline: 0; max-height: calc(100dvh - 106px); }
   }
 }
@@ -112,15 +144,17 @@ html:has([data-route-active="home"]) {
 
 /* Light theme: an ivory capsule. */
 html[data-theme="light"]:has([data-route-active="home"]) .site-top[data-float] {
-  --nav-ink: #262b27;
+  --nav-ink: #202222;
+  --nav-halo: none;
   --nav-warm: #934c36;
   --nav-mark: #934c36;
-  & .site-header::before { border-color: rgb(38 43 39 / 0.16); background: rgb(250 247 240 / 0.97); }
+  & .site-header::before { border-color: #fff; background: rgb(255 255 255 / 0.675); box-shadow: 0 3px 19px rgb(21 24 24 / 0.07); @media (prefers-reduced-transparency: reduce) { background: #faf7f0; } }
 }
 
 /* Sections and controls stop below the capsule when a link or the Tab key brings them to the top. Collections has the room in its own padding. */
 html:has([data-route-active="home"]) {
   & #how { scroll-margin-top: 92px; }
+  & #discover { scroll-margin-top: 44px; }
   & main > section:not([data-hero]) :is(a, button) { scroll-margin-top: 92px; }
 }
 

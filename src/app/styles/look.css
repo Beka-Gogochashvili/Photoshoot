@@ -1,0 +1,14 @@
+/* Colours and letters of the approved prototype, on the home page and in "Behind the Frame" (RouteScope "home" and "shots"). Georgia and
+   Arial have no Georgian letters, so those come from the next face; phones without Georgia or Arial take the Noto faces throughout. */
+html:has(:is([data-route-active="home"], [data-route-active="shots"])) {
+  --bg: #1c1e1e;
+  --fg: #f5f4f0;
+  --fg-muted: #c2c4c3;
+  --accent: #e5b390;
+  --font-serif: Georgia, "Noto Serif Georgian", var(--font-noto-serif), serif;
+  --font-sans: Arial, "Noto Sans Georgian", var(--font-noto-sans), sans-serif;
+  --font-hero: var(--font-serif);
+  --font-hero-text: var(--font-sans);
+  --font-hero-italic: var(--font-serif);
+  &[data-theme="light"] { --bg: #f5f5f2; --fg: #232525; --fg-muted: #585c59; --accent: #934924; }
+}

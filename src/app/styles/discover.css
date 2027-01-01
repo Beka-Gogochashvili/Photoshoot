@@ -1,0 +1,162 @@
+/* Discover spaces: one calm row of equal 4:5 cards (explore-rail.tsx). The quick preview it opens is .fs-preview in globals.css. */
+.dr {
+  --dr-gap: 16px;
+  --dr-seen: 5; /* cards across */
+  width: min(92%, 1330px * var(--big, 1));
+  margin-inline: auto;
+  padding-block: clamp(56px, 6.5vw, 100px * var(--big, 1)) clamp(64px, 7vw, 108px * var(--big, 1));
+  color: var(--fg);
+}
+.dr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; } /* and the row's own 8px */
+.dr-title { font-family: var(--font-serif); font-size: clamp(30px, 2.7vw, 44px * var(--big, 1)); font-weight: 400; line-height: 1.3; letter-spacing: -0.03em; }
+.dr-all {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: calc(15px * var(--big, 1));
+  &:hover { text-decoration: underline; text-underline-offset: 5px; }
+}
+.dr-all-short { display: none; }
+
+.dr-wrap { position: relative; }
+.dr-rail {
+  display: flex;
+  gap: var(--dr-gap);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 8px;
+  &::-webkit-scrollbar { display: none; }
+}
+.dr-card {
+  position: relative;
+  flex: 0 0 calc((100% - (var(--dr-seen) - 1) * var(--dr-gap)) / var(--dr-seen));
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  content-visibility: auto; /* cards below or beside the screen cost no styling or layout; the size is set above */
+  isolation: isolate;
+  scroll-snap-align: start;
+  border-radius: 12px;
+  background: var(--color-film);
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dr-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  color: #fff;
+  text-align: left;
+  &:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+  /* The name's ground, and the card's hairline edge. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(transparent 36%, rgb(9 8 5 / 0.12) 48%, rgb(9 8 6 / 0.72) 78%, rgb(9 9 7 / 0.88));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
+  }
+}
+.dr-img { object-fit: cover; opacity: 0; transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); &[data-on] { opacity: 1; } }
+.dr-copy {
+  position: absolute;
+  z-index: 1;
+  inset: auto 7% 9%;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 1.74vw, 27px * var(--big, 1));
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.53);
+  & small { display: block; margin-top: 8px; color: #f0ede7; font-family: var(--font-sans); font-size: calc(13px * var(--big, 1)); line-height: 1.35; letter-spacing: 0; }
+}
+/* The heart is a 36px circle with 44px to touch. */
+.dr-card .ds-fav {
+  width: 44px;
+  height: 44px;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #fff;
+  &::before { content: ""; position: absolute; z-index: -1; inset: 4px; border: 1px solid rgb(255 255 255 / 0.26); border-top-color: rgb(255 255 255 / 0.5); border-radius: 50%; background: rgb(25 26 28 / 0.5); opacity: 1; transition: background-color var(--t); }
+  &::after { content: none; }
+  &[aria-pressed="true"] { color: #913a2d; &::before { background: #fdf9ef; } }
+  &:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+}
+.dr-card .ds-fav-icon { width: 18px; height: 18px; }
+.dr-dots {
+  position: absolute;
+  z-index: 2;
+  inset: auto 7% 0;
+  display: none;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--t);
+  & button { display: grid; flex: 0 1 15px; place-items: center; min-width: 0; height: 26px; }
+  & button::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: rgb(255 255 255 / 0.5); }
+  & [data-on]::after { width: 6px; height: 6px; background: #fff; }
+}
+.dr-arrow {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  translate: 0 -50%;
+  border: 1px solid rgb(255 255 255 / 0.26);
+  border-top-color: rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  background: rgb(48 49 49 / 0.68);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.13);
+  color: #fff;
+  transition: background-color var(--t), opacity var(--t);
+  &:hover { background: rgb(20 21 22 / 0.78); }
+  &:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  /* Out of the way at the end of the row, but not from under the keyboard. */
+  &[aria-disabled="true"] { opacity: 0.35; &:not(:focus-visible) { visibility: hidden; } }
+}
+.dr-prev { left: -24px; }
+.dr-next { right: -24px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .dr-dots { display: flex; }
+  .dr-card:is(:hover, :has(.dr-open:focus-visible)) .dr-dots { opacity: 1; }
+  .dr-card:hover {
+    transform: translateY(-3px);
+    & .dr-img { transform: scale(1.04); }
+    & .dr-open::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.44); }
+    & .ds-fav[aria-pressed="false"]:hover::before { background: rgb(20 21 22 / 0.75); }
+  }
+}
+@media (width <= 1130px) { .dr { --dr-seen: 4; } }
+@media (width <= 890px) { .dr { --dr-seen: 3; } }
+@media (width <= 700px) {
+  .dr { --dr-gap: 9px; width: auto; padding-block: 48px 56px; }
+  .dr-head { margin-bottom: 6px; padding-inline: 5vw; }
+  .dr-title { font-size: clamp(20px, 5.45vw, 28px); }
+  .dr-all { gap: 4px; font-size: 12px; white-space: nowrap; }
+  .dr-all-long { display: none; }
+  .dr-all-short { display: inline; }
+  .dr-rail { padding-inline: 5vw; scroll-padding-inline: 5vw; }
+  .dr-card { flex-basis: 46%; border-radius: 10px; }
+  .dr-copy { bottom: 8%; font-size: clamp(16px, 4.5vw, 22px); & small { margin-top: 5px; font-size: 12px; } }
+  .dr-card .ds-fav { top: 2px; right: 2px; &::before { inset: 6px; } }
+  .dr-card .ds-fav-icon { width: 16px; height: 16px; }
+  .dr-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-card, .dr-img, .dr-dots, .dr-arrow { transition: none; }
+  .dr-card:hover { transform: none; & .dr-img { transform: none; } }
+}

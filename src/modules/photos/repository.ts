@@ -27,6 +27,8 @@ export const WITH_IMAGE: Filter<ShootPhoto> = { $or: [{ status: { $ne: "rejected
 /** Photos people share from their shoots. shortcut: no indexes; add {userId} and {slug, status} once there are thousands. */
 export const shootPhotos = () => db.collection<ShootPhoto>("shootPhotos");
 export const shootTag = (slug: string) => `shoots:${slug}`;
+/** Everything that shows approved photos of more than one space. */
+export const SHOTS_TAG = "shoots";
 
 const view = (p: ShootPhoto) => ({ id: p._id.toHexString(), slug: p.slug, status: p.status, url: p.status === "rejected" ? null : imageUrl(p.publicId, p.version, "c_limit,w_800") });
 export type PhotoView = ReturnType<typeof view>;

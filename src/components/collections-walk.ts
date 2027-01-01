@@ -11,7 +11,6 @@ export function cardPlace(i: number, position: number, count: number) {
   return {
     vars: { "--near": sign * Math.min(a, 1), "--far": sign * Math.max(a - 1, 0), "--dist": a },
     depth: a < 0.5 ? "center" : a < 1.5 ? "near" : "far",
-    side: d > 0 ? "right" : "left",
   };
 }
 
@@ -36,14 +35,13 @@ export function createWalk(stage: HTMLElement, onActive: (i: number) => void) {
   let down: { id: number; x: number; y: number; base: number; lastX: number; lastTime: number; velocity: number; active: boolean } | null = null;
 
   /** Drag distance that moves the row by one card. */
-  const travel = () => Math.max(125, cards[0].offsetWidth * 0.83);
+  const travel = () => Math.max(125, cards[0].offsetWidth * 1.1);
 
   function render() {
     cards.forEach((card, i) => {
-      const { vars, depth, side } = cardPlace(i, position, count);
+      const { vars, depth } = cardPlace(i, position, count);
       for (const [name, value] of Object.entries(vars)) card.style.setProperty(name, String(value));
       card.dataset.depth = depth;
-      card.dataset.side = side;
     });
     const i = ringIndex(position, count);
     if (i !== active) onActive((active = i));
@@ -185,9 +183,9 @@ export function createWalk(stage: HTMLElement, onActive: (i: number) => void) {
     const box = card.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width;
     const y = (e.clientY - box.top) / box.height;
-    card.style.setProperty("--rx", `${(0.5 - y) * 5}deg`);
-    card.style.setProperty("--ry", `${(x - 0.5) * 7}deg`);
-    card.style.setProperty("--lx", `${x * 100}%`);
+    card.style.setProperty("--rx", `${(0.5 - y) * 9}deg`);
+    card.style.setProperty("--ry", `${(x - 0.5) * 12}deg`);
+    card.style.setProperty("--lx", `${(x - 0.5) * 52}%`);
   }, { signal });
 
   render(); // a move cut short by leaving the page settles here

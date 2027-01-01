@@ -185,21 +185,15 @@
   .ch-search { --ch-pad: 6%; }
 }
 @media (width <= 900px) { .ch-search { --ch-pad: 10px; font-size: 15px; } .ch-control { padding-right: calc(var(--ch-pad) + 14px); } .ch-chevron { right: calc(var(--ch-pad) + 2px); } }
-/* Phones: one field per line. */
+/* Phones: the headline in the middle, the search button (search-sheet.css) low, within the thumb's reach. */
 @media (width <= 760px) {
   .ph-dots {
     padding-bottom: max(24px, env(safe-area-inset-bottom));
     & button { width: 17px; }
     & [aria-current] { width: 52px; & i { width: 44px; } }
   }
-  .ch-finder { width: min(90%, 450px); margin: 10svh auto 5svh; }
-  .ch-title { margin-bottom: 22px; font-size: clamp(24px, 6.7vw, 34px); }
-  .ch-search { --ch-pad: 12px; --ch-caption: 25px; grid-template-columns: minmax(0, 1fr); padding: 8px; }
-  .ch-field { height: 59px; & + & { border-left: 0; border-top: 1px solid #d7d3c9; } }
-  .ch-label { top: 9px; font-size: 11px; line-height: 15px; }
-  .ch-control { padding-bottom: 8px; }
-  .ch-chevron, .ch-calendar { top: 37px; }
-  .ch-submit { height: 50px; font-size: 15px; }
+  .ch-finder { display: flex; flex: 1; flex-direction: column; width: min(90%, 480px); margin-top: 0; }
+  .ch-title { margin: auto 0; padding-block: clamp(20px, 9svh, 80px) 20px; font-size: clamp(24px, 6.7vw, 34px); text-shadow: 0 2px 12px rgb(0 0 0 / 0.53); }
 }
 
 /* Date and time panel (HeroDateTime). Large screens with a mouse: stands on the search bar and the hero dims.
@@ -329,8 +323,8 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .ph-stage { --head: 56px; }
   .ph-dots { min-height: 44px; padding-bottom: env(safe-area-inset-bottom); }
-  .ch-finder { width: min(91%, 900px); margin: 0 auto; }
-  .ch-title { margin-bottom: 14px; font-size: clamp(22px, 7.5svh, 30px); }
+  .ch-finder { display: block; flex: none; width: min(91%, 900px); margin: 0 auto; }
+  .ch-title { margin: 0 0 14px; padding: 0; font-size: clamp(22px, 7.5svh, 30px); }
   .ch-search { --ch-pad: 10px; --ch-caption: 19px; grid-template-columns: repeat(3, minmax(0, 1.2fr)) minmax(0, 1fr); padding: 8px; font-size: 14px; }
   .ch-field { height: 44px; & + & { border-left: 1px solid #ccc8bf; border-top: 0; } }
   .ch-label { top: 0; font-size: 11px; line-height: 17px; }
@@ -339,7 +333,6 @@
   .ch-chevron { right: calc(var(--ch-pad) + 2px); }
   .ch-submit { height: 44px; font-size: 14px; }
   .ch-arrow { display: none; }
-  @media (width < 44rem) { .ch-search { --ch-pad: 8px; font-size: 13px; } .ch-date-btn { padding-right: calc(var(--ch-pad) + 20px); } .ch-calendar { width: 15px; } }
 }
 @media (pointer: coarse) {
   .ch-dt .ch-dt-time { min-height: 44px; }

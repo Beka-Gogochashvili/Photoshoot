@@ -1,0 +1,167 @@
+/* One photograph of "Shot at FrameSpot", large, with its space beside it (shot-viewer.tsx). Phones: the whole screen, photo on top. */
+.sv {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--fg);
+  text-align: left;
+  &::backdrop { background: rgb(7 7 7 / 0.8); transition: opacity 0.19s ease; @starting-style { opacity: 0; } }
+  &[data-closing]::backdrop { opacity: 0; }
+  & :focus-visible { outline-color: var(--fg); }
+}
+/* Not scrollbar-gutter, which changes the length of vw (see .drawer). */
+html:has(.sv[open]) {
+  overflow: hidden;
+  & body { padding-right: var(--bar, 0px); }
+  &:has([data-route-active="home"]) .site-top { right: var(--bar, 0px); } /* fixed there */
+}
+
+.sv-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  animation: sv-in 0.2s ease-out;
+}
+@keyframes sv-in { from { opacity: 0; transform: translateY(12px); } }
+
+.sv-stage {
+  position: relative;
+  flex: none;
+  height: 49svh;
+  min-height: 250px;
+  overflow: hidden;
+  background: #101110;
+  color: #fff;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  & :focus-visible { outline-color: #fff; }
+}
+.sv-photo { object-fit: contain; background: center / contain no-repeat; opacity: 0; transition: opacity 0.28s ease; &[data-on] { opacity: 1; } }
+.sv-count { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 12px); left: max(18px, env(safe-area-inset-left)); font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px rgb(0 0 0 / 0.6), 0 1px 8px rgb(0 0 0 / 0.6); }
+.sv-arrow {
+  position: absolute;
+  top: calc(50% - 24px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  opacity: 0.88;
+  transition: opacity var(--t);
+  & svg { width: 28px; filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.55)) drop-shadow(0 1px 5px rgb(0 0 0 / 0.5)); }
+  &:is(:hover, :focus-visible) { opacity: 1; }
+  &:focus-visible { outline-offset: -4px; }
+}
+.sv-prev { left: max(4px, env(safe-area-inset-left)); }
+.sv-next { right: 4px; }
+.sv-compare {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  padding: 4px;
+  border-radius: 30px;
+  background: rgb(17 17 17 / 0.6);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+  translate: -50%;
+  & button { min-width: 88px; min-height: 44px; padding: 4px 18px; border-radius: 26px; font-size: 14px; line-height: 1.2; white-space: nowrap; transition: background-color var(--t), color var(--t); }
+  & button[aria-pressed="true"] { background: #fff; color: #161815; }
+  & button:focus-visible { outline-offset: 2px; }
+}
+
+.sv-info {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+}
+.sv-brand { display: none; font: italic 400 22px/1.3 var(--font-hero-italic); }
+.sv-credit {
+  padding-block: 4px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  & svg { display: inline; width: 12px; vertical-align: -1px; }
+  &:hover { color: var(--fg); text-decoration: underline; }
+}
+.sv-kind, .sv-place { color: var(--fg-muted); font-size: 14px; line-height: 1.5; }
+.sv-title {
+  max-width: 100%;
+  font: 400 clamp(26px, 3.1vw, 48px) / 1 var(--font-serif);
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  &:lang(ka) { line-height: 1.18; } /* Georgian letters reach further up and down */
+  & a { text-decoration: underline transparent 1px; text-underline-offset: 0.16em; transition: text-decoration-color var(--t); &:hover { text-decoration-color: currentColor; } }
+}
+.sv-related {
+  display: flex;
+  gap: 8px;
+  margin-block: 8px;
+  & button { position: relative; width: clamp(44px, 24svh - 130px, 66px); aspect-ratio: 1; }
+  & img { border-radius: 2px; object-fit: cover; }
+  & [aria-current] { outline: 1px solid var(--fg); outline-offset: 2px; }
+  & button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+}
+.sv-cta {
+  width: 100%;
+  min-height: 48px;
+  margin-top: auto;
+  border-radius: 5px;
+  & span { display: inline-flex; align-items: center; gap: 12px; }
+  & svg { width: 17px; transition: translate var(--t); }
+  &:hover svg { translate: 2px -2px; }
+}
+.sv-close {
+  position: fixed;
+  z-index: 1;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(17 17 17 / 0.6);
+  color: #fff;
+  transition: background-color var(--t);
+  & svg { width: 21px; }
+  &:hover { background: #111; }
+  &:focus-visible { outline-color: #fff; outline-offset: -4px; }
+}
+
+/* Photo and text side by side; also on phones held sideways. */
+@media (width >= 720px), (orientation: landscape) and (max-height: 500px) {
+  .sv-panel { display: grid; grid-template: minmax(0, 1fr) / 55% 45%; overflow: hidden; }
+  .sv-stage { height: auto; min-height: 0; }
+  .sv-info { justify-content: safe center; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)); }
+  .sv-related button { width: clamp(44px, 6vw, 66px); }
+  .sv-cta { width: auto; margin-top: 0; }
+  .sv-close { position: absolute; background: none; color: var(--fg); &:hover { background: color-mix(in srgb, var(--fg) 9%, transparent); } &:focus-visible { outline-color: var(--fg); } }
+}
+@media (width >= 720px) and (min-height: 501px) {
+  .sv { width: min(960px * var(--big, 1), 94vw); height: clamp(425px, 74svh, 675px * var(--big, 1)); border-radius: 10px; }
+  .sv-info { gap: 12px; padding: 48px 5%; }
+  .sv-brand { display: block; }
+}
+@media (width >= 137.5rem) { .sv-info, .sv-arrow, .sv-compare, .sv-count, .sv-close { zoom: var(--big); } }
+@media (prefers-reduced-motion: reduce) {
+  .sv-panel { animation: none; }
+  .sv :is(.sv-photo, .sv-cta svg), .sv::backdrop { transition: none; }
+}

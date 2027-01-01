@@ -13,9 +13,15 @@ import { themeScript } from "@/components/theme-toggle";
 import { defaultLocale } from "@/i18n/config";
 import { getI18n } from "@/lib/locale";
 import "./globals.css";
+import "./styles/look.css";
 import "./styles/hero.css";
+import "./styles/search-sheet.css";
 import "./styles/capture.css";
 import "./styles/collections.css";
+import "./styles/discover.css";
+import "./styles/shots.css";
+import "./styles/shot-gallery.css";
+import "./styles/shot-viewer.css";
 import "./styles/nav.css";
 
 /** Latin headings and interface text. Georgian comes from the self-hosted faces in globals.css, preloaded below only on Georgian pages.

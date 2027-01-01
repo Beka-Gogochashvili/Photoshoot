@@ -104,7 +104,7 @@ export function HeroSlides({ slides, copy, children }: { slides: HeroSlide[]; co
   // Sideways swipes. The browser keeps up-and-down ones for scrolling (touch-action in hero.css).
   const swipe = {
     onTouchStart: (e: TouchEvent) => {
-      const free = e.touches.length === 1 && !(e.target as Element).closest("form, button, .ch-dt");
+      const free = e.touches.length === 1 && !(e.target as Element).closest("form, button, dialog, .ch-dt");
       touch.current = free ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     },
     onTouchEnd: (e: TouchEvent) => {

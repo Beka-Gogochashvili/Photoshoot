@@ -630,129 +630,7 @@ html:has(.drawer[open]) { overflow: hidden; & body { padding-right: var(--bar, 0
   [data-theme="light"] :not(.fs-preview-caption) > &:is(:hover, :focus-visible) { border-color: #66685e; }
 }
 
-/* Explore all spaces: four photographs as a floating stack over a faint light in the chosen one's colour. ExploreStack sets
-   data-active and data-pulled. A card's button never moves, only the surface inside it, so pointing at it stays steady. */
-.fs {
-  --fs-w: clamp(238px, 36.5vw, 560px * var(--big, 1));
-  --fs-h: calc(var(--fs-w) * 0.64);
-  --fs-spread: clamp(44px, 4.4vw, 72px * var(--big, 1));
-  --fs-pull: clamp(4px, 0.45vw, 8px * var(--big, 1)), clamp(10px, 1vw, 18px * var(--big, 1)), 4px;
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: clamp(34px, 4vw, 62px) clamp(20px, 5vw, 84px * var(--big, 1)) clamp(50px, 5vw, 78px * var(--big, 1));
-  background: var(--bg);
-  color: var(--fg);
-}
-.fs-ambient { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-.fs-ambient i {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(ellipse 56% 52% at 50% 50%, var(--ambient), transparent 100%);
-  transition: opacity 0.9s cubic-bezier(0.22, 0.65, 0.25, 1);
-  &[data-on] { opacity: 1; }
-  &:nth-child(1) { --ambient: #8b633742; }
-  &:nth-child(2) { --ambient: #58744650; }
-  &:nth-child(3) { --ambient: #68777c45; }
-  &:nth-child(4) { --ambient: #8d634c42; }
-  [data-theme="light"] &:nth-child(1) { --ambient: #cfa87555; }
-  [data-theme="light"] &:nth-child(2) { --ambient: #8d9c6950; }
-  [data-theme="light"] &:nth-child(3) { --ambient: #9aa9af55; }
-  [data-theme="light"] &:nth-child(4) { --ambient: #ba92765a; }
-}
-.fs-head { display: flex; justify-content: center; margin-bottom: 18px; }
-.fs-all { min-width: 222px; min-height: 57px; padding: 17px 30px; font-size: 17px; }
-.fs-layout {
-  display: grid;
-  grid-template-columns: minmax(155px, 1fr) minmax(0, 3.35fr) minmax(165px, 1.05fr);
-  align-items: center;
-  gap: 12px;
-  max-width: calc(1450px * var(--big, 1));
-  margin-inline: auto;
-}
-.fs-picker { z-index: 2; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.fs-pick {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 5px 6px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: var(--fg-muted);
-  font-size: 14px;
-  line-height: 1.35;
-  text-align: left;
-  transition: color 0.25s, background-color 0.25s, border-color 0.25s;
-  & img { flex: none; width: 45px; height: 36px; border-radius: 4px; object-fit: cover; opacity: 0.65; transition: opacity 0.25s; }
-  &:is(:hover, [data-active]) { border-color: color-mix(in srgb, var(--fg) 15%, transparent); background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); }
-  &:is(:hover, [data-active]) img { opacity: 1; }
-  &[data-active] { border-left-color: var(--accent); }
-}
-.fs-scene { position: relative; isolation: isolate; min-width: 0; height: calc(var(--fs-h) * 0.86 + var(--fs-spread) * 3 + 49px * var(--big, 1)); perspective: calc(1700px * var(--big, 1)); user-select: none; }
-.fs-stack { position: absolute; inset: 0; transform-style: preserve-3d; }
-.fs-plane {
-  position: absolute;
-  top: calc(50% + (var(--layer) - 1.5) * var(--fs-spread));
-  left: 50%;
-  width: var(--fs-w);
-  height: var(--fs-h);
-  border-radius: 9px;
-  transform: translate(-50%, -50%) rotateX(62deg) rotateZ(-34deg);
-  transform-style: preserve-3d;
-  outline-offset: 6px;
-  &:nth-child(1) { --rim: #a9906d; }
-  &:nth-child(2) { --rim: #79916e; }
-  &:nth-child(3) { --rim: #8c9291; }
-  &:nth-child(4) { --rim: #ad8c70; }
-}
-.fs-surface {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1.3px solid color-mix(in srgb, var(--rim) 85%, white);
-  border-radius: 9px;
-  background: #242822;
-  /* The card's thickness, then its shadow. */
-  box-shadow:
-    0 2px 0 color-mix(in srgb, var(--rim) 92%, white), 0 5px 0 color-mix(in srgb, var(--rim) 81%, #151714), 0 8px 0 color-mix(in srgb, var(--rim) 65%, #151714),
-    0 11px 0 color-mix(in srgb, var(--rim) 48%, #151714), 0 14px 0 color-mix(in srgb, var(--rim) 28%, #151714), 0 24px 32px rgb(0 0 0 / 0.4);
-  filter: brightness(0.97);
-  pointer-events: none;
-  transform: translateZ(0);
-  transition: transform 0.36s cubic-bezier(0.2, 0.72, 0.26, 1), filter 0.36s, border-color 0.36s;
-  &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(0deg, #080908e8, transparent 39%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); }
-  .fs-plane[data-active] & { filter: brightness(0.99); }
-}
-.fs-img { object-fit: cover; object-position: 50% 48%; }
-.fs-label {
-  position: absolute;
-  z-index: 2;
-  right: 15px;
-  bottom: 13px;
-  left: 20px;
-  color: #fffaf0;
-  font-family: var(--font-serif);
-  font-size: clamp(18px, 1.65vw, 26px * var(--big, 1));
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  text-align: left;
-  text-shadow: 0 2px 5px #000;
-}
-/* The pull: a mouse, or keyboard focus. Touch opens the photo instead. */
-@media (hover: hover) and (pointer: fine) {
-  .fs[data-pulled] .fs-surface { filter: brightness(0.965); }
-  .fs[data-pulled] .fs-plane[data-active] .fs-surface { transform: translate3d(var(--fs-pull)); filter: none; border-color: color-mix(in srgb, var(--rim) 78%, #fff); pointer-events: auto; }
-}
-.fs-info { z-index: 2; min-width: 0; padding-left: 8px; }
-.fs-type { margin-bottom: 8px; color: var(--accent); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0.09em; text-transform: uppercase; &:lang(ka) { font-size: 13px; letter-spacing: 0.02em; text-transform: none; } }
-.fs-name { margin-bottom: 9px; font-family: var(--font-serif); font-size: clamp(21px, 2vw, 31px); line-height: 1.16; letter-spacing: -0.02em; overflow-wrap: break-word; }
-.fs-place { margin-bottom: 17px; color: var(--fg-muted); font-size: 14px; line-height: 1.5; }
-.fs-view { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--accent); font-size: 14px; transition: color var(--t); &:hover { color: var(--accent); } }
-
-/* The main photo of one card, in its own proportions. Dark in both themes. */
+/* Quick preview of a space (explore-rail.tsx): one photo in its own proportions. Dark in both themes. */
 .fs-preview {
   position: fixed;
   inset: 0;
@@ -795,25 +673,7 @@ html:has(.fs-preview[open]) { overflow: hidden; scrollbar-gutter: stable; }
   &:hover { background: #131511; }
 }
 
-@media (width <= 1050px) {
-  .fs { --fs-w: min(69vw, 520px); --fs-spread: clamp(44px, 6.3vw, 65px); --fs-pull: 5px, 12px, 3px; }
-  .fs-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .fs-scene { grid-row: 1; }
-  .fs-picker { grid-row: 2; flex-flow: row wrap; justify-content: center; gap: 6px; }
-  .fs-pick { max-width: 170px; }
-  .fs-info { grid-row: 3; padding: 0; text-align: center; }
-  .fs-type { margin-bottom: 3px; }
-  .fs-place { margin-bottom: 4px; }
-}
 @media (width <= 640px) {
-  .fs { --fs-w: min(72vw, 390px); --fs-spread: clamp(38px, 11vw, 51px); --fs-pull: 3px, 7px, 2px; }
-  .fs-head { margin-bottom: 10px; }
-  .fs-all { min-width: 204px; min-height: 52px; font-size: 16px; }
-  .fs-scene { height: calc(var(--fs-h) * 0.86 + var(--fs-spread) * 3 + 46px); perspective: 1000px; }
-  .fs-plane, .fs-surface { border-radius: 7px; }
-  .fs-label { bottom: 9px; left: 12px; font-size: clamp(16px, 3.9vw, 22px); }
-  .fs-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 390px; margin-inline: auto; }
-  .fs-pick { max-width: none; min-height: 46px; font-size: 13px; & img { width: 35px; height: 29px; } }
   .fs-preview { width: min(100vw - 28px, (100dvh - 225px) * var(--ratio, 1.5)); }
   .fs-preview-caption { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
 }
@@ -825,8 +685,7 @@ html:has(.fs-preview[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .fs-preview-caption { flex-direction: column; align-items: flex-start; justify-content: flex-end; width: 32vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pill, .pill::before, .fs-ambient i, .fs-surface, .fs-pick, .fs-pick img, .fs-preview::backdrop { transition: none; }
-  .fs[data-pulled] .fs-plane[data-active] .fs-surface { transform: none; }
+  .pill, .pill::before, .fs-preview::backdrop { transition: none; }
 }
 
 /* Scroll reveal: blocks fade up once as they enter the screen. components/reveals.tsx sets "wait" on blocks still below it, then "in".
@@ -835,10 +694,6 @@ html:has(.fs-preview[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal="wait"]:not(:focus-within) { opacity: 0; translate: 0 var(--reveal-rise); }
   [data-reveal="in"] { transition: opacity var(--t-reveal), translate var(--t-reveal); transition-delay: calc(var(--reveal-order, 0) * var(--reveal-step)); }
-  /* The stack opens from slightly closed; its panels follow one step later. */
-  :is(.fs-picker, .fs-info) { --reveal-order: 1; }
-  [data-reveal="wait"]:not(:focus-within) .fs-plane { translate: 0 calc((1.5 - var(--layer)) * 12px); }
-  [data-reveal="in"] .fs-plane { transition: translate var(--t-reveal); }
 }
 
 /* "How it works", on the page ground. */
@@ -896,6 +751,7 @@ html:has(.fs-preview[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 /* Theme toggle icon follows the html attribute, so it is correct before hydration. */
+.theme-switch { display: none; }
 .theme-icon-moon {
   display: none;
 }
@@ -1847,7 +1703,7 @@ html:has(.sd-lightbox[open]) { overflow: hidden; }
 @media (width >= 137.5rem) {
   :root { --big: 1.2; --nav-h: calc(89px * var(--big)); }
   :is(.site-header, .site-footer, .ds-head, .sd-lb-top, .sd-lb-caption) > *,
-  main .px-pad > *, .fs-head, .fs-picker, .fs-info, .fs-preview-caption, .hs > .t-section, .hs-step > *, .hs-host > *,
+  main .px-pad > *, .fs-preview-caption, .hs > .t-section, .hs-step > *, .hs-host > *,
   .ds-search, .ds-toolbar, .ds-chips, .ds-empty, .ds-card-body, .sd-picker > .sd-cal { zoom: var(--big); }
   .sd-lb-inner { --img-w: calc(172px * var(--big)); }
 }

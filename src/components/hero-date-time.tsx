@@ -33,17 +33,83 @@ const CalendarIcon = () => (
   </svg>
 );
 
+/** What the visitor chose, and the rules of choosing. The search bar's panel and the phone sheet share one of these. */
+export function useDateTime(initial: { date?: string; start?: string; end?: string }, copy: DateTimeCopy) {
+  const [date, setDate] = useState(initial.date ?? null);
+  const [start, setStart] = useState(initial.start ?? null);
+  const [end, setEnd] = useState(initial.end ?? null);
+  const [error, setError] = useState("");
+  return {
+    date, start, end, error,
+    /** "14/02/2027", and "10:00–12:00". Empty when nothing is chosen. */
+    day: date ? ddmmyyyy(date) : "",
+    times: start ? `${start}${end ? `–${end}` : ""}` : end ? `–${end}` : "",
+    pickDate(iso: string, now: Now) {
+      setDate(iso);
+      if (start && iso === now.today && hourOf(start) <= now.hour) { setStart(null); setEnd(null); }
+    },
+    pickStart(t: string) {
+      setStart(t);
+      if (end && hourOf(end) <= hourOf(t)) { setEnd(null); setError(copy.endAfterStart); } else setError("");
+    },
+    pickEnd(t: string) {
+      if (start && hourOf(t) <= hourOf(start)) return setError(copy.endAfterStart);
+      setEnd(t);
+      setError("");
+    },
+    clear() { setDate(null); setStart(null); setEnd(null); setError(""); },
+  };
+}
+type Now = ReturnType<typeof tbilisiNow>;
+export type DateTime = ReturnType<typeof useDateTime>;
+
+/** The month calendar, the start and end times, Clear and Done. */
+export function DateTimeChoice({ value, now, copy, onDone }: { value: DateTime; now: Now; copy: DateTimeCopy; onDone: () => void }) {
+  const { date, start, end } = value;
+  const startPast = (t: string) => date === now.today && hourOf(t) <= now.hour;
+  return (
+    <>
+      <div className="ch-dt-cal">
+        <MonthCalendar value={date} today={now.today} min={now.today} max={toISO(toUTC(now.today) + AHEAD_DAYS * DAY)} copy={copy} onSelect={(iso) => value.pickDate(iso, now)} autoFocus />
+      </div>
+      <div className="ch-dt-side">
+        <div className="ch-dt-times">
+          <fieldset className="ch-dt-set">
+            <legend className="ch-dt-legend">{copy.startTime}</legend>
+            <div className="ch-dt-grid">
+              {STARTS.map((t) => (
+                <button key={t} type="button" disabled={startPast(t)} aria-pressed={t === start} onClick={() => value.pickStart(t)} className="ch-dt-time">{t}</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="ch-dt-set">
+            <legend className="ch-dt-legend">{copy.endTime}</legend>
+            <div className="ch-dt-grid">
+              {ENDS.map((t) => (
+                <button key={t} type="button" disabled={(!!start && hourOf(t) <= hourOf(start)) || (!start && startPast(t))} aria-pressed={t === end} onClick={() => value.pickEnd(t)} className="ch-dt-time">{t}</button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <p role="alert" className="ch-dt-error">{value.error}</p>
+        <div className="ch-dt-foot">
+          <p className="ch-dt-note">{copy.note}</p>
+          <button type="button" onClick={value.clear} className="ch-dt-clear">{copy.clear}</button>
+          <button type="button" onClick={onDone} className="ch-dt-done">{copy.done}</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
 /**
  * Hero Date field: a button that opens one panel on top of the whole search bar (a bottom sheet on touch screens and in small windows) with the
  * month calendar (38.2%) and start/end times (61.8%). Values go to /spaces as date=YYYY-MM-DD, start=HH:00, end=HH:00;
  * all are optional and nothing checks availability yet.
  */
-export function HeroDateTime({ date: initialDate, start: initialStart, end: initialEnd, copy }: { date?: string; start?: string; end?: string; copy: DateTimeCopy }) {
-  const [date, setDate] = useState(initialDate ?? null);
-  const [start, setStart] = useState(initialStart ?? null);
-  const [end, setEnd] = useState(initialEnd ?? null);
-  const [error, setError] = useState("");
-  const [open, setOpen] = useState<null | { target: HTMLElement; y: number; now: { today: string; hour: number } }>(null);
+export function HeroDateTime({ value, copy }: { value: DateTime; copy: DateTimeCopy }) {
+  const { date, start, end, day, times } = value;
+  const [open, setOpen] = useState<null | { target: HTMLElement; y: number; now: Now }>(null);
   const [closing, setClosing] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -97,43 +163,22 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
     });
   }, []);
 
-  const today = open?.now.today ?? "";
-  const nowHour = open?.now.hour ?? -1;
-  const startPast = (t: string) => date === today && hourOf(t) <= nowHour;
-
-  const pickDate = (iso: string) => {
-    setDate(iso);
-    if (start && iso === today && hourOf(start) <= nowHour) { setStart(null); setEnd(null); }
-  };
-  const pickStart = (t: string) => {
-    setStart(t);
-    if (end && hourOf(end) <= hourOf(t)) { setEnd(null); setError(copy.endAfterStart); } else setError("");
-  };
-  const pickEnd = (t: string) => {
-    if (start && hourOf(t) <= hourOf(start)) return setError(copy.endAfterStart);
-    setEnd(t);
-    setError("");
-  };
-  const clear = () => { setDate(null); setStart(null); setEnd(null); setError(""); };
-
-  // Once picked, the hours replace the "Date" caption, so neither line truncates in a narrow bar.
-  const times = start ? `${start}${end ? `–${end}` : ""}` : end ? `–${end}` : "";
-
   return (
     <div className="ch-field ch-date">
       <InlineScript html={EARLY_CLICK} />
+      {/* Once picked, the hours replace the "Date" caption, so neither line truncates in a narrow bar. */}
       <span aria-hidden="true" className="ch-label ch-date-label">{times || copy.label}</span>
       <button
         ref={trigger}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={!!open && !closing}
-        aria-label={`${copy.label}: ${date ? ddmmyyyy(date) : copy.anyDate}${times ? `, ${times}` : ""}`}
+        aria-label={`${copy.label}: ${day || copy.anyDate}${times ? `, ${times}` : ""}`}
         aria-describedby="date-note"
         onClick={() => (open && !closing ? hide() : show())}
         className="ch-control ch-date-btn"
       >
-        {date ? ddmmyyyy(date) : copy.anyDate}
+        {day || copy.anyDate}
       </button>
       <CalendarIcon />
       <span id="date-note" className="sr-only">{copy.note}</span>
@@ -154,35 +199,7 @@ export function HeroDateTime({ date: initialDate, start: initialStart, end: init
             data-closing={closing || undefined}
             onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); hide(); } }}
           >
-            <div className="ch-dt-cal">
-              <MonthCalendar value={date} today={today} min={today} max={toISO(toUTC(today) + AHEAD_DAYS * DAY)} copy={copy} onSelect={pickDate} autoFocus />
-            </div>
-            <div className="ch-dt-side">
-              <div className="ch-dt-times">
-                <fieldset className="ch-dt-set">
-                  <legend className="ch-dt-legend">{copy.startTime}</legend>
-                  <div className="ch-dt-grid">
-                    {STARTS.map((t) => (
-                      <button key={t} type="button" disabled={startPast(t)} aria-pressed={t === start} onClick={() => pickStart(t)} className="ch-dt-time">{t}</button>
-                    ))}
-                  </div>
-                </fieldset>
-                <fieldset className="ch-dt-set">
-                  <legend className="ch-dt-legend">{copy.endTime}</legend>
-                  <div className="ch-dt-grid">
-                    {ENDS.map((t) => (
-                      <button key={t} type="button" disabled={(!!start && hourOf(t) <= hourOf(start)) || (!start && startPast(t))} aria-pressed={t === end} onClick={() => pickEnd(t)} className="ch-dt-time">{t}</button>
-                    ))}
-                  </div>
-                </fieldset>
-              </div>
-              <p role="alert" className="ch-dt-error">{error}</p>
-              <div className="ch-dt-foot">
-                <p className="ch-dt-note">{copy.note}</p>
-                <button type="button" onClick={clear} className="ch-dt-clear">{copy.clear}</button>
-                <button type="button" onClick={() => hide()} className="ch-dt-done">{copy.done}</button>
-              </div>
-            </div>
+            <DateTimeChoice value={value} now={open.now} copy={copy} onDone={() => hide()} />
           </div>
         </>,
         open.target,

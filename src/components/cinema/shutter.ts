@@ -36,8 +36,8 @@ function overlay() {
 export const shutter = {
   busy: false,
 
-  /** Closes the shutter, makes the change (a promise is waited for, but not for long), opens again. False when one is already running. */
-  async capture(change: () => void | Promise<void>): Promise<boolean> {
+  /** Closes the shutter, makes the change (a promise is waited for, but not for long), opens again. Focuses on `subject`, or the middle of the screen. False when one is already running. */
+  async capture(change: () => void | Promise<void>, subject?: Element): Promise<boolean> {
     if (shutter.busy) return false;
     if (still()) {
       await change();
@@ -45,6 +45,12 @@ export const shutter = {
     }
     shutter.busy = true;
     const { screen, focus, close, open } = overlay();
+    if (subject) {
+      const { left, top, width, height } = subject.getBoundingClientRect();
+      const frame = screen.querySelector<HTMLElement>(".sh-focus")!;
+      frame.style.left = `${left + width / 2}px`;
+      frame.style.top = `${top + height / 2}px`;
+    }
     // Leaving the page, or coming back to it with Back, must never show the shutter closed.
     const leaving = new AbortController();
     const remove = () => screen.remove();

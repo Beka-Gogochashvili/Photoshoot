@@ -9,7 +9,7 @@ import { allowRequest, UPLOADS } from "@/lib/rate-limit";
 import { audit } from "@/modules/admin/audit";
 import { toId } from "@/modules/admin/query";
 import { getSpaceBySlug } from "@/modules/spaces/repository";
-import { shootPhotos, shootTag, WITH_IMAGE, type PhotoStatus } from "./repository";
+import { SHOTS_TAG, shootPhotos, shootTag, WITH_IMAGE, type PhotoStatus } from "./repository";
 
 export type PhotoError = "failed" | "tooMany" | "limit" | "size" | "type";
 type Failure = { error: PhotoError };
@@ -76,6 +76,7 @@ export async function deletePhoto(id: string): Promise<Failure | undefined> {
     await destroyImage(photo.publicId);
     await shootPhotos().deleteOne({ _id: photo._id });
     updateTag(shootTag(photo.slug));
+    updateTag(SHOTS_TAG);
   });
 }
 
@@ -93,6 +94,7 @@ async function decide(id: string, from: PhotoStatus, to: "approved" | "rejected"
     refresh();
     if (!photo) return { error: "decided" };
     updateTag(shootTag(photo.slug));
+    updateTag(SHOTS_TAG);
     await audit(admin, { action: to, target: "photo", targetId: photo._id.toHexString(), targetName: photo.slug, from, to });
   });
 }
