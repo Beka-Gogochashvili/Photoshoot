@@ -2,11 +2,11 @@
 
 All photos are **illustrative stock images**, used under the [Unsplash License](https://unsplash.com/license) (free commercial use; credited here anyway). Listing photos are not photos of the FrameSpot sample spaces. Files are WebP, max 2000px. Machine-readable list for listings: `src/modules/spaces/photos.json`.
 
-## Hero slideshow until 2026-12-29 (Pexels License, no longer shown)
+## Hero slideshow (Pexels License)
 
-Under the [Pexels License](https://www.pexels.com/license/), shown until the cinematic hero replaced the slideshow. Illustrative: the people and places shown don't endorse FrameSpot and can't be booked through it. The hero notice says "Preview · illustrative photos", and the credit line under it names the photographer (linked to the photo's Pexels page) and the license of the photo on screen.
+Under the [Pexels License](https://www.pexels.com/license/), which asks for no credit on the page. Illustrative: the people and places shown don't endorse FrameSpot and can't be booked through it.
 
-The unmodified originals and their credits file are in `assets/hero-originals/` (not served). The resized copies and the script that made them were removed on 2026-12-29 (still in git history, commit `3d44c86`).
+The unmodified originals and their credits file are in `assets/hero-originals/` (not served). `scripts/hero-images.mjs` makes the served copies in `public/images/hero/v5/`. Shown in the order 1, 3, 2, 4.
 
 | Slide | Original | Size | Photographer | Source |
 |---|---|---|---|---|

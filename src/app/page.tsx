@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { Atmosphere } from "@/components/atmosphere";
-import { CinematicHero } from "@/components/cinema/cinematic-hero";
 import { Collections } from "@/components/collections";
 import { ExploreSpaces } from "@/components/explore-spaces";
+import { Hero } from "@/components/hero";
 import { HeroSearch } from "@/components/cinema/hero-search";
 import { HostCta, HowItWorks, PlanSection } from "@/components/landing";
 import { readSearch } from "@/components/locations";
@@ -14,12 +14,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <CinematicHero i18n={i18n}>
+      <Hero i18n={i18n}>
         {/* Fallback is the same form without the URL's values, so the hero never waits. */}
         <Suspense fallback={<HeroSearch search={readSearch({})} i18n={i18n} />}>
           <SearchFromUrl searchParams={searchParams} />
         </Suspense>
-      </CinematicHero>
+      </Hero>
       <Collections i18n={i18n} />
       <Atmosphere i18n={i18n} />
       <ExploreSpaces i18n={i18n} />

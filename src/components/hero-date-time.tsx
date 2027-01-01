@@ -27,9 +27,9 @@ const hourOf = (t: string) => Number(t.slice(0, 2));
 const ddmmyyyy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 const CalendarIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className="ch-calendar" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="3" y="4" width="18" height="18" rx="1" />
-    <path d="M3 6h18M7 1v3M17 1v3" strokeWidth="4" />
+  <svg aria-hidden="true" viewBox="0 0 20 20" className="ch-calendar" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <rect x="2" y="4" width="16" height="14" rx="2" />
+    <path d="M2 8h16M6 1v6M14 1v6" />
   </svg>
 );
 

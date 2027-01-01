@@ -1,82 +1,116 @@
 /* ── Home hero ────────────────────────────────────────────────────────────
-   A tall track with one pinned screen: the lens and the search open, as the page scrolls, onto the film sleeves
-   (film.css). The hero stays dark in both themes; only its foot takes the colour the Collections start with. */
+   One screen: four photographs that take turns behind the headline and the search (hero-slides.tsx). The same in both themes. */
 :root { --fh-x: var(--gr-m); } /* side margin of the home header */
 
-.ch {
-  --bridge: #111011;
-  --ch-ground: #080b11;
+.ph {
   position: relative;
-  height: 325svh;
-  background: linear-gradient(var(--ch-ground) 68%, var(--bridge));
-}
-[data-theme="light"] .ch { --bridge: var(--bg); background: linear-gradient(var(--ch-ground) 70%, #191a1d 81%, var(--bridge)); }
-.ch-stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  min-height: 320px;
-  overflow: hidden;
   isolation: isolate;
-  color: #f8f3e7;
+  overflow: clip;
+  background: #130e09;
+  color: #fff;
+}
+.ph-mark { position: absolute; top: 0; left: 0; width: 1px; height: 90px; visibility: hidden; }
+.ph-stage {
+  --head: clamp(78px, 10svh, 110px * var(--big, 1)); /* the room of the header */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  touch-action: pan-y pinch-zoom; /* sideways swipes change the photo */
+  &::before { content: ""; flex: none; height: var(--head); }
 }
 
-/* Lens. While it opens, camera-aperture.tsx writes its transform, opacity and visibility. */
-.ch-camera {
+/* The new photo fades in over the old one, which stays whole until it is covered: no dip in brightness. */
+.ph-photos {
   position: absolute;
-  z-index: 3;
-  --room: max(52px * var(--big, 1), 4svh + 26px * var(--big, 1)); /* down to the foot of the header */
-  --lens: min(50.2svh - var(--room), 88vw); /* its height: what the header and the headline leave free */
-  top: calc(var(--room) + var(--lens) * 0.5131);
-  left: 50%;
-  width: calc(var(--lens) * 0.9636);
-  aspect-ratio: 1033 / 1072;
-  border-radius: 50%;
-  /* Stands and grows on the middle of the hole, which is not quite the middle of the picture (iris.ts). */
-  transform: translate(-51.6%, -51.31%);
-  transform-origin: 51.6% 51.31%;
-  &::before { content: ""; position: absolute; inset: 1% -9% -3% 2%; background: radial-gradient(closest-side, #000a 80%, #0000); } /* its shadow on the wall */
-  &:focus-visible { outline: 2px solid var(--color-ivory); outline-offset: 4px; }
-  @media (hover: hover) { &:hover .ch-optics { transform: scale(1.015); } }
+  z-index: -1;
+  inset: 0;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: radial-gradient(ellipse closest-side at 50% 50%, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.36) 55%, rgb(0 0 0 / 0.4) 100%);
+  }
 }
-.ch-optics { position: absolute; inset: 0; transform-origin: 51.6% 51.31%; transition: transform 0.45s; }
-.ch-iris { position: absolute; top: 20.99%; left: 20.14%; width: 62.92%; height: 60.63%; }
-.ch-barrel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ph-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0s 720ms, visibility 0s 720ms;
+  &[data-on] { z-index: 1; opacity: 1; visibility: visible; transition: opacity 720ms ease; }
+}
+.ph-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* A photo chosen by hand arrives with a short click of the camera. */
+.ph-glitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: ph-glitch 270ms ease-out both;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 32%, rgb(237 167 126 / 0.32) 32% 34%, transparent 34% 56%, rgb(156 194 205 / 0.34) 56% 57%, transparent 57%);
+    animation: ph-slip 240ms steps(3) forwards;
+  }
+}
+@keyframes ph-glitch { 30% { background: rgb(19 15 9 / 0.4); } 55% { background: rgb(255 237 205 / 0.196); } }
+@keyframes ph-slip { to { opacity: 0; transform: translateY(-13%); } }
+
+/* Which photo is on, and how much of its time has passed. */
+.ph-dots {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(44px + 5svh);
+  padding-bottom: 5svh;
+  & button { display: grid; place-items: center; width: 21px; height: 44px; transition: width 0.35s; }
+  & i { overflow: hidden; width: 6px; height: 6px; border-radius: 8px; background: rgb(255 255 255 / 0.467); transition: width 0.35s; }
+  & i::after { content: ""; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+  & [aria-current] { width: 74px; & i { width: 60px; } }
+  & [data-run] i::after { animation: ph-fill 7s linear forwards; }
+  & :focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 6px; }
+}
+@keyframes ph-fill { to { transform: none; } }
+/* The show waits while the visitor does something else. */
+:is(.ph-dots[data-paused], .ph-stage:has(form:focus-within) .ph-dots, html:has(dialog[open], .ch-dt) .ph-dots) i::after { animation-play-state: paused; }
 
 /* Headline and search. */
 .ch-finder {
-  position: absolute;
-  z-index: 2;
-  top: 50.958%;
-  left: 50%;
-  width: min(1050px * var(--big, 1), 73.057%);
+  position: relative;
+  width: min(86%, 1100px * var(--big, 1));
+  margin: 16svh auto 0;
   text-align: center;
-  transform: translateX(-50%);
 }
 .ch-title {
-  margin: 0 auto 3.6svh;
-  font: 400 clamp(30px, 5.3svh, 76px * var(--big, 1)) / 1.18 var(--font-serif);
-  letter-spacing: -0.045em;
+  margin: 0 0 30px;
+  font: 400 clamp(34px, 3.3vw, 58px * var(--big, 1)) / 1.32 var(--font-serif);
+  letter-spacing: -0.035em;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.467);
   text-wrap: balance;
 }
 .ch-search {
-  --ch-paper: #f5f1e8;
-  --ch-ink: #292921;
-  --ch-quiet: #635e57;
-  --ch-dark: #322d27;
-  --ch-pad: 1.3vw;
-  --ch-caption: 18.85px; /* height of the line above each value */
+  --ch-paper: #f7f4ec;
+  --ch-ink: #27251f;
+  --ch-quiet: #68655d;
+  --ch-dark: #2b2923;
+  --ch-pad: 9%;
+  --ch-caption: 21.6px; /* from the top of a field to its value */
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 0.8fr;
+  grid-template-columns: repeat(3, minmax(0, 1.2fr)) minmax(0, 1fr);
   align-items: center;
   padding: 9px;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--ch-paper);
-  box-shadow: 0 8px 40px #0002;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.133);
   color: var(--ch-ink);
   color-scheme: light;
-  font-size: 16px;
+  font-size: 17px;
   text-align: left;
   zoom: var(--big, 1);
 }
@@ -84,14 +118,14 @@
   position: relative;
   display: block;
   min-width: 0;
-  height: calc(var(--ch-caption) + 29px);
+  height: calc(var(--ch-caption) + 26px);
   cursor: pointer;
-  & + & { border-left: 1px solid #312e2940; }
+  & + & { border-left: 1px solid #ccc8bf; }
   /* The ring goes around the value, although the control behind it covers the whole field. */
   &:has(> :focus-visible)::after {
     content: "";
     position: absolute;
-    inset: var(--ch-caption) var(--ch-pad) 0;
+    inset: var(--ch-caption) calc(var(--ch-pad) - 4px) 0;
     border-radius: 3px;
     outline: 2px solid var(--ch-ink);
     pointer-events: none;
@@ -100,10 +134,10 @@
 .ch-label {
   position: absolute;
   z-index: 1;
-  top: 0;
+  top: calc(var(--ch-caption) - 21.6px);
   left: var(--ch-pad);
   font-size: 13px;
-  line-height: var(--ch-caption);
+  line-height: 17.6px;
   color: var(--ch-quiet);
   pointer-events: none;
 }
@@ -115,7 +149,7 @@
   appearance: none;
   border-radius: 0;
   background: transparent;
-  padding: calc(var(--ch-caption) - 1.5px) calc(var(--ch-pad) + 16px) 0 calc(var(--ch-pad) + 4px);
+  padding: var(--ch-caption) calc(var(--ch-pad) + 20px) 0 calc(var(--ch-pad) + 4px);
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
@@ -123,50 +157,56 @@
   &:focus-visible { outline: none; }
   & option { background: var(--ch-paper); color: var(--ch-ink); }
 }
-.ch-chevron, .ch-calendar { position: absolute; top: calc(var(--ch-caption) + 14px); right: calc(var(--ch-pad) + 3px); transform: translateY(-50%); pointer-events: none; }
+.ch-chevron, .ch-calendar { position: absolute; top: calc(var(--ch-caption) + 13px); right: calc(var(--ch-pad) + 8px); transform: translateY(-50%); pointer-events: none; }
 .ch-chevron { width: 10px; }
-.ch-calendar { right: calc(var(--ch-pad) + 2.5px); width: 0.95em; color: #000; }
-.ch-date-btn { padding-top: var(--ch-caption); padding-left: var(--ch-pad); text-align: left; }
+.ch-calendar { right: var(--ch-pad); width: 18px; }
+.ch-date-btn { padding-left: var(--ch-pad); text-align: left; }
 .ch-date-label { right: var(--ch-pad); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-submit {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  height: 62px;
+  height: 66px;
   min-width: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--ch-dark);
-  color: #fff8ef;
+  color: #fff;
   font-size: 16px;
   white-space: nowrap;
-  &:hover { background: #57483c; }
+  &:hover { background: #423b30; }
   &:focus-visible { outline: 2px solid var(--ch-ink); outline-offset: 2px; }
 }
-.ch-arrow { flex: none; width: 16px; margin-top: 5px; }
+.ch-arrow { flex: none; width: 19px; }
 
-/* Phones and upright tablets: two columns, the button beside the date. */
-@media (max-width: 800px) {
-  .ch-camera { --lens: min(44.2svh - var(--room), 88vw); }
-  .ch-finder { top: 45.21%; width: 80.362%; }
-  .ch-title { margin-bottom: 2vh; font-size: clamp(21px, 3.6svh, 32px); }
-  .ch-search { --ch-pad: 6px; --ch-caption: 15.95px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
-  .ch-label { font-size: 11px; }
-  .ch-control, .ch-calendar { font-size: 13px; }
-  .ch-control { padding-top: var(--ch-caption); }
-  .ch-field.ch-date { border-left: 0; }
-  .ch-submit { height: 44px; }
+/* Tablets and small laptops: the longest Georgian values need the room. */
+@media (width <= 1100px) {
+  .ch-finder { width: 91%; }
+  .ch-search { --ch-pad: 6%; }
 }
-/* Short windows. */
-@media (max-height: 670px) {
-  .ch-title { margin-bottom: 12px; font-size: 24px; }
+@media (width <= 900px) { .ch-search { --ch-pad: 10px; font-size: 15px; } .ch-control { padding-right: calc(var(--ch-pad) + 14px); } .ch-chevron { right: calc(var(--ch-pad) + 2px); } }
+/* Phones: one field per line. */
+@media (width <= 760px) {
+  .ph-dots {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    & button { width: 17px; }
+    & [aria-current] { width: 52px; & i { width: 44px; } }
+  }
+  .ch-finder { width: min(90%, 450px); margin: 10svh auto 5svh; }
+  .ch-title { margin-bottom: 22px; font-size: clamp(24px, 6.7vw, 34px); }
+  .ch-search { --ch-pad: 12px; --ch-caption: 25px; grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .ch-field { height: 59px; & + & { border-left: 0; border-top: 1px solid #d7d3c9; } }
+  .ch-label { top: 9px; font-size: 11px; line-height: 15px; }
+  .ch-control { padding-bottom: 8px; }
+  .ch-chevron, .ch-calendar { top: 37px; }
+  .ch-submit { height: 50px; font-size: 15px; }
 }
 
-/* Date and time panel (HeroDateTime). Large screens with a mouse: stands on the search bar, over the lens, and the hero dims.
+/* Date and time panel (HeroDateTime). Large screens with a mouse: stands on the search bar and the hero dims.
    Elsewhere: a bottom sheet over a backdrop. Paper in both themes, like the bar. */
 .ch-dt {
-  --ch-paper: #f5f1e8;
-  --ch-dark: #322d27;
+  --ch-paper: #f7f4ec;
+  --ch-dark: #2b2923;
   --mc-fg: #292921;
   --mc-muted: #635e57;
   --mc-line: #312e2940;
@@ -246,6 +286,7 @@
     position: absolute;
     z-index: 1;
     inset: auto 0 100%;
+    max-width: none;
     grid-template-columns: 38.2fr 61.8fr;
     gap: 0;
     max-height: none;
@@ -267,10 +308,7 @@
   .ch-search { transition: border-radius var(--t); }
   .ch-search:has(.ch-dt:not([data-closing])) { border-radius: 0 0 7px 7px; }
 }
-/* The hero dims behind the open panel: a shadow of the headline block, so it needs no layer of its own.
-   The block then stands above the lens. */
-.ch-finder:has(.ch-dt) { z-index: 5; }
-.ch-camera:has(~ .ch-finder .ch-dt) { pointer-events: none; } /* the click that closes the panel does not open the lens */
+/* The hero dims behind the open panel: a shadow of the headline block, so it needs no layer of its own. */
 .ch-finder::before {
   content: "";
   position: absolute;
@@ -287,20 +325,21 @@
 @media (orientation: landscape) and (height < 700px), (width >= 64rem) and (pointer: coarse) {
   .ch-dt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); max-height: calc(100dvh - var(--space-3)); padding-top: var(--space-2); }
 }
-/* Phones held sideways: one low row, clear of the controls below it. */
+/* Phones held sideways: one low row, and the dots still on the first screen. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .ch-search { --ch-caption: 15.95px; grid-template-columns: repeat(3, minmax(0, 1fr)) 0.8fr; gap: 0; padding: 8px; }
-  .ch-field.ch-date { border-left: 1px solid #312e2940; }
-  .ch-label { font-size: 11px; }
-  .ch-control { padding-top: var(--ch-caption); font-size: 13px; }
+  .ph-stage { --head: 56px; }
+  .ph-dots { min-height: 44px; padding-bottom: env(safe-area-inset-bottom); }
+  .ch-finder { width: min(91%, 900px); margin: 0 auto; }
+  .ch-title { margin-bottom: 14px; font-size: clamp(22px, 7.5svh, 30px); }
+  .ch-search { --ch-pad: 10px; --ch-caption: 19px; grid-template-columns: repeat(3, minmax(0, 1.2fr)) minmax(0, 1fr); padding: 8px; font-size: 14px; }
+  .ch-field { height: 44px; & + & { border-left: 1px solid #ccc8bf; border-top: 0; } }
+  .ch-label { top: 0; font-size: 11px; line-height: 17px; }
+  .ch-control { padding-right: calc(var(--ch-pad) + 14px); padding-bottom: 0; }
+  .ch-chevron, .ch-calendar { top: 32px; }
+  .ch-chevron { right: calc(var(--ch-pad) + 2px); }
   .ch-submit { height: 44px; font-size: 14px; }
   .ch-arrow { display: none; }
-}
-/* The smallest phones: the longest Georgian value needs every pixel. */
-@media (max-width: 340px), (orientation: landscape) and (max-height: 500px) and (max-width: 600px) {
-  .ch-finder { width: 85.842%; }
-  .ch-control { font-size: 12px; }
-  .ch-submit { gap: 10px; }
+  @media (width < 44rem) { .ch-search { --ch-pad: 8px; font-size: 13px; } .ch-date-btn { padding-right: calc(var(--ch-pad) + 20px); } .ch-calendar { width: 15px; } }
 }
 @media (pointer: coarse) {
   .ch-dt .ch-dt-time { min-height: 44px; }
@@ -308,9 +347,9 @@
 }
 /* iPhones zoom the page into a control whose type is smaller than 16px. */
 @supports (-webkit-touch-callout: none) {
-  @media (max-width: 800px), (max-height: 500px) { select.ch-control { padding-right: calc(var(--ch-pad) + 14px); padding-left: var(--ch-pad); font-size: 16px; } }
+  @media (max-width: 900px), (max-height: 500px) { select.ch-control { padding-right: calc(var(--ch-pad) + 14px); padding-left: var(--ch-pad); font-size: 16px; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ch { height: 200svh; }
-  .ch-optics, .ch-search, .ch-finder::before, .ch-dt, .ch-dt-backdrop { transition: none; }
+  .ph-photo, .ph-photo[data-on], .ph-dots button, .ph-dots i, .ch-search, .ch-finder::before, .ch-dt, .ch-dt-backdrop { transition: none; }
+  .ph-glitch { display: none; }
 }

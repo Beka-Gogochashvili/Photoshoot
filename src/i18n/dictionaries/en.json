@@ -15,7 +15,11 @@
     "hosts": "For hosts",
     "search": "Search",
     "menu": "Menu",
-    "theme": "Light theme"
+    "theme": "Light theme",
+    "signUp": "Sign up",
+    "listSpace": "List your space",
+    "help": "Help",
+    "close": "Close"
   },
   "preview": "Preview · booking isn't available yet",
   "home": {
@@ -77,19 +81,17 @@
   },
   "landing": {
     "heroTitle": "Find a space for your photoshoot",
-    "film": {
-      "open": "Open the film",
-      "region": "Locations",
-      "prev": "Previous location",
-      "next": "Next location",
-      "position": "{n} / {total}: {title}",
-      "strip": "Film",
-      "view": "View ↗",
-      "mono": "Black and white photographs",
-      "down": "Collections",
-      "preview": "Location",
-      "close": "Close",
-      "visit": "View space"
+    "slides": {
+      "label": "Featured photographs",
+      "slide": "Photograph {n} of {total}",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "alts": [
+        "A fashion shoot in a studio: a photographer aims at a model in a long silver dress in front of a white backdrop",
+        "A palace room at Queluz: sunlight through tall French windows falls on a chequered marble floor, beside a crystal chandelier",
+        "An empty photo studio with a brown paper backdrop between two glowing softboxes",
+        "A loft living room with large grid windows, white brick walls, plants and a brown leather sofa"
+      ]
     },
     "search": {
       "label": "Search spaces",

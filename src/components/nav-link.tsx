@@ -12,7 +12,7 @@ import { shutter } from "@/components/cinema/shutter";
 export function NavLink({ href, ...rest }: ComponentProps<typeof Link> & { href: string }) {
   const router = useRouter();
   const pathname = usePathname();
-  // Opens the shutter again once the page it went to is on screen (the shutter itself stops waiting after a while).
+  // Tells the shutter that the page it went to is on screen.
   const arrived = useRef<() => void>(undefined);
   useEffect(() => arrived.current?.(), [pathname]);
 

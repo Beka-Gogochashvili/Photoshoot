@@ -15,7 +15,8 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2678400,
   },
   // Font files carry a version in their name; change it when a file changes.
-  headers: async () => [{ source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }],
+  // Hero photos (scripts/hero-images.mjs) carry it in their folder.
+  headers: async () => ["/fonts/:file*", "/images/hero/v5/:file*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] })),
   turbopack: {
     rules: {
       "*.css": {

@@ -14,7 +14,6 @@ import { defaultLocale } from "@/i18n/config";
 import { getI18n } from "@/lib/locale";
 import "./globals.css";
 import "./styles/hero.css";
-import "./styles/film.css";
 import "./styles/capture.css";
 import "./styles/collections.css";
 import "./styles/nav.css";
