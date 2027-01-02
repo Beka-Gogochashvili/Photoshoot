@@ -6,7 +6,9 @@ import { AccountButton, AccountDrawer } from "@/components/account-drawer";
 import { AuthDialog } from "@/components/auth-dialog";
 import { locales } from "@/i18n/config";
 import { Logo } from "@/components/logo";
+import { searchFormProps } from "@/components/cinema/hero-search";
 import { NavLink } from "@/components/nav-link";
+import { NavSearch } from "@/components/nav-search";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getUser, googleEnabled } from "@/lib/auth";
@@ -52,7 +54,8 @@ function LanguageSwitch({ label, locale }: { label: string; locale: string }) {
 }
 
 export async function SiteHeader() {
-  const [{ locale, copy }, user] = await Promise.all([getI18n(), getUser()]);
+  const [i18n, user] = await Promise.all([getI18n(), getUser()]);
+  const { locale, copy } = i18n;
   const { signOut, pending, signOutFailed, account } = copy.auth;
   const avatar = (size: number) => (user?.image
     ? <Image src={user.image} alt="" width={size} height={size} unoptimized referrerPolicy="no-referrer" className="size-full object-cover" />
@@ -73,18 +76,18 @@ export async function SiteHeader() {
   const links = [
     { href: "/spaces", label: copy.nav.explore },
     { href: "/#collections", label: copy.nav.collections },
-    { href: "/#how", label: copy.nav.how },
-    { href: "/hosts", label: copy.nav.hosts },
   ];
 
   return (
     <>
-      <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:grid lg:text-[16px]">
-        <NavLink href="/" className="site-wordmark inline-flex min-h-11 items-center justify-self-start leading-none">
+      <header className="site-header flex items-center justify-between gap-4 border-b border-line px-pad text-[14px] lg:text-[16px]">
+        <NavLink href="/" className="site-wordmark inline-flex min-h-11 items-center leading-none">
           <Logo />
         </NavLink>
 
-        {/* Logo, links in the middle, controls: columns and spacing in globals.css (the home page's header: nav.css). */}
+        <NavSearch start={copy.nav.startSearch} close={copy.nav.closeSearch} {...searchFormProps(i18n)} />
+
+        {/* Logo at the left; links and controls together at the right. How it works and For hosts are in the account drawer. Spacing in globals.css (the home page's header: nav.css). */}
         <nav aria-label={copy.nav.main} className="site-nav hidden items-center lg:flex">
           {links.map((l) => (
             <NavLink key={l.href} href={l.href} className="nav-link inline-flex min-h-11 items-center transition-colors hover:text-accent">
@@ -92,7 +95,7 @@ export async function SiteHeader() {
             </NavLink>
           ))}
         </nav>
-        <div className="site-tools hidden items-center justify-self-end lg:flex">
+        <div className="site-tools hidden items-center lg:flex">
           <ThemeToggle label={copy.nav.theme} />
           <LanguageSwitch label={copy.nav.language} locale={locale} />
           {accountButton}
@@ -115,6 +118,8 @@ export async function SiteHeader() {
                   {l.label}
                 </NavLink>
               ))}
+              {/* Phones: the theme switch moves here when the header's search takes its place (nav.css). */}
+              <div className="menu-theme hidden min-h-12 items-center justify-between border-t border-line"><span aria-hidden="true">{copy.nav.theme}</span><ThemeToggle label={copy.nav.theme} /></div>
             </nav>
           </details>
         </div>

@@ -14,7 +14,7 @@
   background: #130e09;
   color: #fff;
 }
-.ph-mark { position: absolute; top: 0; left: 0; width: 1px; height: 90px; visibility: hidden; }
+.ph-mark { position: absolute; inset: 0 auto var(--nav-h) 0; width: 1px; visibility: hidden; }
 .ph-stage {
   --head: clamp(78px, 10svh, 110px * var(--big, 1)); /* the room of the header */
   display: flex;

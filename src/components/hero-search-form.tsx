@@ -10,11 +10,6 @@ type Options = (readonly [value: string, name: string])[];
 type Copy = { label: string; type: string; location: string; typeAsk: string; locationAsk: string; dateAsk: string; submit: string; open: string; back: string; close: string };
 type Field = "type" | "district";
 
-const FORM = "hero-search";
-const SHEET = "hero-sheet";
-/** Opens the sheet without this page's scripts, in browsers that know the attributes; React has no types for them yet. */
-const NATIVE = { command: "show-modal", commandfor: SHEET };
-
 /** The browser may have filled the fields by itself: Back and a reload restore them, and someone can be faster than this script. */
 const read = (form: HTMLFormElement | null) => {
   const value = (name: Field) => (form!.elements.namedItem(name) as HTMLSelectElement).value;
@@ -50,8 +45,13 @@ function BarField({ label, icon, children }: { label: string; icon: string; chil
  * The search bar, and on phones a small panel whose three fields open their choices in a bottom sheet. There is one form: the sheet writes
  * into the bar's own fields (hidden on phones) and the panel's button submits that form, so both send the same values. Closing keeps what
  * was chosen. A tap that comes before this script opens the sheet with all three rows (NATIVE).
+ * The home page has it twice, in the hero and in the header (nav-search.tsx); `name` keeps their ids apart.
  */
-export function HeroSearchForm({ search, types, locations, copy, dateCopy }: { search: Search; types: Options; locations: Options; copy: Copy; dateCopy: DateTimeCopy }) {
+export function HeroSearchForm({ name = "hero", search, types, locations, copy, dateCopy }: { name?: string; search: Search; types: Options; locations: Options; copy: Copy; dateCopy: DateTimeCopy }) {
+  const FORM = `${name}-search`;
+  const SHEET = `${name}-sheet`;
+  /** Opens the sheet without this page's scripts, in browsers that know the attributes; React has no types for them yet. */
+  const NATIVE = { command: "show-modal", commandfor: SHEET };
   const form = useRef<HTMLFormElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -140,7 +140,7 @@ export function HeroSearchForm({ search, types, locations, copy, dateCopy }: { s
       <dialog
         ref={sheet}
         id={SHEET}
-        aria-labelledby="sx-title"
+        aria-labelledby={`${SHEET}-title`}
         onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
         onCancel={(e: SyntheticEvent) => { if (view.at && !view.direct) { e.preventDefault(); back(); } }} // Escape and the phone's Back step out of a list first
         className="sx"
@@ -148,7 +148,7 @@ export function HeroSearchForm({ search, types, locations, copy, dateCopy }: { s
         <div className="sx-panel">
           <div className="sx-head">
             {view.at && !view.direct && <button type="button" onClick={() => back()} aria-label={copy.back} className="sx-round"><Stroke d="m14.5 5-7 7 7 7" /></button>}
-            <h2 id="sx-title" className="sx-title">{view.at ? rows.find((r) => r.at === view.at)!.label : copy.label}</h2>
+            <h2 id={`${SHEET}-title`} className="sx-title">{view.at ? rows.find((r) => r.at === view.at)!.label : copy.label}</h2>
             <form method="dialog"><button aria-label={copy.close} className="sx-round"><Stroke d="M5.5 5.5l13 13M18.5 5.5l-13 13" /></button></form>
           </div>
           <div ref={body} className="sx-body">

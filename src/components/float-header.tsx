@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Turns the home header into the floating capsule (nav.css) once the page has scrolled past this mark, 90px down (.ph-mark). */
+/** Turns the home header into the sticky bar with the search (nav.css) once the hero has gone under it: the mark (.ph-mark) is as tall as the hero, less the bar. */
 export function FloatHeader() {
   const mark = useRef<HTMLSpanElement>(null);
   useEffect(() => {

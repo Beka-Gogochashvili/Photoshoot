@@ -299,7 +299,6 @@ span:last-of-type > .lang-btn { text-align: left; }
   .site-wordmark { font-size: 24px; }
 }
 @media (width >= 64rem) {
-  .site-header { grid-template-columns: 1fr auto 1fr; }
   .site-wordmark { font-size: clamp(22px, 0.6vw + 15px, 30px); }
   /* Thin lines between the theme, the languages and the account. */
   .site-tools {
@@ -310,9 +309,11 @@ span:last-of-type > .lang-btn { text-align: left; }
     & > * + *::after { content: ""; position: absolute; left: calc(var(--tools-gap) * -1 - 1px); top: calc(50% - 11px); width: 1px; height: 22px; background: color-mix(in srgb, currentColor 26%, transparent); pointer-events: none; }
   }
   .site-nav {
+    margin-left: auto;
+    padding-right: 6px;
     font-family: var(--font-serif);
     font-size: clamp(14px, 1vw + 3.6px, 16px);
-    column-gap: min(clamp(28px, 2.8vw, 55px), 15vw - 129px); /* the second value only counts below 1060px, where the Georgian row is widest */
+    column-gap: clamp(20px, 2vw, 30px);
   }
 }
 .nav-menu > summary { transition: color var(--t); }

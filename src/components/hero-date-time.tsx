@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { InlineScript } from "@/components/inline-script";
 import { DAY, MonthCalendar, toISO, toUTC, type CalendarCopy } from "@/components/month-calendar";
@@ -109,6 +109,7 @@ export function DateTimeChoice({ value, now, copy, onDone }: { value: DateTime; 
  */
 export function HeroDateTime({ value, copy }: { value: DateTime; copy: DateTimeCopy }) {
   const { date, start, end, day, times } = value;
+  const noteId = useId();
   const [open, setOpen] = useState<null | { target: HTMLElement; y: number; now: Now }>(null);
   const [closing, setClosing] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -174,14 +175,14 @@ export function HeroDateTime({ value, copy }: { value: DateTime; copy: DateTimeC
         aria-haspopup="dialog"
         aria-expanded={!!open && !closing}
         aria-label={`${copy.label}: ${day || copy.anyDate}${times ? `, ${times}` : ""}`}
-        aria-describedby="date-note"
+        aria-describedby={noteId}
         onClick={() => (open && !closing ? hide() : show())}
         className="ch-control ch-date-btn"
       >
         {day || copy.anyDate}
       </button>
       <CalendarIcon />
-      <span id="date-note" className="sr-only">{copy.note}</span>
+      <span id={noteId} className="sr-only">{copy.note}</span>
       {date && <input type="hidden" name="date" value={date} />}
       {start && <input type="hidden" name="start" value={start} />}
       {end && <input type="hidden" name="end" value={end} />}

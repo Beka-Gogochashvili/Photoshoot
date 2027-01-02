@@ -11,7 +11,7 @@
     "signIn": "Sign in",
     "language": "Language",
     "main": "Main",
-    "explore": "Explore",
+    "explore": "Spaces",
     "hosts": "For hosts",
     "search": "Search",
     "menu": "Menu",
@@ -19,7 +19,9 @@
     "signUp": "Sign up",
     "listSpace": "List your space",
     "help": "Help",
-    "close": "Close"
+    "close": "Close",
+    "startSearch": "Start your search",
+    "closeSearch": "Close search"
   },
   "preview": "Preview · booking isn't available yet",
   "home": {
