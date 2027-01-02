@@ -1,6 +1,6 @@
-/* Colours and letters of the approved prototype, on the home page and in "Behind the Frame" (RouteScope "home" and "shots"). Georgia and
+/* Colours and letters of the approved prototype, on the home page, in "Behind the Frame" and on /spaces (RouteScope "home", "shots", "discover"). Georgia and
    Arial have no Georgian letters, so those come from the next face; phones without Georgia or Arial take the Noto faces throughout. */
-html:has(:is([data-route-active="home"], [data-route-active="shots"])) {
+html:has(:is([data-route-active="home"], [data-route-active="shots"], [data-route-active="discover"])) {
   --bg: #1c1e1e;
   --fg: #f5f4f0;
   --fg-muted: #c2c4c3;
@@ -11,4 +11,15 @@ html:has(:is([data-route-active="home"], [data-route-active="shots"])) {
   --font-hero-text: var(--font-sans);
   --font-hero-italic: var(--font-serif);
   &[data-theme="light"] { --bg: #f5f5f2; --fg: #232525; --fg-muted: #585c59; --accent: #934924; }
+}
+/* /spaces sits a shade deeper, with its own raised surface. */
+html:has([data-route-active="discover"]) {
+  --bg: #181a19;
+  --sp-surface: #202220;
+  --sp-line: #ffffff1a;
+  --fg: #f3f1ed;
+  --fg-muted: #b0b1ac;
+  --accent: #c99a7b;
+  --sp-on-accent: #171817;
+  &[data-theme="light"] { --bg: #f8f7f3; --sp-surface: #fff; --sp-line: #28282420; --fg: #272a27; --fg-muted: #5c6059; --accent: #a56543; --sp-on-accent: #fff; }
 }

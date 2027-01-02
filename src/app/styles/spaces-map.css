@@ -1,0 +1,117 @@
+/* /spaces: the Leaflet map (leaflet-map.ts), its markers and the listing preview. */
+.sp-map {
+  position: sticky;
+  top: var(--nav-h);
+  isolation: isolate;
+  height: calc(100dvh - var(--nav-h));
+  overflow: hidden;
+  border-left: 1px solid var(--sp-line);
+  background: #394041; /* the tiles' own sea */
+  font-size: calc(14px * var(--big, 1));
+  [data-theme="light"] & { background: #c6d6d9; }
+  [data-sp-map="off"] & { display: none; }
+}
+.sp-map-canvas { position: absolute; z-index: 0; inset: 0; }
+.sp-map .leaflet-container { background: none; font: inherit; }
+/* One set of tiles for both themes. */
+.sp-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(0.28) sepia(0.12) brightness(0.92) contrast(0.82); [data-theme="light"] & { filter: saturate(0.5) sepia(0.1) brightness(1.02); } }
+.sp-map .leaflet-container .leaflet-control-attribution { padding: 2px 7px; border-radius: 5px 0 0; background: color-mix(in srgb, var(--sp-surface) 88%, transparent); color: var(--fg-muted); font-size: 11px; & a { color: inherit; text-decoration: underline; } }
+
+/* Leaflet places the marker's own element, without a size; the pill centres itself on the point. */
+.sp-marker { z-index: 1; outline: 0; }
+.sp-pin {
+  position: absolute;
+  display: block;
+  max-width: 210px;
+  padding: 5px 11px;
+  overflow: hidden;
+  translate: -50% -50%;
+  border: 1px solid var(--sp-line);
+  border-radius: 20px;
+  background: var(--sp-surface);
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.25);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color var(--t), color var(--t);
+  &[data-many] { border-color: var(--accent); }
+  .sp-marker:is([data-active], :hover) & { background: var(--accent); color: var(--sp-on-accent); }
+  .sp-marker:focus-visible & { outline: 2px solid var(--fg); outline-offset: 2px; }
+}
+.sp-marker[data-active] { z-index: 1000 !important; } /* over Leaflet's inline order */
+
+.sp-map-controls {
+  position: absolute;
+  top: 16px;
+  right: 15px;
+  display: grid;
+  gap: 5px;
+  & button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--sp-line); border-radius: 8px; background: var(--sp-surface); &:hover { color: var(--accent); } @media (pointer: coarse) { width: 44px; height: 44px; } }
+  & svg { width: 19px; height: 19px; }
+}
+.sp-map-status, .sp-map-missing { position: absolute; top: 16px; left: 15px; max-width: calc(100% - 90px); padding: 8px 11px; border: 1px solid var(--sp-line); border-radius: 7px; background: var(--sp-surface); font-size: 12px; }
+.sp-map-status ~ .sp-map-missing { top: 60px; }
+.sp-preview {
+  position: absolute;
+  inset: auto 15px 30px;
+  display: flex;
+  align-items: start;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 10px;
+  border: 1px solid var(--sp-line);
+  border-radius: 12px;
+  background: var(--sp-surface);
+  box-shadow: 0 7px 25px rgb(0 0 0 / 0.25);
+  & > button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: -8px -8px 0 auto; color: var(--fg-muted); &:hover { color: var(--fg); } & svg { width: 19px; } }
+}
+.sp-preview-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  border-radius: 7px;
+  & img { flex: none; width: 104px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 7px; }
+  & span { min-width: 0; }
+  & b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  & small { display: block; margin-top: 3px; font-size: 13px; color: var(--fg-muted); }
+  & .sp-preview-price { font-weight: 600; color: var(--fg); }
+  &:hover b { color: var(--accent); }
+}
+
+.sp-switch { display: none; }
+@media (width <= 760px) {
+  .sp-switch {
+    position: fixed;
+    z-index: 30;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding-inline: 20px;
+    translate: -50% 0;
+    border-radius: 40px;
+    background: var(--fg);
+    box-shadow: 0 4px 15px rgb(0 0 0 / 0.27);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    & svg { width: 20px; height: 20px; }
+  }
+  .sp-map, [data-sp-map="off"] .sp-map { display: none; border: 0; }
+  /* The map takes the list's place; keywords and filters stay above it. */
+  html[data-sp-view="map"] {
+    & .sp-results { padding-bottom: 0; }
+    & .sp-results > :not(.sb-bar) { display: none; }
+    & .sp-map { display: block; position: relative; top: 0; height: calc(100dvh - var(--nav-h) - var(--sb-h, 60px)); }
+    & .sp-preview { bottom: 86px; }
+    & footer { display: none; }
+  }
+}

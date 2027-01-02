@@ -10,7 +10,7 @@ const PHOTOS = ["fashion", "queluz", "mocha", "loft"];
 
 /** Home hero: four photographs that take turns behind the headline and the search. */
 export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
-  const { heroTitle, slides } = i18n.copy.landing;
+  const { heroTitle, heroSub, slides } = i18n.copy.landing;
   return (
     <section id="search" data-hero="" aria-labelledby="hero-title" className="ph">
       <RouteScope name="home" />
@@ -20,7 +20,9 @@ export function Hero({ i18n, children }: { i18n: I18n; children: ReactNode }) {
         copy={{ label: slides.label, pause: slides.pause, play: slides.play }}
       >
         <div className="ch-finder">
-          <h1 id="hero-title" className="ch-title">{heroTitle}</h1>
+          {/* The last two words stay together, so the headline breaks in the same place at every width. */}
+          <h1 id="hero-title" className="ch-title">{heroTitle.replace(/ (?=\S+$)/, "\u00a0")}</h1>
+          <p className="ch-sub">{heroSub}</p>
           {children}
         </div>
       </HeroSlides>

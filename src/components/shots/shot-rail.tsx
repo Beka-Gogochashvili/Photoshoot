@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { fmt } from "@/i18n/format";
 import type { Shot } from "@/modules/photos/shots";
+import { dragScroll } from "@/components/drag-scroll";
 import { ShotImage } from "./shot-image";
 
 const loadViewer = () => import("./shot-viewer");
@@ -28,7 +29,7 @@ const sizes = (ratio: number) => {
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** Pages of photographs side by side. The row scrolls by itself (touch, trackpad); the arrows move it by a page, the arrow keys by a photograph. */
+/** Pages of photographs side by side. The row scrolls by itself (touch, trackpad) and a mouse can drag it (drag-scroll.ts); the arrows move it by a page, the arrow keys by a photograph. */
 export function ShotRail({ shots, copy }: { shots: Shot[]; copy: Dictionary["shots"] }) {
   const rail = useRef<HTMLUListElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -51,6 +52,8 @@ export function ShotRail({ shots, copy }: { shots: Shot[]; copy: Dictionary["sho
     goal.current = null;
     rail.current!.scrollLeft = (rail.current!.children[Math.floor(first.current / size) * size] as HTMLElement).offsetLeft;
   }, [size]);
+
+  useEffect(() => dragScroll(rail.current!), []);
 
   const onScroll = () => {
     const { scrollLeft, clientWidth } = rail.current!;
@@ -113,12 +116,11 @@ export function ShotRail({ shots, copy }: { shots: Shot[]; copy: Dictionary["sho
         </ul>
       </div>
       <div className="st-pager">
-        <p aria-hidden="true" className="st-range">{two(from)}–{two(to)} <small>/ {total}</small></p>
+        <p aria-hidden="true" className="st-range">{two(from)}–{two(to)}<small>{total}</small></p>
         <p aria-live="polite" className="sr-only">{fmt(copy.range, { from, to, total })}</p>
-        <span aria-hidden="true" className="st-line"><i style={{ width: `${size / total * 100}%`, translate: `${page * 100}%` }} /></span>
         <div className="st-arrows">
-          <button type="button" aria-label={copy.prev} aria-controls="shot-rail" onClick={() => step(-1)}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12H2m7-7-7 7 7 7" /></svg></button>
-          <button type="button" aria-label={copy.next} aria-controls="shot-rail" onClick={() => step(1)}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7" /></svg></button>
+          <button type="button" aria-label={copy.prev} aria-controls="shot-rail" onClick={() => step(-1)}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+          <button type="button" aria-label={copy.next} aria-controls="shot-rail" onClick={() => step(1)}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>
       </div>
       {index !== undefined && <ShotViewer shots={shots} index={index} onMove={setIndex} onClose={close} copy={copy.viewer} />}

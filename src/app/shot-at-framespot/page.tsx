@@ -34,7 +34,7 @@ async function Gallery() {
       <RouteScope name="shots" />
       <div className="sg-bar">
         <BackLink label={copy.back} />
-        <ThemeToggle label={i18n.copy.nav.theme}><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 2a10 10 0 0 1 0 20Z" fill="currentColor" /></svg></ThemeToggle>
+        <ThemeToggle label={i18n.copy.nav.theme} />
         <form action={setLocale} aria-label={i18n.copy.nav.language}>
           <button type="submit" name="locale" value={other} lang={other}>{other.toUpperCase()}</button>
         </form>

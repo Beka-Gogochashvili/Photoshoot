@@ -43,23 +43,21 @@
   &:is(:hover, :focus-visible) svg { translate: 2px -2px; }
 }
 
-.st-pager { grid-area: 3 / 1; align-self: end; display: flex; align-items: center; gap: 0; max-width: calc(330px * var(--big, 1)); }
-.st-range { font-size: calc(15px * var(--big, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; & small { margin-left: 3px; color: var(--fg-muted); font-size: 0.867em; } }
-/* The copper part is as long as a page; the line cuts it where the last page is not full. */
-.st-line {
-  flex: 1;
-  height: 2px;
-  margin-inline: 22px 14px;
-  overflow: clip;
-  background: linear-gradient(rgb(136 136 136 / 0.4) 50%, transparent 50%);
-  & i { display: block; height: 100%; background: var(--accent); transition: translate var(--t-photo); }
+/* The pager: which photographs, out of how many, and two quiet chevrons. The chevrons' room reaches past the column, so their lines keep to it. */
+.st-pager { grid-area: 3 / 1; align-self: end; display: flex; align-items: center; gap: calc(20px * var(--big, 1)); }
+.st-range {
+  font-size: calc(14px * var(--big, 1));
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  & small { color: var(--fg-muted); font-size: 1em; &::before { content: "/"; margin-inline: 0.5em; opacity: 0.6; } }
 }
 .st-arrows {
   display: flex;
-  & button { display: grid; place-items: center; width: calc(46px * var(--big, 1)); height: calc(46px * var(--big, 1)); transition: color var(--t); }
-  & svg { width: calc(24px * var(--big, 1)); fill: none; stroke: currentColor; stroke-width: 1.35; transition: translate var(--t); }
+  & button { display: grid; place-items: center; width: calc(44px * var(--big, 1)); height: calc(44px * var(--big, 1)); color: var(--fg-muted); transition: color var(--t); }
+  & svg { width: calc(22px * var(--big, 1)); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   & button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  & button:hover { color: var(--accent); & svg { translate: 3px 0; } &:first-child svg { translate: -3px 0; } }
+  & button:hover { color: var(--fg); }
 }
 
 .st-photos { grid-area: 1 / 2 / -1; container-type: inline-size; }
@@ -75,6 +73,7 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
+  @media (hover: hover) and (pointer: fine) { user-select: none; &[data-dragging], &[data-dragging] * { cursor: grabbing; } }
   /* Holds the last page open when it is not full, so that it too can reach the left edge. */
   &::after { content: ""; position: absolute; inset: 0; grid-column: -2 / -1; pointer-events: none; }
   & li { grid-row: 2; content-visibility: auto; } /* the grid sets the size; cards off the screen cost no styling or layout */
@@ -118,7 +117,6 @@
   .st { --st-cols: 2; }
   .st-rail { grid-template-columns: repeat(var(--four), var(--w)); & li { &:nth-child(4n + 1) { scroll-snap-align: start; } &:is(:nth-child(4n + 1), :nth-child(4n + 2)) { grid-row: 1; } } }
   .st-cta { font-size: 14px; & span { gap: 16px; } }
-  .st-line { margin-inline: 12px 6px; }
 }
 /* Phones held sideways keep the two columns, with lower photographs. */
 @media (orientation: landscape) and (height <= 500px) {
@@ -132,7 +130,7 @@
   .st-label { margin-top: 9px; font-size: 12px; }
   .st-intro { margin-top: 10px; font-size: 13px; line-height: 1.45; }
   .st-name { padding: 28% 6% 7%; font-size: clamp(15px, 3.9vw, 19px); & small { margin-top: 4px; } }
-  .st-pager { max-width: none; }
+  .st-pager { justify-content: space-between; margin-right: -11px; }
   .st-cta { align-self: center; min-width: 205px; margin-top: 0; padding: 14px 17px; & span { justify-content: center; gap: 32px; } }
 }
-@media (prefers-reduced-motion: reduce) { .st-cta svg, .st-line i, .st-arrows :is(button, svg) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .st-cta svg, .st-arrows button { transition: none; } }

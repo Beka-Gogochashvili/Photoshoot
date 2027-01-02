@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type SyntheticEvent } from "react";
 import { flushSync } from "react-dom";
 import { shutter } from "@/components/cinema/shutter";
+import { dragScroll } from "@/components/drag-scroll";
 import { FavoriteButton } from "@/components/favorite-button";
 import { NavLink } from "@/components/nav-link";
 import { fmt } from "@/i18n/format";
@@ -18,7 +19,7 @@ const CARD_SIZES = "(min-width: 3200px) 720px, (min-width: 2200px) 570px, (min-w
 const PREVIEW_SIZES = "(min-width: 3200px) 1350px, (min-width: 2200px) 1080px, min(900px, 92vw)";
 
 const Chevron = ({ d }: { d: string }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
 /** One listing: its cover, and the other photos while the pointer is on their dots. Only photos that were asked for load. */
@@ -62,7 +63,7 @@ function Card({ item, copy, onOpen }: { item: Item; copy: Copy; onOpen: (photo: 
   );
 }
 
-/** Discover spaces: one row of equal cards. The row scrolls by itself (touch, trackpad); arrows and keys move it by one card. A card opens a photo of the space. */
+/** Discover spaces: one row of equal cards. The row scrolls by itself (touch, trackpad) and a mouse can drag it (drag-scroll.ts); arrows and keys move it by one card. A card opens a photo of the space. */
 export function ExploreRail({ items, copy }: { items: Item[]; copy: Copy }) {
   const rail = useRef<HTMLUListElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -70,6 +71,8 @@ export function ExploreRail({ items, copy }: { items: Item[]; copy: Copy }) {
   const goal = useRef<number | null>(null); // the card an arrow is scrolling to
   const [end, setEnd] = useState({ first: true, last: false });
   const [preview, setPreview] = useState<{ item: Item; photo: Photo } | null>(null);
+
+  useEffect(() => dragScroll(rail.current!), []);
 
   // The arrows follow the first and the last card, whatever moved them: scrolling, a resize, another language or other listings.
   useEffect(() => {

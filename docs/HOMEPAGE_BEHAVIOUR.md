@@ -10,7 +10,7 @@ the reference prototype only governs looks. "Check" says what a regression test 
 | Language | Server action and cookie; on phones also in the account drawer | Client-only text swap | Keep | `html[lang]` and all copy change |
 | Account | Drawer with real name, email, picture, role links | Simulated modal | Keep | Signed in and signed out rows |
 | Hero slideshow | 4 photos, 7 s, dots pause and play, swipe, pauses while search or a dialog is open | Same, no pause button behaviour | Keep | Order, no blank frame, pauses |
-| Space type, location | `type` and `district` in a GET to `/spaces` | Prototype arrays | Keep fields and options; on phones they are chosen in one sheet | Same query string on both layouts |
+| Space type, location | `type` and `district` in a GET to `/spaces` | Prototype arrays | Keep fields and options; on phones each field opens the sheet at its own choices | Same query string on both layouts |
 | Date and times | `date`, `start`, `end`; Tbilisi time; past hours off; end after start; one year ahead | Date only | Keep dates and times everywhere | Same values, error text, early tap |
 | Closing the date panel | Keeps the values; Clear empties them | Same | Keep; the phone sheet does the same | Reopen shows the choice |
 | `guests` in the URL | Carried through the home search | Missing | Keep | Hidden field present |

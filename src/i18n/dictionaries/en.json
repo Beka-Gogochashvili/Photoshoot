@@ -105,7 +105,10 @@
       "guestMany": "{count} guests",
       "submit": "Find spaces",
       "open": "Where do you want to shoot?",
-      "back": "Back to the search"
+      "back": "Back to the search",
+      "typeAsk": "What kind of space?",
+      "locationAsk": "Where?",
+      "dateAsk": "When?"
     },
     "atmosphere": {
       "label": "Explore by atmosphere",
@@ -203,7 +206,8 @@
         "Vintage rooms",
         "Ornate architecture"
       ]
-    }
+    },
+    "heroSub": "Selected spaces for photo and video shoots"
   },
   "notFound": {
     "title": "Page not found",
@@ -252,10 +256,7 @@
     "save": "Save {name} on this device",
     "empty": "No spaces match this search. Try fewer filters.",
     "style": "Style",
-    "remove": "Remove filter: {name}",
-    "summaryGuests": "Any guests",
-    "photoOne": "1 photo",
-    "photoMany": "{count} photos"
+    "remove": "Remove filter: {name}"
   },
   "detail": {
     "perHour": "GEL / hour",
@@ -671,5 +672,32 @@
       "media": "Photos and map"
     },
     "takenDown": "Taken down. The photo isn't public any more."
+  },
+  "spaces": {
+    "titleDemo": "Discover spaces",
+    "keyword": "Keywords",
+    "keywordHint": "Search by name or place",
+    "keywordClear": "Clear the keywords",
+    "where": "Where?",
+    "when": "When?",
+    "kind": "Space type",
+    "allKinds": "All",
+    "search": "Search",
+    "changeSearch": "Change the search",
+    "filterTitle": "Search and filters",
+    "apply": "Show results",
+    "showMap": "Show map",
+    "hideMap": "Hide map",
+    "mapButton": "Map",
+    "listButton": "List",
+    "map": "Map of spaces",
+    "mapLoading": "Loading the map",
+    "mapFailed": "The map didn't load. The list still works.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show all spaces",
+    "marker": "{name}, show preview",
+    "previewClose": "Close the preview",
+    "noPoint": "Not on the map yet: {count}"
   }
 }

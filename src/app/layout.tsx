@@ -22,6 +22,9 @@ import "./styles/discover.css";
 import "./styles/shots.css";
 import "./styles/shot-gallery.css";
 import "./styles/shot-viewer.css";
+import "./styles/spaces.css";
+import "./styles/spaces-bar.css";
+import "./styles/spaces-map.css";
 import "./styles/nav.css";
 
 /** Latin headings and interface text. Georgian comes from the self-hosted faces in globals.css, preloaded below only on Georgian pages.

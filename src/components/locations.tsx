@@ -1,5 +1,8 @@
 import { countries, districts, spaceTypes, styles } from "@/modules/taxonomy/data";
 
+/** "14 February", from the site's own month names: browsers don't all know the Georgian ones. */
+export const dayName = (iso: string, months: string[]) => `${+iso.slice(8, 10)} ${months[+iso.slice(5, 7) - 1]}`;
+
 type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 

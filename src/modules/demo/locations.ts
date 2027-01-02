@@ -35,6 +35,25 @@ const TAXONOMY: Record<string, { type: string; styles: string[]; country: string
   tate: { type: "industrial-space", styles: ["industrial", "minimal"], country: "united-kingdom", preview: [5, 2, 8, 9], focus: { 0: "50% 65%", 1: "50% 33%", 2: "60% 50%", 3: "50% 62%", 6: "50% 65%", 8: "50% 25%" } },
 };
 
+/** Where each place really stands, looked up 2027-01-02 in Wikidata and Wikipedia (item in the comment). */
+const POINTS: Record<string, [lat: number, lng: number]> = {
+  ephrussi: [43.69667, 7.32847], // Q2452513
+  battersea: [51.48167, -0.14472], // Q810953
+  "casa-loma": [43.6781, -79.4095], // Q1046446
+  "royal-pavilion": [50.82306, -0.1375], // Q62364
+  peabody: [39.29736, -76.615], // Q5543273
+  rose: [40.75306, -73.98194], // Q7013887
+  portland: [45.51872, -122.708], // Q2195976
+  "kew-palm": [51.47917, -0.29278], // Q17528039
+  "kew-temperate": [51.4746, -0.29548], // Q7698324
+  gardner: [42.33818, -71.09912], // Q49135
+  garnier: [48.87194, 2.33167], // Q187840
+  biltmore: [35.54, -82.55194], // Q585521
+  palau: [41.38767, 2.17528], // Q327940
+  stourhead: [51.108, -2.3191], // Q301338
+  tate: [51.5078, -0.0994], // Q193375
+};
+
 const both = (make: (dict: typeof en) => string) => ({ en: make(en), ka: make(ka as typeof en) });
 const typeName = (dict: typeof en, raw: string) => dict.demo.types[raw as keyof typeof dict.demo.types] ?? raw;
 
@@ -55,6 +74,7 @@ export const demoSpaces: Space[] = data.map((l) => {
     featured: t.featured,
     gallery: t.preview,
     demo: { place: l.location },
+    approxLocation: POINTS[l.slug] && { lat: POINTS[l.slug][0], lng: POINTS[l.slug][1] },
     photos: l.photos.map((p, i) => ({
       url: `/images/demo/${p.file.replace(/^photos\//, "")}`,
       alt: both((d) => fmt(d.demo.photoAlt, { name: l.name, n: i + 1, total: l.photos.length })),
