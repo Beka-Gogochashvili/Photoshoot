@@ -97,22 +97,26 @@ export function ShotRail({ shots, copy }: { shots: Shot[]; copy: Dictionary["sho
           className="st-rail"
           style={{ "--six": Math.ceil(total / 6) * 3, "--four": Math.ceil(total / 4) * 2 } as CSSProperties}
         >
-          {shots.map(({ id, url, ratio, focus, verified, space, sample }, i) => (
+          {shots.map(({ id, url, ratio, focus, verified, space, category, credit }, i) => {
+            // Not taken at the space: the card says what it is and whose, never a place.
+            const other = !verified && category && credit && { kind: copy.categories[category], by: fmt(copy.viewer.by, { author: credit.author }) };
+            return (
             <li key={id}>
               <button
                 type="button"
                 aria-haspopup="dialog"
-                aria-label={fmt(verified ? copy.open : copy.openSimilar, { name: space.title, city: space.city }) + (sample ? `. ${sample.name}, ${sample.city} · ${copy.demo}` : "")}
+                aria-label={fmt(verified ? copy.open : copy.openSimilar, { name: space.title, city: space.city }) + (other ? `. ${other.kind}. ${other.by}` : "")}
                 // The browser alone may stop between two pages, and the snapping then returns to the wrong one.
                 onFocus={() => go(Math.floor(i / size))}
                 onClick={(e) => { opener.current = e.currentTarget; setIndex(i); }}
                 className="st-card"
               >
                 <ShotImage src={url} alt="" fill sizes={sizes(ratio)} draggable={false} style={{ objectPosition: focus }} className="st-img" />
-                <span className="st-name">{`${two(i + 1)}\u00a0·\u00a0${(sample?.name ?? space.title).replace(" –", "\u00a0–")}`}<small>{!verified && !sample && `${copy.viewer.similar} · `}{sample?.city ?? space.city}</small></span>
+                <span className="st-name">{`${two(i + 1)}\u00a0·\u00a0${(other ? other.kind : space.title).replace(" –", "\u00a0–")}`}<small>{other ? other.by : space.city}</small></span>
               </button>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </div>
       <div className="st-pager">

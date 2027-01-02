@@ -148,7 +148,8 @@ export function ShotViewer({ shots, index, onMove, onClose, copy }: {
           )}
         </div>
         <div className="sv-info">
-          <p lang="en" className="sv-brand">Shot at FrameSpot</p>
+          {/* Only customer photos come without a credit. */}
+          {!shot.credit && <p lang="en" className="sv-brand">Shot at FrameSpot</p>}
           {credit && <a href={credit.href} target="_blank" rel="noopener noreferrer" aria-label={`${by}. ${copy.source}`} className="sv-credit">{by}{"\u00a0"}<Icon d="M6 18 18 6M8 6h10v10" /></a>}
           <p className="sv-kind">{verified ? copy.takenAt : copy.inspiration}</p>
           <h2 id={titleId} className="sv-title"><Link href={href}>{space.title}</Link></h2>

@@ -5,7 +5,7 @@ import { imageUrl } from "@/lib/cloudinary";
 import type { LocalizedText } from "@/i18n/config";
 import type { I18n } from "@/lib/locale";
 import frames from "@/modules/demo/frames.json";
-import { DEMO_SHOTS } from "@/modules/demo/mode";
+import { DEMO_LISTINGS } from "@/modules/demo/mode";
 import { listSpaces } from "@/modules/spaces/repository";
 import type { Photo, Space } from "@/modules/spaces/types";
 import { term } from "@/modules/taxonomy/data";
@@ -24,7 +24,6 @@ interface Frame {
   alt?: LocalizedText;
   focus?: string;
   credit?: ShotPhoto["credit"];
-  sample?: { name: string; city: LocalizedText };
 }
 
 /** The order of the gallery's filters. */
@@ -47,8 +46,6 @@ export interface Shot extends ShotPhoto {
   /** The photograph was taken at `space`. False: the space only looks alike, and every view must say so. */
   verified: boolean;
   space: { slug: string; title: string; city: string; place: string; photo?: ShotPhoto };
-  /** Demo only: the invented name on the card of the home page. */
-  sample?: { name: string; city: string };
 }
 
 /**
@@ -68,8 +65,11 @@ async function approved() {
   return found.map((p) => ({ id: p._id.toHexString(), slug: p.slug, url: imageUrl(p.publicId, p.version, "c_fill,g_auto,ar_4:5,w_1600") }));
 }
 
-/** Newest first; `home` is the order for the home page. Approved customer photos; until there are any, the labelled demo frames where those are allowed (DEMO_SHOTS). */
-export async function listShots({ copy, tx }: I18n): Promise<{ shots: Shot[]; home: Shot[]; demo: boolean }> {
+/** One page of the home section: with fewer customer photos it keeps the sample photos. */
+const HOME_LEAST = 6;
+
+/** Approved customer photos, newest first. Until there are any (on the home page: a full page of them), credited sample photos, which the page must say (`demo`). */
+export async function listShots({ copy, tx }: I18n): Promise<Record<"gallery" | "home", { shots: Shot[]; demo: boolean }>> {
   const [spaces, photos] = await Promise.all([
     listSpaces(),
     approved().catch((error) => {
@@ -96,7 +96,8 @@ export async function listShots({ copy, tx }: I18n): Promise<{ shots: Shot[]; ho
     const space = bySlug.get(slug);
     return space ? [{ id, url, alt: fmt(copy.photos.alt, { space: tx(space.title) }), ratio: 0.8, verified: true, space: place(space) }] : [];
   });
-  if (real.length || !DEMO_SHOTS) return { shots: real, home: real.slice(0, 12), demo: false };
+  const own = { gallery: { shots: real, demo: false }, home: { shots: real.slice(0, 12), demo: false } };
+  if (real.length >= HOME_LEAST || !DEMO_LISTINGS) return own;
 
   // The stock photographs (`image`) were not taken at the space they are shown with; docs/IMAGE_CREDITS.md lists them.
   const shots = (frames as Frame[]).flatMap((f): (Shot & { home?: number })[] => {
@@ -104,7 +105,10 @@ export async function listShots({ copy, tx }: I18n): Promise<{ shots: Shot[]; ho
     const shown = f.photo ? space?.photos[f.photo - 1] : undefined;
     if (!space || (!shown && !f.image)) return [];
     const picture = shown ? { ...photo(shown), focus: undefined } : { url: `/images/demo/shots/${f.image}.webp`, alt: tx(f.alt!), credit: f.credit, focus: f.focus };
-    return [{ id: f.image ?? `${f.slug}-${f.photo}`, ...picture, ratio: f.ratio, category: f.category, verified: !!shown, space: place(space, shown), sample: f.sample && { name: f.sample.name, city: tx(f.sample.city) }, home: f.home }];
+    return [{ id: f.image ?? `${f.slug}-${f.photo}`, ...picture, ratio: f.ratio, category: f.category, verified: !!shown, space: place(space, shown), home: f.home }];
   });
-  return { shots, home: shots.filter((s) => s.home).sort((a, b) => a.home! - b.home!), demo: true };
+  return {
+    gallery: real.length ? own.gallery : { shots, demo: true },
+    home: { shots: shots.filter((s) => s.home).sort((a, b) => a.home! - b.home!), demo: true },
+  };
 }

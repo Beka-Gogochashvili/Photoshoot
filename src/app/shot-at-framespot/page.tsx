@@ -11,7 +11,7 @@ import { SHOT_CATEGORIES, listShots } from "@/modules/photos/shots";
 
 export const metadata: Metadata = {
   title: "Behind the Frame",
-  description: "Photographs from shoots at FrameSpot, each with the space behind it.",
+  description: "Photographs for the next shoot, each with a space to match.",
 };
 
 export default function ShotsPage() {
@@ -24,7 +24,7 @@ export default function ShotsPage() {
 
 async function Gallery() {
   const i18n = await getI18n();
-  const { shots, demo } = await listShots(i18n);
+  const { shots, demo } = (await listShots(i18n)).gallery;
   const copy = i18n.copy.shots;
   const other = i18n.locale === "ka" ? "en" : "ka";
   const [shot, at] = copy.lead.split(" ");

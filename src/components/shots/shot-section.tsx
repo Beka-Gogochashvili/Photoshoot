@@ -5,7 +5,7 @@ import { ShotRail } from "./shot-rail";
 
 /** "Shot at FrameSpot" on the home page: the first photographs of the gallery. Too few to fill one page of six: no section. */
 export async function ShotSection({ i18n }: { i18n: I18n }) {
-  const { home: shots, demo } = await listShots(i18n);
+  const { shots, demo } = (await listShots(i18n)).home;
   if (shots.length < 6) return null;
   const copy = i18n.copy.shots;
 

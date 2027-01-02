@@ -15,9 +15,9 @@ The unmodified originals and their credits file are in `assets/hero-originals/` 
 | 3 | `03-A2-Queluz-Palace.jpg` | 6240 × 4160 | Chirill Ceban | https://www.pexels.com/photo/a-palace-interior-27043591/ |
 | 4 | `04-F06-Vintage-Loft.jpg` | 6240 × 4160 | Wendy Wei | https://www.pexels.com/photo/view-of-a-loft-style-living-room-with-a-brown-leather-sofa-20337840/ |
 
-## Demo frames of "Shot at FrameSpot" (local and preview builds only)
+## Demo frames of "Shot at FrameSpot" (sample photos, also on the live site)
 
-`public/images/demo/shots/`, listed in `src/modules/demo/frames.json`. Not taken at FrameSpot spaces; the people shown don't endorse FrameSpot. Before showing them on the live site, check releases for people and the perfume brand.
+`public/images/demo/shots/`, listed in `src/modules/demo/frames.json`. Not taken at FrameSpot spaces; the people shown don't endorse FrameSpot. On 2027-01-02 every source page was checked: free licence, same photographer. The licences do not promise model releases. The perfume bottle was removed because it showed a brand.
 
 | File | Photographer | License | Source |
 |---|---|---|---|
@@ -30,7 +30,6 @@ The unmodified originals and their credits file are in `assets/hero-originals/` 
 | `fashion-shoot.webp` | Ron Lach | Pexels License | https://www.pexels.com/photo/a-model-posing-for-a-photoshoot-7778897/ |
 | `wedding-garden.webp` | Luwadlin Bosman | Unsplash License | https://unsplash.com/photos/a-bride-and-groom-pose-for-a-wedding-photo-T0tXColfFy4 |
 | `window-smile.webp` | Tanya Trofymchuk | Unsplash License | https://unsplash.com/photos/woman-in-black-crew-neck-shirt-549IthC1AAU |
-| `green-bottle.webp` | Lal MAHAMMAD | Unsplash License | https://unsplash.com/photos/awQpYB7fARA |
 
 ## Earlier hero slideshow (demo dataset, Wikimedia Commons, no longer in the hero)
 
