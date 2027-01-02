@@ -218,7 +218,7 @@
     "back": "Back to home",
     "hosts": "Hosts will list a space here, set its price and hours, and answer booking requests. Listing isn't open yet.",
     "terms": "The terms aren't published yet. They will appear on this page.",
-    "privacy": "The privacy policy isn't published yet. It will appear on this page."
+    "privacy": "The privacy policy isn't published yet. It will appear on this page. The map on the Spaces page comes from OpenStreetMap. When it loads, OpenStreetMap receives your IP address and browser details."
   },
   "discover": {
     "title": "Spaces in Tbilisi",
