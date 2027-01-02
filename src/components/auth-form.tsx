@@ -5,13 +5,13 @@ import { useActionState } from "react";
 import type en from "@/i18n/dictionaries/en.json";
 import { signIn, signUp, type AuthError, type AuthState } from "@/modules/auth/actions";
 
-type Copy = (typeof en)["auth"];
+export type AuthCopy = (typeof en)["auth"];
 
 const input =
   "mt-1.5 block min-h-12 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-fg outline-none transition-colors focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent aria-invalid:border-accent";
 
 /** Sign-in and sign-up form. Works without JavaScript (plain form post to the Server Action). */
-export function AuthForm({ mode, copy, next, initialError }: { mode: "sign-in" | "sign-up"; copy: Copy; next: string; initialError?: AuthError }) {
+export function AuthForm({ mode, copy, next, initialError }: { mode: "sign-in" | "sign-up"; copy: AuthCopy; next: string; initialError?: AuthError }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(mode === "sign-up" ? signUp : signIn, initialError && { error: initialError });
   const error = state?.error;
   const nameBad = error === "input";

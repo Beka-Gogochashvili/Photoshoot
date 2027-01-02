@@ -13,7 +13,7 @@ html:has([data-route-active="home"]) {
     top: calc((clamp(78px, 10svh, 110px * var(--big, 1)) - var(--nav-row)) / 2); /* the middle of the hero's --head */
     @media (orientation: landscape) and (max-height: 500px) { top: 6px; }
     inset-inline: 0;
-    html:has(:is(.drawer, .sx)[open]) & { right: var(--bar, 0px); }
+    html:has(:is(.drawer, .sx, .auth-dialog)[open]) & { right: var(--bar, 0px); }
     background: none;
     pointer-events: none;
     & > p { display: none; }

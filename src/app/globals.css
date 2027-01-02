@@ -354,7 +354,7 @@ span:last-of-type > .lang-btn { text-align: left; }
   @media (prefers-reduced-motion: reduce) { &, &::backdrop { transition: none; } }
 }
 /* Not scrollbar-gutter: it changes the length of vw, and with it every size that depends on it. */
-html:has(.drawer[open]) { overflow: hidden; & body { padding-right: var(--bar, 0px); } }
+html:has(:is(.drawer, .auth-dialog)[open]) { overflow: hidden; & body { padding-right: var(--bar, 0px); } }
 .drawer-body { position: relative; min-height: 100%; padding: max(32px, env(safe-area-inset-top)) 28px max(32px, env(safe-area-inset-bottom)); }
 .drawer-close {
   position: absolute;
@@ -399,6 +399,35 @@ html:has(.drawer[open]) { overflow: hidden; & body { padding-right: var(--bar, 0
   &:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
   &[aria-disabled] { opacity: 0.7; cursor: progress; }
   & + p { padding-top: 8px; color: inherit; }
+}
+
+/* Sign-in and sign-up over the page. */
+.auth-dialog {
+  pointer-events: auto; /* off around the home header */
+  width: min(480px, 100vw - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  transition: opacity 200ms ease-out;
+  &[open] { @starting-style { opacity: 0; } }
+  &::backdrop { background: rgb(0 0 0 / 0.733); }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+.auth-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 44px clamp(20px, 7vw, 48px) 28px; }
+.auth-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  & button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color var(--t); &:hover { background: color-mix(in srgb, currentColor 9%, transparent); } }
+  & svg { width: 16px; }
 }
 
 /* Type roles outside the hero, the listing pages and the booking sections (see DESIGN.md, Typography).

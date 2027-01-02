@@ -3,12 +3,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { setLocale } from "@/app/actions";
 import { AccountButton, AccountDrawer } from "@/components/account-drawer";
+import { AuthDialog } from "@/components/auth-dialog";
 import { locales } from "@/i18n/config";
 import { Logo } from "@/components/logo";
 import { NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getUser } from "@/lib/auth";
+import { getUser, googleEnabled } from "@/lib/auth";
 import { getI18n } from "@/lib/locale";
 
 const languageNames = { ka: "KA", en: "EN" } as const;
@@ -143,6 +144,7 @@ export async function SiteHeader() {
         </ul>
         {user && <SignOutButton label={signOut} pendingLabel={pending} failed={signOutFailed} className="drawer-out" />}
       </AccountDrawer>
+      {!user && <AuthDialog copy={copy.auth} close={copy.nav.close} google={googleEnabled} />}
     </>
   );
 }
